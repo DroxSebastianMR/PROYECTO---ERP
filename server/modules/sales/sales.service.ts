@@ -1,3 +1,4 @@
+import { enqueueSaleCreated, saleEventSelection } from "./sale-created-outbox.js";
 import {
   CashSessionStatus,
   MovementType,
@@ -7,6 +8,7 @@ import {
   type UserRole,
   type Prisma,
 } from "@prisma/client";
+import { canSeeAllSales } from "./sales-history-access.js";
 import { prisma } from "../../lib/prisma.js";
 import { inventoryService } from "../inventory/inventory.service.js";
 
@@ -22,6 +24,7 @@ export type SaleInput = {
   customerId?: string;
   warehouseId: string;
   paymentMethod: SalePaymentMethod;
+  cashReceived?: number;
   payments?: Array<{ method: "CASH" | "BANK_TRANSFER" | "CARD" | "YAPE_PLIN"; amount: number }>;
   documentType: SaleDocumentType;
   idempotencyKey: string;
@@ -30,7 +33,7 @@ export type SaleInput = {
 };
 const includeSale = {
   customer: true,
-  createdBy: true,
+  createdBy: { select: { id: true, fullName: true } },
   warehouse: true,
   document: true,
   payments: true,
@@ -42,9 +45,14 @@ const toMoney = (value: number) => Math.round(value * 100) / 100;
 const DNI_REQUIRED_FROM = 700;
 const BANK_TRANSFER_REQUIRED_ABOVE = 2000;
 const hasValidDni = (document?: string | null) => /^\d{8}$/.test(document?.trim() ?? "");
-const saleScope = (companyId: string, userId?: string, _role?: UserRole, permissions?: readonly string[]) => ({
+const saleScope = (
+  companyId: string,
+  userId?: string,
+  role?: UserRole,
+  permissions?: readonly string[],
+) => ({
   companyId,
-  ...(permissions?.includes("sales.history.view_own") && !permissions.includes("sales.history.view_all") ? userId ? { createdById: userId } : {} : {}),
+  ...(permissions && !canSeeAllSales(role, permissions) && userId ? { createdById: userId } : {}),
 });
 
 const calculate = (items: SaleInput["items"]) =>
@@ -115,6 +123,34 @@ const recordSaleDispatches = async (
 };
 
 export const salesService = {
+  listProducts(companyId: string) {
+    return prisma.product.findMany({
+      where: { companyId, isActive: true },
+      select: {
+        id: true,
+        sku: true,
+        barcode: true,
+        name: true,
+        unit: true,
+        presentation: true,
+        salePrice: true,
+        wholesalePrice: true,
+        wholesaleMinQuantity: true,
+        imageUrl: true,
+        description: true,
+        taxTreatment: true,
+        isActive: true,
+        createdAt: true,
+        updatedAt: true,
+        category: true,
+        brand: true,
+        presentations: true,
+        barcodes: true,
+        stocks: { include: { warehouse: true } },
+      },
+      orderBy: { name: "asc" },
+    });
+  },
   list(companyId: string, userId?: string, _role?: UserRole, permissions?: readonly string[]) {
     return prisma.sale.findMany({
       where: saleScope(companyId, userId, _role, permissions),
@@ -122,8 +158,17 @@ export const salesService = {
       orderBy: { createdAt: "desc" },
     });
   },
-  get(companyId: string, id: string, userId?: string, _role?: UserRole, permissions?: readonly string[]) {
-    return prisma.sale.findFirst({ where: { id, ...saleScope(companyId, userId, _role, permissions) }, include: includeSale });
+  get(
+    companyId: string,
+    id: string,
+    userId?: string,
+    _role?: UserRole,
+    permissions?: readonly string[],
+  ) {
+    return prisma.sale.findFirst({
+      where: { id, ...saleScope(companyId, userId, _role, permissions) },
+      include: includeSale,
+    });
   },
   listCustomers(companyId: string) {
     return prisma.customer.findMany({
@@ -153,7 +198,8 @@ export const salesService = {
         where: { companyId, isActive: true, isPrimary: true },
         select: { id: true },
       });
-      if (!primaryWarehouse) throw new SaleError("No hay un almacén principal activo para registrar ventas.", 409);
+      if (!primaryWarehouse)
+        throw new SaleError("No hay un almacén principal activo para registrar ventas.", 409);
       input = { ...input, warehouseId: primaryWarehouse.id };
     }
     const existing = await prisma.sale.findFirst({
@@ -161,7 +207,10 @@ export const salesService = {
       select: { id: true },
     });
     if (existing)
-      return prisma.sale.findFirstOrThrow({ where: { id: existing.id, companyId }, include: includeSale });
+      return prisma.sale.findFirstOrThrow({
+        where: { id: existing.id, companyId },
+        include: includeSale,
+      });
 
     const productIds = [...new Set(input.items.map((item) => item.productId))];
     const [warehouse, customer, products] = await Promise.all([
@@ -185,20 +234,48 @@ export const salesService = {
       unitCost: Number(productById.get(item.productId)!.purchasePrice ?? 0),
     }));
     const amount = calculate(saleItems);
-    const payments = input.paymentMethod === SalePaymentMethod.CREDIT
-      ? []
-      : input.payments?.length
-        ? input.payments
-        : [{ method: input.paymentMethod as "CASH" | "BANK_TRANSFER" | "CARD" | "YAPE_PLIN", amount: amount.total }];
-    const requiresOpenCashSession = payments.some((payment) => payment.method === SalePaymentMethod.CASH);
+    const payments =
+      input.paymentMethod === SalePaymentMethod.CREDIT
+        ? []
+        : input.payments?.length
+          ? input.payments
+          : [
+              {
+                method: input.paymentMethod as "CASH" | "BANK_TRANSFER" | "CARD" | "YAPE_PLIN",
+                amount: amount.total,
+              },
+            ];
+    const requiresOpenCashSession = payments.some(
+      (payment) => payment.method === SalePaymentMethod.CASH,
+    );
+    const cashPaid = payments
+      .filter(({ method }) => method === SalePaymentMethod.CASH)
+      .reduce((sum, payment) => sum + payment.amount, 0);
+    if (
+      input.cashReceived !== undefined &&
+      (!requiresOpenCashSession || input.cashReceived + 0.009 < cashPaid)
+    )
+      throw new SaleError("El efectivo recibido debe cubrir el importe cobrado en efectivo.", 422);
     const openCashSession = requiresOpenCashSession
-      ? await prisma.cashSession.findFirst({ where: { companyId, status: CashSessionStatus.OPEN }, select: { id: true } })
+      ? await prisma.cashSession.findFirst({
+          where: { companyId, status: CashSessionStatus.OPEN },
+          select: { id: true },
+        })
       : null;
     if (amount.total >= DNI_REQUIRED_FROM && !hasValidDni(customer?.document))
       throw new SaleError("Las ventas desde S/ 700.00 requieren un cliente con DNI válido.", 422);
-    if (amount.total > BANK_TRANSFER_REQUIRED_ABOVE && input.paymentMethod !== SalePaymentMethod.BANK_TRANSFER)
-      throw new SaleError("Las ventas mayores a S/ 2,000.00 deben pagarse mediante transferencia bancaria.", 422);
-    if (amount.total > BANK_TRANSFER_REQUIRED_ABOVE && payments.some((payment) => payment.method !== SalePaymentMethod.BANK_TRANSFER))
+    if (
+      amount.total > BANK_TRANSFER_REQUIRED_ABOVE &&
+      input.paymentMethod !== SalePaymentMethod.BANK_TRANSFER
+    )
+      throw new SaleError(
+        "Las ventas mayores a S/ 2,000.00 deben pagarse mediante transferencia bancaria.",
+        422,
+      );
+    if (
+      amount.total > BANK_TRANSFER_REQUIRED_ABOVE &&
+      payments.some((payment) => payment.method !== SalePaymentMethod.BANK_TRANSFER)
+    )
       throw new SaleError("Las ventas mayores a S/ 2,000.00 no admiten pagos combinados.", 422);
     if (input.paymentMethod === SalePaymentMethod.CREDIT && !customer)
       throw new SaleError("Una venta al crédito requiere cliente.");
@@ -208,7 +285,10 @@ export const salesService = {
       throw new SaleError("Una venta al crédito no puede combinar métodos de pago.");
     if (requiresOpenCashSession && !openCashSession)
       throw new SaleError("Debe abrir una caja antes de registrar ventas en efectivo.", 409);
-    if (payments.length && Math.abs(payments.reduce((sum, payment) => sum + payment.amount, 0) - amount.total) > 0.009)
+    if (
+      payments.length &&
+      Math.abs(payments.reduce((sum, payment) => sum + payment.amount, 0) - amount.total) > 0.009
+    )
       throw new SaleError("La suma de los pagos debe coincidir con el total de la venta.");
     if (customer && input.paymentMethod === SalePaymentMethod.CREDIT) {
       const balance = await prisma.sale.aggregate({
@@ -235,6 +315,7 @@ export const salesService = {
             customerId: customer?.id,
             warehouseId: warehouse.id,
             paymentMethod: input.paymentMethod,
+            cashReceived: input.cashReceived,
             documentType: input.documentType,
             dueAt: input.dueAt,
             status: paid ? SaleStatus.PAID : SaleStatus.PENDING_PAYMENT,
@@ -262,13 +343,19 @@ export const salesService = {
             },
             ...(paid
               ? {
-                  payments: { create: payments.map((payment) => ({ amount: toMoney(payment.amount || amount.total), method: payment.method })) },
+                  payments: {
+                    create: payments.map((payment) => ({
+                      amount: toMoney(payment.amount || amount.total),
+                      method: payment.method,
+                    })),
+                  },
                 }
               : {}),
           },
-          select: { id: true, number: true },
+          select: saleEventSelection,
         });
         await recordSaleDispatches(tx, userId, warehouse.id, sale.number, input.items);
+        await enqueueSaleCreated(tx, sale, companyId, userId, warehouse.name);
         return sale.id;
       },
       { maxWait: 10_000, timeout: 20_000 },
@@ -277,7 +364,10 @@ export const salesService = {
   },
   async confirm(companyId: string, userId: string, id: string, role?: UserRole) {
     return prisma.$transaction(async (tx) => {
-      const sale = await tx.sale.findFirst({ where: { id, ...saleScope(companyId, userId, role) }, include: { items: true } });
+      const sale = await tx.sale.findFirst({
+        where: { id, ...saleScope(companyId, userId, role) },
+        include: { items: true },
+      });
       if (!sale) throw new SaleError("Venta no encontrada.", 404);
       if (sale.status !== SaleStatus.DRAFT)
         throw new SaleError("Solo se confirman ventas en borrador.", 409);
@@ -321,7 +411,9 @@ export const salesService = {
   async addPayment(
     companyId: string,
     id: string,
-    input: { amount: number; method: SalePaymentMethod; reference?: string }, userId?: string, role?: UserRole,
+    input: { amount: number; method: SalePaymentMethod; reference?: string },
+    userId?: string,
+    role?: UserRole,
   ) {
     return prisma.$transaction(async (tx) => {
       const sale = await tx.sale.findFirst({
@@ -364,7 +456,8 @@ export const salesService = {
       warehouseId: string;
       reason: string;
       lines: Array<{ saleItemId: string; quantity: number }>;
-    }, role?: UserRole,
+    },
+    role?: UserRole,
   ) {
     return prisma.$transaction(async (tx) => {
       const sale = await tx.sale.findFirst({

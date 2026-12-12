@@ -1,3 +1,4 @@
+import { isDownloadedUser } from "../sync/user-directory.js";
 import { Prisma, UserRole } from "@prisma/client";
 import { prisma } from "../../lib/prisma.js";
 import { passwordService } from "../auth/password.service.js";
@@ -95,6 +96,7 @@ export const usersService = {
   ) {
     const user = await prisma.user.findFirst({ where: { id, companyId }, select: { id: true, role: true, isActive: true } });
     if (!user) throw new UsersError("Usuario no encontrado.", 404);
+    if (await isDownloadedUser(id)) throw new UsersError("Este usuario se administra en Cloud.", 409);
     if (id === actorId && (input.isActive === false || (input.role && input.role !== UserRole.ADMIN))) {
       throw new UsersError("No puedes desactivar ni quitar tu propio rol de administrador.", 409);
     }

@@ -98,6 +98,7 @@ export const printSaleTicket = async (sale: SaleReceipt, ticketId = "printable-s
     const ticketImage = await captureTicket(ticketId);
     const response = await fetch(bridgeUrl.replace(/\/cash-drawer\/open$/, "/receipts/print"), {
       method: "POST",
+      signal: AbortSignal.timeout(15000),
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...sale, ticketImage }),
     });

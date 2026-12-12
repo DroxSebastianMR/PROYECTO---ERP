@@ -78,6 +78,10 @@ export interface BarcodeAvailability {
 }
 
 export const productService = {
+  async getSaleProducts(): Promise<Product[]> {
+    const data = await httpClient<ProductApi[]>("/sales/products");
+    return data.map(mapProduct);
+  },
   async getProducts(): Promise<Product[]> {
     const data = await httpClient<ProductApi[]>("/products");
     return data.map(mapProduct);
@@ -132,6 +136,7 @@ export const productService = {
       totalProducts: products.length,
       totalCategories: new Set(products.map((product) => product.category)).size,
       activeProducts: products.filter((product) => product.isActive).length,
+      lowStockProducts: products.filter((product) => product.isActive && product.totalStock <= product.minStock).length,
       inactiveProducts: products.filter((product) => !product.isActive).length,
     };
   },

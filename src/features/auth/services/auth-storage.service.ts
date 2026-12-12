@@ -8,7 +8,7 @@ const browserStorage = (storage: AuthStorage) =>
 export const authStorageService = {
   save(session: StoredAuthSession, _storage: AuthStorage = AuthStorage.PERSISTENT) {
     // The refresh session must be shared by tabs until the user explicitly logs out.
-    // Access tokens remain memory-only in axios and are restored per tab using refresh.
+    // Persist the short-lived JWT so a valid session can open without a network request.
     window.localStorage.setItem(AUTH_SESSION_STORAGE_KEY, JSON.stringify(session));
     // Do not remove the localStorage key before updating it: other tabs use removal
     // as the explicit cross-tab logout signal.
@@ -22,6 +22,10 @@ export const authStorageService = {
 
       try {
         const session = JSON.parse(value) as StoredAuthSession;
+        if (!session?.user?.id || typeof session.refreshToken !== "string") {
+          browserStorage(storage).removeItem(AUTH_SESSION_STORAGE_KEY);
+          continue;
+        }
         if (storage === AuthStorage.SESSION) {
           // Migrate sessions created by older versions so a newly opened tab stays signed in.
           window.localStorage.setItem(AUTH_SESSION_STORAGE_KEY, value);

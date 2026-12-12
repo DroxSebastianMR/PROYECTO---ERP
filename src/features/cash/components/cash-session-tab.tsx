@@ -1,42 +1,347 @@
-import { Children, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { Banknote, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, Download, Eye, LockKeyhole, ShieldCheck, Wallet } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { ChevronDown, LockKeyhole, LockKeyholeOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { Input, type InputProps } from "@/components/ui/input";
+import { Panel, PanelHeader } from "@/components/ui/panel";
 import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toast";
-import { cashService } from "@/features/cash/services/cash.service";
-import type { CashRegister, CashSession, CashSessionActivity, CurrentCash } from "@/features/cash/types/cash.types";
+import {
+  CashSessionHistory,
+  CashTurnStatus,
+} from "@/features/cash/components/cash-session-history";
+import type { CashRegister, CashSession, CurrentCash } from "@/features/cash/types/cash.types";
+import { dateTime, money } from "@/features/cash/utils/cash-session-display";
 
-const money = (value: number | string | null | undefined) => new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN" }).format(Number(value ?? 0));
-const dateTime = (value: string) => new Intl.DateTimeFormat("es-PE", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
-
-export const CashSessionTab = ({ current, registers, history, isSaving, onOpen, onClose }: { current: CurrentCash; registers: CashRegister[]; history: CashSession[]; isSaving: boolean; onOpen: (input: { cashRegisterId: string; openingAmount: number; notes?: string }) => Promise<unknown>; onClose: (input: { countedAmount: number; notes?: string }) => Promise<unknown> }) => {
-  const toast = useToast();
-  const [registerId, setRegisterId] = useState(""); const [openingAmount, setOpeningAmount] = useState(""); const [notes, setNotes] = useState(""); const [countedAmount, setCountedAmount] = useState("");
-  const [selectedSession, setSelectedSession] = useState<string | null>(null); const [activity, setActivity] = useState<CashSessionActivity | null>(null); const [isLoadingActivity, setIsLoadingActivity] = useState(false); const [isCloseConfirmOpen, setIsCloseConfirmOpen] = useState(false);
-  const [historyPage, setHistoryPage] = useState(1);
-  const expected = current?.summary.expectedAmount ?? 0; const difference = (Number(countedAmount) || 0) - expected;
-  const elapsed = useMemo(() => current ? Math.max(0, Math.floor((Date.now() - new Date(current.session.openedAt).getTime()) / 60_000)) : 0, [current]);
-  const historyPageCount = Math.max(1, Math.ceil(history.length / 5));
-  const currentHistoryPage = Math.min(historyPage, historyPageCount);
-  const paginatedHistory = history.slice((currentHistoryPage - 1) * 5, currentHistoryPage * 5);
-  const open = async (event: FormEvent) => { event.preventDefault(); try { await onOpen({ cashRegisterId: registerId || registers[0]?.id || "", openingAmount: Number(openingAmount), notes: notes.trim() || undefined }); setOpeningAmount(""); setNotes(""); } catch (error) { toast.error(error instanceof Error ? error.message : "No se pudo abrir la caja."); } };
-  const close = (event: FormEvent) => { event.preventDefault(); setIsCloseConfirmOpen(true); };
-  const confirmClose = async () => { try { await onClose({ countedAmount: Number(countedAmount), notes: notes.trim() || undefined }); setCountedAmount(""); setNotes(""); setIsCloseConfirmOpen(false); } catch (error) { toast.error(error instanceof Error ? error.message : "No se pudo cerrar la caja."); } };
-  useEffect(() => { if (!selectedSession) { setActivity(null); return; } setIsLoadingActivity(true); void cashService.getSessionActivity(selectedSession).then(setActivity).catch((error: unknown) => toast.error(error instanceof Error ? error.message : "No se pudo cargar la auditoría.")).finally(() => setIsLoadingActivity(false)); }, [selectedSession, toast]);
-
-  return <div className="mt-6 space-y-6">
-    {!current ? <section className="grid gap-6 lg:grid-cols-[1.1fr_.9fr]"><div className="rounded-xl border border-slate-200 bg-white p-7 shadow-[0_8px_20px_rgba(37,99,235,.03)]"><h2 className="flex items-center gap-2 text-xl font-semibold"><LockKeyhole className="text-blue-600" />Estado actual</h2><div className="mt-7 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center"><Wallet className="mx-auto h-10 w-10 text-slate-400" /><h3 className="mt-4 text-lg font-semibold">No existe una caja abierta</h3><p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">Abra una caja para comenzar a registrar ventas en efectivo, movimientos y arqueos.</p></div></div><form onSubmit={open} className="rounded-xl border border-slate-200 bg-white p-7 shadow-[0_8px_20px_rgba(37,99,235,.03)]"><h2 className="flex items-center gap-2 text-xl font-semibold"><Wallet className="text-blue-600" />Apertura de caja</h2><div className="mt-6 space-y-4"><label className="block text-sm font-medium">Caja<Select className="mt-1.5" value={registerId} onChange={(event) => setRegisterId(event.target.value)} required><option value="">Seleccione una caja</option>{registers.map((register) => <option key={register.id} value={register.id}>{register.name}</option>)}</Select></label><label className="block text-sm font-medium">Monto inicial<Input className="mt-1.5" type="number" min="0.01" step="0.01" required value={openingAmount} onChange={(event) => setOpeningAmount(event.target.value)} placeholder="S/ 0.00" /></label><label className="block text-sm font-medium">Observaciones <textarea className="mt-1.5 min-h-24 w-full rounded-lg border border-slate-200 p-3 text-sm" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Opcional" /></label><Button disabled={isSaving} className="w-full">{isSaving ? "Abriendo..." : "Abrir Caja"}</Button></div></form></section> : <><section className="grid gap-6 lg:grid-cols-[1fr_.92fr]"><article className="rounded-xl border border-slate-300 bg-white p-7 shadow-[0_8px_20px_rgba(37,99,235,.03)]"><h2 className="flex items-center gap-2 text-xl font-semibold"><ShieldCheck className="text-blue-600" />Estado actual</h2><div className="mt-7 flex gap-4 rounded-xl bg-blue-50 p-5"><CheckCircle2 className="mt-0.5 h-8 w-8 shrink-0 text-blue-700" /><div><p className="font-semibold text-blue-800">Caja abierta correctamente</p><p className="mt-1 text-sm leading-6 text-slate-600">La caja se encuentra operativa y registrando movimientos.</p></div></div><div className="mt-10 grid grid-cols-2 gap-x-8 gap-y-7 text-sm"><Info label="Responsable" value={current.session.openedBy.fullName} /><Info label="Fecha y hora" value={dateTime(current.session.openedAt)} /><Info label="Monto inicial" value={money(current.session.openingAmount)} /><Info label="Tiempo transcurrido" value={`${Math.floor(elapsed / 60)}h ${elapsed % 60}m`} /></div></article><form onSubmit={close} className="rounded-xl border border-slate-300 bg-white p-7 shadow-[0_8px_20px_rgba(37,99,235,.03)]"><h2 className="flex items-center gap-2 text-xl font-semibold"><LockKeyhole className="text-blue-600" />Cierre de Caja</h2><div className="mt-6 divide-y divide-slate-200 text-sm"><Summary label="Monto inicial" value={money(current.summary.openingAmount)} /><Summary label="Ingresos efectivo" value={`+ ${money(current.summary.cashIncome)}`} tone="text-emerald-700" /><Summary label="Ingresos digitales" value={`+ ${money(current.summary.digitalIncome)}`} tone="text-blue-700" /><Summary label="Egresos" value={`- ${money(current.summary.expenses)}`} tone="text-rose-700" /></div><div className="mt-5 flex items-center justify-between rounded-xl bg-blue-50 px-4 py-4"><span className="font-semibold">Total esperado (efectivo)</span><strong className="text-xl">{money(expected)}</strong></div><div className="mt-5 rounded-xl border border-blue-200 bg-blue-50/60 p-4"><label className="block text-xs font-semibold uppercase tracking-wide text-slate-700">Efectivo contado<Input className="mt-2" type="number" min="0" step="0.01" required value={countedAmount} onChange={(event) => setCountedAmount(event.target.value)} placeholder="S/ 0.00" /></label><div className={`mt-4 flex justify-between font-medium ${difference === 0 ? "text-emerald-700" : difference < 0 ? "text-rose-700" : "text-amber-700"}`}><span>Diferencia</span><span>{money(difference)}</span></div>{difference !== 0 && <textarea required className="mt-4 min-h-20 w-full rounded-lg border border-slate-200 p-3 text-sm" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Explicación obligatoria de la diferencia" />}</div><Button disabled={isSaving} className="mt-5 w-full gap-2"><LockKeyhole className="h-4 w-4" />{isSaving ? "Cerrando..." : "Cerrar Caja"}</Button></form></section></>}
-    <section className="overflow-hidden rounded-xl border border-slate-300 bg-white shadow-[0_8px_20px_rgba(37,99,235,.03)]"><div className="flex items-center justify-between border-b border-slate-100 p-5"><h2 className="text-xl font-semibold">Historial de turnos</h2><Button variant="ghost" onClick={() => window.print()} className="gap-2 text-blue-700"><Download className="h-4 w-4" />Exportar PDF</Button></div><div className="overflow-x-auto"><table className="w-full min-w-[820px] text-left text-sm"><thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wide text-slate-500"><tr><th className="px-5 py-3">Fecha</th><th className="px-5 py-3">Responsable</th><th className="px-5 py-3">Apertura</th><th className="px-5 py-3">Cierre</th><th className="px-5 py-3">Diferencia</th><th className="px-5 py-3">Estado</th><th className="px-5 py-3 text-right">Acciones</th></tr></thead><tbody>{paginatedHistory.map((item) => { const diff = Number(item.difference ?? 0); return <tr key={item.id} className="border-t border-slate-100"><td className="px-5 py-4">{dateTime(item.openedAt)}</td><td className="px-5 py-4 font-medium text-slate-800">{item.openedBy.fullName}</td><td className="px-5 py-4">{money(item.openingAmount)}</td><td className="px-5 py-4">{item.closingAmount == null ? "—" : money(item.closingAmount)}</td><td className={`px-5 py-4 font-medium ${diff < 0 ? "text-rose-700" : diff > 0 ? "text-amber-700" : "text-slate-700"}`}>{item.difference == null ? "—" : money(diff)}</td><td className="px-5 py-4"><Badge variant={item.status === "OPEN" ? "success" : diff === 0 ? "success" : diff < 0 ? "destructive" : "warning"}>{item.status === "OPEN" ? "Abierta" : diff === 0 ? "Cuadrado" : diff < 0 ? "Con faltante" : "Sobrante"}</Badge></td><td className="px-5 py-4 text-right"><button type="button" onClick={() => setSelectedSession(item.id)} className="grid h-9 w-9 place-items-center rounded-lg text-slate-400 transition hover:bg-blue-50 hover:text-blue-700" title="Ver auditoría del turno"><Eye className="h-4 w-4" /></button></td></tr>; })}{!history.length && <tr><td colSpan={7} className="px-5 py-10 text-center text-slate-500">Aún no hay turnos registrados.</td></tr>}</tbody></table></div>{history.length > 5 && <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-sm text-slate-600"><span>Mostrando {(currentHistoryPage - 1) * 5 + 1}–{Math.min(currentHistoryPage * 5, history.length)} de {history.length} turnos</span><div className="flex items-center gap-1"><Button variant="ghost" size="default" className="h-8 px-2" disabled={currentHistoryPage === 1} onClick={() => setHistoryPage((page) => page - 1)}><ChevronLeft className="h-4 w-4" />Anterior</Button><span className="px-2 text-xs font-semibold">Página {currentHistoryPage} de {historyPageCount}</span><Button variant="ghost" size="default" className="h-8 px-2" disabled={currentHistoryPage === historyPageCount} onClick={() => setHistoryPage((page) => page + 1)}>Siguiente<ChevronRight className="h-4 w-4" /></Button></div></div>}</section>
-    <Dialog isOpen={isCloseConfirmOpen} onClose={() => setIsCloseConfirmOpen(false)} title="Confirmar cierre de caja" description="Esta acción cerrará el turno y bloqueará nuevos movimientos." maxWidth="md" headerClassName="relative overflow-hidden border-b-0 bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 px-6 py-5" titleClassName="text-white" descriptionClassName="text-blue-100" headerIcon={<span className="grid h-10 w-10 place-items-center rounded-xl border border-white/20 bg-white/10 text-blue-100"><LockKeyhole className="h-5 w-5" /></span>}><div className="space-y-5"><div className="rounded-xl border border-blue-100 bg-blue-50 p-4"><p className="text-sm text-slate-600">Efectivo contado</p><p className="mt-1 text-2xl font-bold text-slate-900">{money(Number(countedAmount) || 0)}</p><div className="mt-3 flex justify-between border-t border-blue-100 pt-3 text-sm"><span className="text-slate-600">Diferencia</span><strong className={difference === 0 ? "text-emerald-700" : difference < 0 ? "text-rose-700" : "text-amber-700"}>{money(difference)}</strong></div></div><p className="text-sm leading-6 text-slate-600">Verifica los importes antes de confirmar. Después del cierre no se podrán registrar movimientos ni arqueos en este turno.</p><div className="flex justify-end gap-3 border-t border-slate-100 pt-4"><Button variant="ghost" onClick={() => setIsCloseConfirmOpen(false)}>Volver</Button><Button disabled={isSaving} onClick={() => void confirmClose()} className="gap-2"><LockKeyhole className="h-4 w-4" />{isSaving ? "Cerrando..." : "Confirmar cierre"}</Button></div></div></Dialog>
-    <AuditDialog selectedSession={selectedSession} activity={activity} isLoading={isLoadingActivity} onClose={() => setSelectedSession(null)} />
-  </div>;
+type CashSessionTabProps = {
+  current: CurrentCash;
+  registers: CashRegister[];
+  history: CashSession[];
+  isSaving: boolean;
+  onOpen: (input: {
+    cashRegisterId: string;
+    openingAmount: number;
+    notes?: string;
+  }) => Promise<unknown>;
+  onClose: (input: { countedAmount: number; notes?: string }) => Promise<unknown>;
 };
 
-const AuditDialog = ({ selectedSession, activity, isLoading, onClose }: { selectedSession: string | null; activity: CashSessionActivity | null; isLoading: boolean; onClose: () => void }) => <Dialog isOpen={Boolean(selectedSession)} onClose={onClose} title="Auditoría del turno" description="Trazabilidad de movimientos, arqueos y observaciones del turno." maxWidth="2xl" headerClassName="relative overflow-hidden border-b-0 bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 px-6 py-5" titleClassName="text-white" descriptionClassName="text-blue-100" headerIcon={<span className="grid h-10 w-10 place-items-center rounded-xl border border-white/20 bg-white/10 text-blue-100"><ShieldCheck className="h-5 w-5" /></span>}><div className="space-y-6">{isLoading && <p className="py-10 text-center text-sm text-slate-500">Cargando detalle del turno...</p>}{activity && <><section className="rounded-xl border border-blue-100 bg-gradient-to-r from-blue-50 to-indigo-50/50 p-4"><div className="flex items-start gap-3"><span className="grid h-10 w-10 place-items-center rounded-lg bg-blue-600 text-white"><Wallet className="h-5 w-5" /></span><div><p className="font-semibold text-slate-900">{activity.session.cashRegister.name}</p><p className="mt-0.5 text-sm text-slate-600">Responsable: {activity.session.openedBy.fullName} · Apertura: {dateTime(activity.session.openedAt)}</p></div></div><div className="mt-4 grid gap-3 sm:grid-cols-3"><AuditMetric label="Apertura" value={money(activity.session.openingAmount)} /><AuditMetric label="Cierre" value={activity.session.closingAmount == null ? "Pendiente" : money(activity.session.closingAmount)} /><AuditMetric label="Diferencia" value={activity.session.difference == null ? "Pendiente" : money(activity.session.difference)} /></div>{activity.session.closingNotes && <p className="mt-4 rounded-lg border border-blue-100 bg-white/80 px-3 py-2 text-sm text-slate-600"><strong className="text-slate-800">Observación de cierre:</strong> {activity.session.closingNotes}</p>}</section><AuditSection title="Movimientos registrados" icon={<Banknote className="h-4 w-4" />} empty="No hubo movimientos durante este turno.">{activity.movements.map((movement) => <div key={movement.id} className="flex items-center justify-between gap-4 rounded-lg border border-slate-100 bg-slate-50/70 px-3.5 py-3 text-sm"><div className="min-w-0"><p className="truncate font-medium text-slate-800">{movement.description}</p><p className="mt-0.5 text-xs text-slate-500">{movement.user} · {dateTime(movement.createdAt)} · {movement.paymentMethod}</p></div><div className="shrink-0 text-right"><Badge variant={movement.type === "INCOME" ? "success" : "destructive"}>{movement.type === "INCOME" ? "Ingreso" : "Egreso"}</Badge><p className={`mt-1 font-semibold ${movement.type === "INCOME" ? "text-emerald-700" : "text-rose-700"}`}>{movement.type === "INCOME" ? "+" : "-"}{money(movement.amount)}</p></div></div>)}</AuditSection><AuditSection title="Arqueos realizados" icon={<ClipboardCheck className="h-4 w-4" />} empty="No se registraron arqueos en este turno.">{activity.counts.map((count) => <div key={count.id} className="rounded-lg border border-slate-100 bg-slate-50/70 px-3.5 py-3 text-sm"><div className="flex items-start justify-between gap-4"><div><p className="font-medium text-slate-800">Arqueo de {dateTime(count.createdAt)}</p><p className="mt-0.5 text-xs text-slate-500">Registrado por {count.user.fullName}</p></div><p className={`font-semibold ${count.difference < 0 ? "text-rose-700" : count.difference > 0 ? "text-amber-700" : "text-emerald-700"}`}>{count.difference === 0 ? "Cuadrado" : money(count.difference)}</p></div><div className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 text-xs text-slate-500"><span>Esperado: <strong className="text-slate-700">{money(count.expectedAmount)}</strong></span><span>Contado: <strong className="text-slate-700">{money(count.countedAmount)}</strong></span></div>{count.explanation && <p className="mt-3 rounded-md bg-white px-3 py-2 text-sm text-slate-600">{count.explanation}</p>}</div>)}</AuditSection></>}<div className="flex justify-end border-t border-slate-100 pt-5"><Button variant="outline" onClick={onClose}>Cerrar</Button></div></div></Dialog>;
-const AuditSection = ({ title, icon, empty, children }: { title: string; icon: ReactNode; empty: string; children: ReactNode }) => <section><div className="flex items-center gap-2"><span className="grid h-7 w-7 place-items-center rounded-md bg-blue-50 text-blue-700">{icon}</span><h3 className="font-semibold text-slate-900">{title}</h3></div><div className="mt-3 space-y-2">{Children.count(children) ? children : <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-4 py-5 text-center text-sm text-slate-500">{empty}</div>}</div></section>;
-const AuditMetric = ({ label, value }: { label: string; value: string }) => <div className="rounded-lg border border-white/80 bg-white/80 px-3 py-2.5"><p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</p><p className="mt-1 font-bold text-slate-900">{value}</p></div>;
-const Info = ({ label, value }: { label: string; value: string }) => <div><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p><p className="mt-2 font-semibold text-slate-900">{value}</p></div>;
-const Summary = ({ label, value, tone = "text-slate-900" }: { label: string; value: string; tone?: string }) => <div className="flex justify-between py-4"><span className="text-slate-600">{label}</span><strong className={tone}>{value}</strong></div>;
+const fieldClass = "h-9 border-line bg-surface";
+
+export const CashSessionTab = ({
+  current,
+  registers,
+  history,
+  isSaving,
+  onOpen,
+  onClose,
+}: CashSessionTabProps) => {
+  const toast = useToast();
+  const [registerId, setRegisterId] = useState("");
+  const [openingAmount, setOpeningAmount] = useState("");
+  const [countedAmount, setCountedAmount] = useState("");
+  const [notes, setNotes] = useState("");
+  const [isCloseConfirmOpen, setIsCloseConfirmOpen] = useState(false);
+  const selectedRegister = registers.find((register) => register.id === registerId) ?? registers[0];
+  const lastClosed = history.reduce<CashSession | undefined>((latest, turn) => {
+    if (!turn.closedAt || turn.status !== "CLOSED") return latest;
+    return !latest?.closedAt || Date.parse(turn.closedAt) > Date.parse(latest.closedAt)
+      ? turn
+      : latest;
+  }, undefined);
+  const expected = current?.summary.expectedAmount ?? 0;
+  const difference = Math.round((Number(countedAmount) - expected) * 100) / 100;
+  const differenceClass =
+    difference < 0 ? "text-danger" : difference > 0 ? "text-amber-700" : "text-emerald-700";
+
+  const open = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!selectedRegister || isSaving) return;
+    try {
+      await onOpen({
+        cashRegisterId: selectedRegister.id,
+        openingAmount: Number(openingAmount),
+        notes: notes.trim() || undefined,
+      });
+      setOpeningAmount("");
+      setNotes("");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se pudo abrir la caja.");
+    }
+  };
+
+  const confirmClose = async () => {
+    if (!current || isSaving) return;
+    try {
+      await onClose({ countedAmount: Number(countedAmount), notes: notes.trim() || undefined });
+      setCountedAmount("");
+      setNotes("");
+      setIsCloseConfirmOpen(false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se pudo cerrar la caja.");
+    }
+  };
+
+  return (
+    <div className="mt-4 space-y-4">
+      <section
+        aria-label={current ? "Cierre de caja" : "Apertura de caja"}
+        className="grid gap-4 lg:grid-cols-12"
+      >
+        <Panel className="flex flex-col lg:col-span-7">
+          <PanelHeader className="justify-between">
+            <h2 className="text-base font-semibold">
+              {current ? "Cierre de caja" : "Nueva apertura de caja"}
+            </h2>
+            <span className="text-xs text-muted">Turno local · POS</span>
+          </PanelHeader>
+          {current ? (
+            <form
+              className="flex flex-1 flex-col justify-between gap-3 p-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (isSaving) return;
+                if (difference !== 0 && !notes.trim()) {
+                  toast.error("Indica el motivo de la diferencia.");
+                  return;
+                }
+                setIsCloseConfirmOpen(true);
+              }}
+            >
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Amount label="Efectivo esperado" value={money(expected)} />
+                <AmountField
+                  label="Efectivo contado"
+                  min="0"
+                  required
+                  value={countedAmount}
+                  onChange={(event) => setCountedAmount(event.target.value)}
+                />
+              </div>
+              {countedAmount !== "" && (
+                <p
+                  className={`flex justify-between rounded-lg bg-surface-muted px-3 py-2 text-sm ${differenceClass}`}
+                >
+                  <span>Diferencia</span>
+                  <strong className="tabular-nums">{money(difference)}</strong>
+                </p>
+              )}
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <Field
+                  label={
+                    countedAmount !== "" && difference !== 0
+                      ? "Motivo de la diferencia"
+                      : "Observaciones"
+                  }
+                >
+                  <Input
+                    className={fieldClass}
+                    value={notes}
+                    onChange={(event) => setNotes(event.target.value)}
+                    required={countedAmount !== "" && difference !== 0}
+                    placeholder="Escribe una observación de cierre"
+                  />
+                </Field>
+                <Button
+                  type="submit"
+                  disabled={isSaving}
+                  className="h-9 shrink-0 gap-2 bg-primary hover:bg-primary hover:brightness-90"
+                >
+                  <LockKeyhole className="size-4" aria-hidden="true" />
+                  Cerrar caja
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <form
+              onSubmit={(event) => void open(event)}
+              className="flex flex-1 flex-col justify-between gap-3 p-4"
+            >
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Caja">
+                  <div className="relative">
+                    <Select
+                      className={`${fieldClass} pr-8`}
+                      value={selectedRegister?.id ?? ""}
+                      onChange={(event) => setRegisterId(event.target.value)}
+                      required
+                      disabled={!registers.length || isSaving}
+                    >
+                      {!registers.length && <option value="">Sin cajas disponibles</option>}
+                      {registers.map((register) => (
+                        <option key={register.id} value={register.id}>
+                          {register.name}
+                        </option>
+                      ))}
+                    </Select>
+                    <ChevronDown
+                      className="pointer-events-none absolute right-2.5 top-2.5 size-4 text-muted"
+                      aria-hidden="true"
+                    />
+                  </div>
+                </Field>
+                <AmountField
+                  label="Monto inicial"
+                  min="0.01"
+                  max="9999999999.99"
+                  required
+                  value={openingAmount}
+                  onChange={(event) => setOpeningAmount(event.target.value)}
+                />
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <Field label="Observaciones">
+                  <Input
+                    className={fieldClass}
+                    value={notes}
+                    onChange={(event) => setNotes(event.target.value)}
+                    placeholder="Opcional (ej. fondo de sencillo inicial)"
+                  />
+                </Field>
+                <Button
+                  type="submit"
+                  disabled={!selectedRegister || isSaving}
+                  className="h-9 shrink-0 gap-2 bg-primary hover:bg-primary hover:brightness-90"
+                >
+                  <LockKeyholeOpen className="size-4" aria-hidden="true" />
+                  {isSaving ? "Abriendo…" : "Abrir caja"}
+                </Button>
+              </div>
+            </form>
+          )}
+        </Panel>
+
+        <Panel className="flex flex-col lg:col-span-5">
+          <PanelHeader className="justify-between">
+            <h2 className="text-base font-semibold">
+              {current ? "Turno actual" : "Último turno cerrado"}
+            </h2>
+            {current ? (
+              <CashTurnStatus turn={current.session} />
+            ) : (
+              lastClosed && <CashTurnStatus turn={lastClosed} />
+            )}
+          </PanelHeader>
+          {current ? (
+            <>
+              <div className="grid flex-1 grid-cols-2 content-center gap-3 p-4">
+                <Amount label="Monto inicial" value={money(current.summary.openingAmount)} />
+                <Amount label="Ingresos en efectivo" value={money(current.summary.cashIncome)} />
+                <Amount label="Ingresos digitales" value={money(current.summary.digitalIncome)} />
+                <Amount label="Egresos" value={money(current.summary.expenses)} />
+              </div>
+              <TurnFooter
+                date={current.session.openedAt}
+                name={current.session.openedBy.fullName}
+              />
+            </>
+          ) : lastClosed ? (
+            <>
+              <div className="grid flex-1 grid-cols-2 content-center gap-3 p-4">
+                <Amount
+                  label="Cierre anterior"
+                  value={lastClosed.closingAmount == null ? "—" : money(lastClosed.closingAmount)}
+                />
+                <Amount
+                  label="Diferencia"
+                  value={lastClosed.difference == null ? "—" : money(lastClosed.difference)}
+                />
+              </div>
+              <TurnFooter
+                date={lastClosed.closedAt}
+                name={lastClosed.closedBy?.fullName ?? lastClosed.openedBy.fullName}
+              />
+            </>
+          ) : (
+            <p className="grid flex-1 place-items-center p-6 text-sm text-muted">
+              Aún no hay turnos cerrados.
+            </p>
+          )}
+        </Panel>
+      </section>
+
+      <CashSessionHistory history={history} />
+
+      {current && (
+        <Dialog
+          isOpen={isCloseConfirmOpen}
+          onClose={() => setIsCloseConfirmOpen(false)}
+          title="Confirmar cierre de caja"
+          description="Esta acción cerrará el turno y bloqueará nuevos movimientos."
+          maxWidth="md"
+        >
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-3 rounded-lg border border-line bg-surface-muted p-4">
+              <Amount label="Efectivo contado" value={money(countedAmount)} />
+              <Amount
+                label="Diferencia"
+                value={<span className={differenceClass}>{money(difference)}</span>}
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsCloseConfirmOpen(false)}
+                disabled={isSaving}
+              >
+                Volver
+              </Button>
+              <Button
+                type="button"
+                onClick={() => void confirmClose()}
+                disabled={isSaving}
+                className="gap-2 bg-primary hover:bg-primary hover:brightness-90"
+              >
+                <LockKeyhole className="size-4" aria-hidden="true" />
+                {isSaving ? "Cerrando…" : "Confirmar cierre"}
+              </Button>
+            </div>
+          </div>
+        </Dialog>
+      )}
+    </div>
+  );
+};
+
+const Field = ({ label, children }: { label: string; children: ReactNode }) => (
+  <label className="block min-w-0 flex-1 space-y-1.5 text-sm font-medium">
+    <span className="block">{label}</span>
+    {children}
+  </label>
+);
+
+const AmountField = ({ label, ...props }: InputProps & { label: string }) => (
+  <Field label={label}>
+    <div className="relative">
+      <span
+        className="pointer-events-none absolute left-3 top-2 font-mono text-sm text-muted"
+        aria-hidden="true"
+      >
+        S/
+      </span>
+      <Input
+        {...props}
+        type="number"
+        inputMode="decimal"
+        step="0.01"
+        placeholder="0.00"
+        className={`${fieldClass} pl-9 font-mono tabular-nums`}
+      />
+    </div>
+  </Field>
+);
+
+const Amount = ({ label, value }: { label: string; value: ReactNode }) => (
+  <div className="min-w-0">
+    <p className="text-xs text-muted">{label}</p>
+    <p className="mt-1 text-lg font-semibold tabular-nums">{value}</p>
+  </div>
+);
+
+const TurnFooter = ({ date, name }: { date?: string | null; name: string }) => (
+  <div className="flex flex-wrap justify-between gap-2 border-t border-line bg-surface-muted px-4 py-2 text-xs">
+    <span className="text-muted">{date ? dateTime(date) : "—"}</span>
+    <span>{name}</span>
+  </div>
+);

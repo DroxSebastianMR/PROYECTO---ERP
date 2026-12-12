@@ -1,29 +1,46 @@
-import { useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Outlet } from "react-router-dom";
 import { AppSidebar } from "@/layouts/app/components/app-sidebar";
 import { AppHeader } from "@/layouts/app/components/app-header";
 
 export const AppLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+
+  useEffect(() => {
+    if (!isSidebarOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsSidebarOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [isSidebarOpen]);
 
   return (
-    <div className="app-desktop-compact min-h-screen bg-[#f7f9fc] text-slate-900 lg:pl-[256px]">
-      <AppSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
-      {isSidebarOpen && (
-        <button
-          type="button"
-          aria-label="Cerrar menú de navegación"
-          onClick={() => setIsSidebarOpen(false)}
-          className="fixed inset-0 z-40 bg-slate-950/35 backdrop-blur-[1px] lg:hidden"
+    <div className="erp-backdrop">
+      <div
+        className="erp-shell text-ink lg:pl-[var(--erp-sidebar-width)]"
+        style={{ "--erp-sidebar-width": isSidebarCollapsed ? "64px" : "256px" } as CSSProperties}
+      >
+        <AppSidebar
+          isOpen={isSidebarOpen}
+          isCollapsed={isSidebarCollapsed}
+          onClose={() => setIsSidebarOpen(false)}
+          onToggleCollapse={() => setIsSidebarCollapsed((value) => !value)}
         />
-      )}
-      <AppHeader onMenuClick={() => setIsSidebarOpen(true)} />
-      <main className="min-h-screen pt-[60px]">
-        <Outlet />
-        <footer className="px-4 py-6 text-center text-xs font-medium text-slate-400 lg:px-8">
-          Desarrollado por Clienty
-        </footer>
-      </main>
+        {isSidebarOpen && (
+          <button
+            type="button"
+            aria-label="Cerrar menú de navegación"
+            onClick={() => setIsSidebarOpen(false)}
+            className="fixed inset-0 z-40 bg-slate-950/35 backdrop-blur-[1px] lg:hidden"
+          />
+        )}
+        <AppHeader isMenuOpen={isSidebarOpen} onMenuClick={() => setIsSidebarOpen((value) => !value)} />
+        <main className="min-w-0 pt-14">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 };

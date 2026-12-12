@@ -2,6 +2,7 @@ import { httpClient } from "@/lib/api/http-client";
 import type {
   CreateSaleInput,
   CustomerOption,
+  SaleFilterOptions,
   SaleMetrics,
   SaleReceipt,
   WarehouseOption,
@@ -9,12 +10,15 @@ import type {
 
 type Numeric = string | number;
 type SaleApi = {
+  cashReceived?: Numeric | null;
   id: string;
   number: string;
   status: SaleReceipt["status"];
   paymentMethod: SaleReceipt["paymentMethod"];
   documentType: SaleReceipt["documentType"];
   warehouseId: string | null;
+  warehouse?: { name: string } | null;
+  createdById?: string;
   total: Numeric;
   subtotal: Numeric;
   taxAmount: Numeric;
@@ -35,11 +39,14 @@ type SaleApi = {
 };
 const number = (value: Numeric | null | undefined) => Number(value ?? 0);
 const mapSale = (sale: SaleApi): SaleReceipt => ({
+  cashReceived: sale.cashReceived == null ? undefined : number(sale.cashReceived),
   id: sale.id,
   number: sale.number,
   customerName: sale.customer?.name ?? "Cliente contado",
   customerDocument: sale.customer?.document ?? undefined,
   warehouseId: sale.warehouseId,
+  warehouseName: sale.warehouse?.name,
+  createdById: sale.createdById,
   status: sale.status,
   paymentMethod: sale.paymentMethod,
   documentType: sale.documentType,
@@ -105,16 +112,16 @@ export const saleService = {
       }),
     );
   },
+  getFilterOptions: () => httpClient<SaleFilterOptions>("/sales/filter-options"),
   calculateMetrics(sales: SaleReceipt[]): SaleMetrics {
-    const completed = sales.filter((sale) =>
-      ["PAID", "PARTIALLY_PAID", "DISPATCHED"].includes(sale.status),
-    );
-    const total = completed.reduce((sum, sale) => sum + sale.total, 0);
+    const issued = sales.filter(({ status }) => status !== "DRAFT" && status !== "CANCELLED");
+    const total = issued.reduce((sum, sale) => sum + sale.total, 0);
+    const paid = issued.filter(({ status }) => status === "PAID" || status === "DISPATCHED").length;
     return {
       todayTotalSales: total,
-      vouchersIssuedCount: completed.length,
-      averageTicket: completed.length ? total / completed.length : 0,
-      paidPercentage: sales.length ? Math.round((completed.length / sales.length) * 100) : 0,
+      vouchersIssuedCount: issued.length,
+      averageTicket: issued.length ? total / issued.length : 0,
+      paidPercentage: issued.length ? Math.round((paid / issued.length) * 100) : 0,
     };
   },
 };

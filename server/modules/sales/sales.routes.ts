@@ -4,6 +4,9 @@ import { z } from "zod";
 import { UserRole } from "@prisma/client";
 import type { AuthenticatedRequest } from "../auth/auth.middleware.js";
 import { InventoryError } from "../inventory/inventory.service.js";
+import { prisma } from "../../lib/prisma.js";
+import { canFilterSalesByTeam } from "./sales-history-access.js";
+import { requirePermission } from "../auth/permissions.js";
 import { SaleError, salesService } from "./sales.service.js";
 
 const uuid = z.string().uuid();
@@ -23,7 +26,16 @@ const saleSchema = z.object({
   customerId: uuid.optional(),
   warehouseId: uuid,
   paymentMethod: z.enum(["CASH", "BANK_TRANSFER", "CARD", "YAPE_PLIN", "CREDIT"]),
-  payments: z.array(z.object({ method: z.enum(["CASH", "BANK_TRANSFER", "CARD", "YAPE_PLIN"]), amount: z.coerce.number().positive() })).min(1).optional(),
+  cashReceived: z.number().nonnegative().max(9999999999.99).optional(),
+  payments: z
+    .array(
+      z.object({
+        method: z.enum(["CASH", "BANK_TRANSFER", "CARD", "YAPE_PLIN"]),
+        amount: z.coerce.number().positive(),
+      }),
+    )
+    .min(1)
+    .optional(),
   documentType: z.literal("RECEIPT"),
   idempotencyKey: z.string().uuid(),
   dueAt: z.coerce.date().optional(),
@@ -40,6 +52,13 @@ const saleSchema = z.object({
 });
 
 export const salesRouter = Router();
+salesRouter.get("/products", requirePermission("sales.new_sale.create"), async (req, res, next) => {
+  try {
+    res.json(await salesService.listProducts(companyId(req as AuthenticatedRequest)));
+  } catch (error) {
+    fail(error, res, next);
+  }
+});
 salesRouter.get("/customers", async (req, res, next) => {
   try {
     res.json(await salesService.listCustomers(companyId(req as AuthenticatedRequest)));
@@ -66,26 +85,44 @@ salesRouter.post("/customers", async (req, res, next) => {
     fail(error, res, next);
   }
 });
+salesRouter.get("/filter-options", async (req, res) => {
+  const { companyId, role, permissions } = (req as AuthenticatedRequest).auth!;
+  if (!canFilterSalesByTeam(role, permissions)) return res.sendStatus(403);
+
+  const [sellers, warehouses] = await Promise.all([
+    prisma.user.findMany({
+      where: { companyId, isActive: true, role: "SALES_PURCHASING" },
+      select: { id: true, fullName: true },
+    }),
+    prisma.warehouse.findMany({
+      where: { companyId, isActive: true },
+      select: { id: true, name: true },
+    }),
+  ]);
+
+  res.json({ sellers: sellers.map(({ id, fullName }) => ({ id, name: fullName })), warehouses });
+});
+
 salesRouter.get("/", async (req, res, next) => {
   try {
     const auth = req as AuthenticatedRequest;
-    res.json(await salesService.list(companyId(auth), userId(auth), role(auth), auth.auth!.permissions));
+    res.json(
+      await salesService.list(companyId(auth), userId(auth), role(auth), auth.auth!.permissions),
+    );
   } catch (error) {
     fail(error, res, next);
   }
 });
 salesRouter.post("/", async (req, res, next) => {
   try {
-    res
-      .status(201)
-      .json(
-        await salesService.create(
-          companyId(req as AuthenticatedRequest),
-          userId(req as AuthenticatedRequest),
-          saleSchema.parse(req.body),
-          role(req as AuthenticatedRequest),
-        ),
-      );
+    const auth = req as AuthenticatedRequest;
+    const sale = await salesService.create(
+      companyId(auth),
+      userId(auth),
+      saleSchema.parse(req.body),
+      role(auth),
+    );
+    res.status(201).json(sale);
   } catch (error) {
     fail(error, res, next);
   }
@@ -93,7 +130,11 @@ salesRouter.post("/", async (req, res, next) => {
 salesRouter.get("/:id", async (req, res, next) => {
   try {
     const sale = await salesService.get(
-      companyId(req as AuthenticatedRequest), uuid.parse(req.params.id), userId(req as AuthenticatedRequest), role(req as AuthenticatedRequest), (req as AuthenticatedRequest).auth!.permissions,
+      companyId(req as AuthenticatedRequest),
+      uuid.parse(req.params.id),
+      userId(req as AuthenticatedRequest),
+      role(req as AuthenticatedRequest),
+      (req as AuthenticatedRequest).auth!.permissions,
     );
     if (!sale) return res.status(404).json({ message: "Venta no encontrada." });
     res.json(sale);

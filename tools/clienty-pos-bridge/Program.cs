@@ -55,7 +55,8 @@ static async Task HandleRequestAsync(
 
     if (request.Method == "GET" && request.Path == "/health")
     {
-      await WriteJsonAsync(stream, 200, new { status = "ok", printer = printerName }, origin);
+      var printerInstalled = new System.Drawing.Printing.PrinterSettings { PrinterName = printerName }.IsValid;
+      await WriteJsonAsync(stream, printerInstalled ? 200 : 503, new { status = printerInstalled ? "ok" : "printer-unavailable", printer = printerName, printerInstalled, drawerPin = drawerPin == 1 ? 5 : 2, protocolVersion = 2 }, origin);
       return;
     }
 
@@ -119,7 +120,7 @@ static HashSet<string> GetAllowedOrigins()
 {
   var configured = Environment.GetEnvironmentVariable("CLIENTY_ALLOWED_ORIGINS");
   var origins = string.IsNullOrWhiteSpace(configured)
-    ? ["http://localhost:5173", "https://districorp-erp-web.onrender.com"]
+    ? ["http://localhost:3001", "http://127.0.0.1:3001", "http://localhost:5173", "http://127.0.0.1:5173"]
     : configured.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
   return new HashSet<string>(origins, StringComparer.OrdinalIgnoreCase);
@@ -133,31 +134,32 @@ static string? GetOption(string[] args, string option)
 
 static async Task<BridgeRequest?> ReadRequestAsync(NetworkStream stream)
 {
-  using var reader = new StreamReader(stream, Encoding.UTF8, false, 8192, true);
-  var requestLine = await reader.ReadLineAsync();
-  if (string.IsNullOrWhiteSpace(requestLine)) return null;
-
-  var parts = requestLine.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+  // Content-Length counts bytes, not UTF-8 characters. Reading with StreamReader
+  // could wait forever when a ticket contained accents or a customer name with ñ.
+  using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+  using var headerBytes = new MemoryStream();
+  var singleByte = new byte[1];
+  var end = 0;
+  while (end != 0x0D0A0D0A) {
+    if (headerBytes.Length >= 16384 || await stream.ReadAsync(singleByte, timeout.Token) == 0) return null;
+    headerBytes.WriteByte(singleByte[0]);
+    end = (end << 8) | singleByte[0];
+  }
+  var lines = Encoding.ASCII.GetString(headerBytes.ToArray()).Split("\r\n");
+  var parts = lines[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
   if (parts.Length < 2) return null;
   var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-  string? line;
-  while (!string.IsNullOrEmpty(line = await reader.ReadLineAsync()))
+  foreach (var line in lines.Skip(1).Where(line => line.Length > 0))
   {
     var separator = line.IndexOf(':');
     if (separator > 0) headers[line[..separator].Trim()] = line[(separator + 1)..].Trim();
   }
 
   var contentLength = headers.TryGetValue("Content-Length", out var rawLength) && int.TryParse(rawLength, out var length) ? length : 0;
-  var body = new char[contentLength];
-  var read = 0;
-  while (read < contentLength)
-  {
-    var count = await reader.ReadAsync(body.AsMemory(read, contentLength - read));
-    if (count == 0) break;
-    read += count;
-  }
-
-  return new BridgeRequest(parts[0].ToUpperInvariant(), parts[1].Split('?')[0], headers.GetValueOrDefault("Origin"), new string(body, 0, read));
+  if (contentLength < 0 || contentLength > 8 * 1024 * 1024) return null;
+  var body = new byte[contentLength];
+  await stream.ReadExactlyAsync(body, timeout.Token);
+  return new BridgeRequest(parts[0].ToUpperInvariant(), parts[1].Split('?')[0], headers.GetValueOrDefault("Origin"), Encoding.UTF8.GetString(body));
 }
 
 static Task WriteJsonAsync(NetworkStream stream, int statusCode, object body, string? origin = null) =>
@@ -187,7 +189,10 @@ file sealed record ReceiptPrintRequest(
   string CreatedAt,
   string CreatedBy,
   List<ReceiptItem> Items,
-  string? TicketImage = null);
+  string? TicketImage = null,
+  decimal? CashReceived = null,
+  List<ReceiptPayment>? Payments = null);
+file sealed record ReceiptPayment(string Method, decimal Amount);
 file sealed record ReceiptItem(string ProductName, decimal Quantity, decimal UnitPrice, decimal Subtotal);
 
 file static class ReceiptFormatter
@@ -201,14 +206,16 @@ file static class ReceiptFormatter
     var lines = new List<string>
     {
       Center("NORTIVA S.A.C."),
-      Center("DISTRIBUIDORA DE BEBIDAS"),
-      Center("RUC: 20XXXXXXXXX"),
-      Center("Tel.: 999 999 999"),
-      Center("ventas@nortiva.com"),
+      Center("MINIMARKET"),
+      Center("RUC: 20616055250"),
+      Center("CALLE 50 BARRIO 3A MZA. S LOTE. 5"),
+      Center("ALTO TRUJILLO - TRUJILLO"),
+      Center("Tel.: 908577459"),
+      Center("nortivasac@gmail.com"),
       Separator(),
       Center($"TICKET: {ticketNumber}"),
       $"FECHA: {date:dd/MM/yy}   HORA: {date:HH:mm}",
-      Fit($"VENDEDOR: {receipt.CreatedBy.ToUpperInvariant()}", "CAJA: 01"),
+      Fit($"VENDEDOR: {FirstName(receipt.CreatedBy)}", "CAJA: 01"),
       Separator(),
       $"CLIENTE: {receipt.CustomerName.ToUpperInvariant()}",
       $"DOCUMENTO: {receipt.CustomerDocument ?? "SIN DOCUMENTO"}",
@@ -230,6 +237,18 @@ file static class ReceiptFormatter
       Fit("TOTAL:", Money(receipt.Total)),
       Separator(),
       $"METODO DE PAGO: {PaymentLabel(receipt.PaymentMethod)}",
+    ]);
+    if (receipt.Payments is { Count: > 1 }) {
+      foreach (var payment in receipt.Payments)
+        lines.Add(Fit(PaymentLabel(payment.Method) + ":", Money(payment.Amount)));
+    }
+    var cashPaid = receipt.Payments?.Where(payment => payment.Method == "CASH").Sum(payment => payment.Amount)
+      ?? (receipt.PaymentMethod == "CASH" ? receipt.Total : 0);
+    if (receipt.CashReceived is decimal received && cashPaid > 0) {
+      lines.Add(Fit("RECIBIDO:", Money(received)));
+      lines.Add(Fit("CAMBIO:", Money(Math.Max(0, received - cashPaid))));
+    }
+    lines.AddRange([
       Separator(),
       Center("CALIDAD, VARIEDAD Y CONFIANZA"),
       Center("!SIEMPRE CONTIGO!"),
@@ -249,6 +268,8 @@ file static class ReceiptFormatter
   };
 
   private static string Money(decimal value) => $"S/ {value:0.00}";
+  private static string FirstName(string fullName) =>
+    fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault()?.ToUpperInvariant() ?? "ADMIN";
   private static string Separator() => new('-', LineWidth);
   private static string Center(string text) => text.PadLeft((LineWidth + text.Length) / 2).PadRight(LineWidth);
   private static string Fit(string left, string right) => left.Length + right.Length >= LineWidth ? left : left + new string(' ', LineWidth - left.Length - right.Length) + right;

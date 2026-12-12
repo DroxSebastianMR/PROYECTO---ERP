@@ -69,7 +69,7 @@ export const useProducts = () => {
       allProducts.filter((product) => {
         const matchSearch =
           !filters.search ||
-          [product.name, product.sku, product.category, product.barcode ?? ""].some((value) =>
+          [product.name, product.sku, product.category, product.barcode ?? "", ...(product.barcodes ?? []).map(({ code }) => code)].some((value) =>
             value.toLowerCase().includes(filters.search.toLowerCase()),
           );
         const matchCategory =
@@ -97,7 +97,7 @@ export const useProducts = () => {
     },
     categories: [...new Set(allProducts.map((product) => product.category))].sort(),
     measurementUnits: measurementUnitsQuery.data ?? [],
-    metrics: productService.calculateMetrics(filteredProducts),
+    metrics: productService.calculateMetrics(allProducts),
     pagination: { page: currentPage, pageCount, total: filteredProducts.length, setPage },
     isFormOpen,
     setIsFormOpen,

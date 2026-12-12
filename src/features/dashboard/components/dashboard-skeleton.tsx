@@ -1,3 +1,34 @@
-const Block = ({ className = "" }: { className?: string }) => <div className={`animate-pulse rounded-xl bg-blue-100/70 ${className}`} />;
+import { Panel } from "@/components/ui/panel";
 
-export const DashboardSkeleton = () => <div className="mx-auto max-w-[1480px] p-4 sm:p-6 lg:p-7"><div className="space-y-3"><Block className="h-8 w-44" /><Block className="h-4 w-72 bg-slate-100" /></div><section className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">{Array.from({ length: 5 }, (_, index) => <div key={index} className="min-h-[126px] rounded-xl border border-blue-100 bg-white p-3 shadow-[0_8px_20px_rgba(37,99,235,.03)] sm:min-h-[142px] sm:p-4"><Block className="h-9 w-9 sm:h-10 sm:w-10" /><Block className="mt-5 h-4 w-24 bg-slate-100" /><Block className="mt-2 h-7 w-20" /></div>)}</section><section className="mt-6 grid gap-5 lg:grid-cols-[2fr_1fr]"><div className="rounded-2xl border border-blue-100 bg-white p-6"><Block className="h-6 w-40 bg-slate-100" /><Block className="mt-7 h-[280px] w-full" /></div><div className="rounded-2xl border border-blue-100 bg-white p-6"><Block className="h-6 w-36 bg-slate-100" /><Block className="mx-auto mt-7 h-40 w-40 rounded-full" /></div><div className="rounded-2xl border border-blue-100 bg-white p-6"><Block className="h-6 w-36 bg-slate-100" /><Block className="mt-6 h-44 w-full" /></div><div className="rounded-2xl border border-blue-100 bg-white p-6"><Block className="h-6 w-36 bg-slate-100" /><Block className="mt-6 h-44 w-full" /></div></section></div>;
+const Block = ({ className }: { className: string }) => (
+  <div className={`rounded-lg bg-surface-muted motion-safe:animate-pulse ${className}`} />
+);
+
+export const DashboardSkeleton = () => (
+  <div className="p-4 sm:p-[var(--erp-page-gutter)]" aria-busy="true">
+    <header>
+      <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
+      <p role="status" className="mt-1 text-sm text-muted">
+        Cargando datos del Dashboard…
+      </p>
+    </header>
+    <div aria-hidden="true">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        {Array.from({ length: 5 }, (_, index) => (
+          <Panel key={index} className="p-4">
+            <Block className="h-4 w-28 max-w-full" />
+            <Block className="mt-3 h-7 w-20" />
+          </Panel>
+        ))}
+      </div>
+      <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)] xl:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
+        {[0, 1].map((index) => (
+          <Panel key={index} className="p-4">
+            <Block className="h-5 w-36" />
+            <Block className="mt-5 h-56 w-full" />
+          </Panel>
+        ))}
+      </div>
+    </div>
+  </div>
+);

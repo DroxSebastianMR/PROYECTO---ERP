@@ -256,6 +256,21 @@ model CashSession {
   @@index([openedById, status])
 }
 
+model SyncOutboxEvent {
+  id            String    @id @default(uuid()) @db.Uuid
+  type          String
+  aggregateId   String    @db.Uuid
+  payload       Json
+  createdAt     DateTime  @default(now())
+  nextAttemptAt DateTime  @default(now())
+  deliveredAt   DateTime?
+  attempts      Int       @default(0)
+  lastError     String?
+
+  @@unique([type, aggregateId])
+  @@index([deliveredAt, nextAttemptAt, createdAt])
+}
+
 model CashMovement {
   id            String      @id @default(uuid()) @db.Uuid
   companyId     String      @db.Uuid
@@ -665,6 +680,7 @@ model Sale {
   status      SaleStatus   @default(DRAFT)
   warehouseId String?      @db.Uuid
   paymentMethod SalePaymentMethod @default(CASH)
+  cashReceived Decimal? @db.Decimal(12, 2)
   documentType SaleDocumentType @default(RECEIPT)
   currency    String       @default("PEN")
   subtotal    Decimal      @default(0) @db.Decimal(12, 2)
@@ -925,4 +941,9 @@ model SupplierPayment {
   paidAt      DateTime @default(now())
   reference   String?
   payable     AccountsPayable @relation(fields: [payableId], references: [id], onDelete: Cascade)
+}
+
+model CustomerSyncCursor {
+  source String @id
+  cursor BigInt @default(0)
 }

@@ -1,4 +1,7 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400&display=swap");
+
+@import "./erp-theme.css";
 
 @tailwind base;
 @tailwind components;
@@ -14,13 +17,5 @@
   button,
   input {
     font: inherit;
-  }
-}
-
-/* Keep the ERP compact on POS-D and laptop/desktop screens without asking the
-   operator to change browser zoom. Phones and tablets retain native sizing. */
-@media (min-width: 1024px) {
-  .app-desktop-compact {
-    zoom: 0.9;
   }
 }

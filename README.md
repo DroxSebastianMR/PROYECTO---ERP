@@ -19,7 +19,7 @@ La PC de caja no necesita Node.js ni Codex si solo utilizará el sistema publica
 1. Instala la aplicación de escritorio de ChatGPT/Codex para Windows desde la descarga oficial de OpenAI.
 2. Inicia sesión con la cuenta autorizada.
 3. Clona este repositorio y en Codex selecciona **Open folder**.
-4. Elige la carpeta raíz `PROYECTO - ERP`.
+4. Elige la carpeta raíz `Clienty - ERP (local)`.
 5. Pide a Codex que lea este archivo antes de modificar código.
 
 Prompt recomendado para iniciar una sesión:
@@ -50,8 +50,8 @@ dotnet --version
 ## Preparar el repositorio
 
 ```powershell
-git clone https://github.com/DroxSebastianMR/PROYECTO---ERP.git
-Set-Location "PROYECTO---ERP"
+git clone https://github.com/DroxSebastianMR/PROYECTO---ERP.git "Clienty - ERP (local)"
+Set-Location "Clienty - ERP (local)"
 corepack enable
 pnpm install --frozen-lockfile
 Copy-Item .env.example .env
@@ -119,6 +119,14 @@ Invoke-RestMethod http://127.0.0.1:9415/health
 ```
 
 Debe responder `status: ok` y el nombre de impresora.
+
+## Conectar la apertura de caja con CLOUD
+
+En el `.env` del backend LOCAL, configura `CLOUD_SYNC_URL` con la ruta completa del receptor. En desarrollo usa `http://127.0.0.1:3002/api/sync_event`. Para una instancia remota usa HTTPS. Define `CLOUD_SYNC_API_KEY` con la misma clave del backend CLOUD y vuelve a arrancar el servidor.
+
+La apertura guarda el turno y su evento en `SyncOutboxEvent` dentro de una transacción. El servidor intenta el envío después de responder y vuelve a revisar los pendientes cada cinco segundos. Los fallos se conservan, con reintentos espaciados hasta un máximo de un minuto entre intentos.
+
+El cierre de un turno sincronizado se guarda junto con su evento `local_close_cash`. CLOUD usa ese evento para actualizar el estado del turno. Los movimientos y las ventas se incorporan en sus propios flujos.
 
 ## Despliegue y ramas
 

@@ -12,7 +12,7 @@ export type AccessTokenPayload = JwtPayload & {
 };
 
 export const tokenService = {
-  createAccessToken(user: AuthenticatedUser) {
+  createAccessToken(user: AuthenticatedUser, sessionExpiresAt: number) {
     const options: SignOptions = {
       subject: user.id,
       expiresIn: env.ACCESS_TOKEN_TTL as SignOptions["expiresIn"],
@@ -20,7 +20,18 @@ export const tokenService = {
       audience: env.JWT_AUDIENCE,
     };
 
-    return jwt.sign({ companyId: user.companyId, role: user.role, permissions: user.permissions }, env.JWT_SECRET, options);
+    const claims = {
+      companyId: user.companyId,
+      role: user.role,
+      permissions: user.permissions,
+      sessionExpiresAt,
+    };
+    const token = jwt.sign(claims, env.JWT_SECRET, options);
+    const expiration = (jwt.decode(token) as JwtPayload).exp!;
+    const deadline = Math.floor(sessionExpiresAt / 1000);
+    if (expiration <= deadline) return token;
+    const { issuer, audience, subject } = options;
+    return jwt.sign({ ...claims, exp: deadline }, env.JWT_SECRET, { issuer, audience, subject });
   },
   createRefreshToken() {
     return randomBytes(48).toString("base64url");
@@ -38,9 +49,10 @@ export const tokenService = {
     }
     return payload as AccessTokenPayload;
   },
-  createTokens(user: AuthenticatedUser): AuthTokens {
+  createTokens(user: AuthenticatedUser, deadline: Date): AuthTokens {
+    const sessionExpiresAt = deadline.getTime();
     return {
-      accessToken: this.createAccessToken(user),
+      accessToken: this.createAccessToken(user, sessionExpiresAt),
       refreshToken: this.createRefreshToken(),
       expiresIn: env.ACCESS_TOKEN_TTL,
     };

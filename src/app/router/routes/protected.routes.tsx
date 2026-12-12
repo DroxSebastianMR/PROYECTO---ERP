@@ -1,3 +1,4 @@
+import { NewCustomerPage } from "@/features/customers/pages/new-customer-page";
 import type { RouteObject } from "react-router-dom";
 import { Navigate } from "react-router-dom";
 import { ProtectedRoute } from "@/app/router/guards/protected-route";
@@ -31,6 +32,7 @@ export const protectedRoutes: RouteObject[] = [
           { path: PATHS.APP.SALES, element: <SalesPage /> },
           { path: PATHS.APP.NEW_SALE, element: <NewSalePage /> },
           { path: PATHS.APP.CUSTOMERS, element: <CustomersPage /> },
+          { path: PATHS.APP.NEW_CUSTOMER, element: <NewCustomerPage /> },
           { path: PATHS.APP.USERS, element: <UsersPage /> },
           { path: PATHS.APP.CASH, element: <CashPage /> },
           { path: PATHS.APP.PROFILE, element: <ProfilePage /> },

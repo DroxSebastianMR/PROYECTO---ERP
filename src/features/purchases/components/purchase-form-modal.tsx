@@ -1,3 +1,4 @@
+import { DatePicker } from "@/components/ui/date-time-picker";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
   Check,
@@ -302,6 +303,7 @@ export const PurchaseFormModal = ({
     );
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (!purchasedAt || !warehouseEntryAt) { toast.warning("Selecciona las fechas de compra e ingreso."); return; }
     if (
       !supplierId ||
       !documentNumber.trim() ||
@@ -384,26 +386,8 @@ export const PurchaseFormModal = ({
                 required
               />
             </label>
-            <label className="block text-xs font-semibold text-slate-700">
-              Fecha de compra <span className="text-rose-500">*</span>
-              <Input
-                type="date"
-                value={purchasedAt}
-                onChange={(event) => setPurchasedAt(event.target.value)}
-                className="mt-1"
-                required
-              />
-            </label>
-            <label className="block text-xs font-semibold text-slate-700">
-              Fecha de ingreso a almacén <span className="text-rose-500">*</span>
-              <Input
-                type="date"
-                value={warehouseEntryAt}
-                onChange={(event) => setWarehouseEntryAt(event.target.value)}
-                className="mt-1"
-                required
-              />
-            </label>
+            <div className="space-y-1 text-xs font-semibold text-slate-700"><p>Fecha de compra <span className="text-rose-500">*</span></p><DatePicker value={purchasedAt} onChange={setPurchasedAt} label="Fecha de compra" clearable={false} /></div>
+            <div className="space-y-1 text-xs font-semibold text-slate-700"><p>Fecha de ingreso a almacén <span className="text-rose-500">*</span></p><DatePicker value={warehouseEntryAt} onChange={setWarehouseEntryAt} label="Fecha de ingreso a almacén" clearable={false} /></div>
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className="block text-xs font-semibold text-slate-700">

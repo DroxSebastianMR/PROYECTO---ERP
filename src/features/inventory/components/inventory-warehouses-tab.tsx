@@ -1,8 +1,66 @@
-import { Building2, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DataTable } from "@/components/ui/data-table";
+import { Panel, PanelHeader } from "@/components/ui/panel";
 import type { WarehouseRecord } from "@/features/inventory/types/inventory.types";
 
-interface Props { warehouses: WarehouseRecord[]; onCreate: () => void; }
-const labels: Record<WarehouseRecord["type"], string> = { MAIN: "Principal", STORE: "Tienda", DEPOT: "Depósito", TEMPORARY: "Temporal" };
-export const InventoryWarehousesTab = ({ warehouses, onCreate }: Props) => <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_8px_20px_rgba(37,99,235,.03)]"><div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="flex items-center gap-2 text-base font-bold text-slate-900"><Building2 className="h-5 w-5 text-blue-600" />Almacenes</h2><p className="mt-1 text-sm text-slate-500">Administra las ubicaciones donde se controlan las existencias.</p></div><Button onClick={onCreate}><Plus className="mr-1.5 h-4 w-4" />Nuevo almacén</Button></div><div className="overflow-x-auto"><table className="w-full min-w-[720px] text-left text-sm"><thead className="bg-slate-50/80 text-xs uppercase tracking-wider text-slate-500"><tr><th className="px-6 py-4">Almacén</th><th className="px-6 py-4">Código</th><th className="px-6 py-4">Ubicación</th><th className="px-6 py-4">Tipo</th><th className="px-6 py-4 text-center">Estado</th></tr></thead><tbody className="divide-y divide-slate-100">{warehouses.map((warehouse) => <tr key={warehouse.id} className="hover:bg-slate-50/70"><td className="px-6 py-4 font-semibold text-slate-900">{warehouse.name}{warehouse.isPrimary && <span className="ml-2 text-xs font-medium text-blue-600">Principal</span>}</td><td className="px-6 py-4 font-mono text-slate-600">{warehouse.code || "—"}</td><td className="px-6 py-4 text-slate-600">{warehouse.address || "Sin ubicación registrada"}</td><td className="px-6 py-4 text-slate-600">{labels[warehouse.type]}</td><td className="px-6 py-4 text-center">{warehouse.isActive ? <Badge variant="success">Activo</Badge> : <Badge variant="warning">Inactivo</Badge>}</td></tr>)}</tbody></table></div></div>;
+const labels = { MAIN: "Principal", STORE: "Tienda", DEPOT: "Depósito", TEMPORARY: "Temporal" };
+
+export const InventoryWarehousesTab = ({
+  warehouses,
+  onCreate,
+}: {
+  warehouses: WarehouseRecord[];
+  onCreate: () => void;
+}) => (
+  <Panel>
+    <PanelHeader className="justify-between border-b-0">
+      <h2 className="text-sm font-semibold">Almacenes</h2>
+      <Button
+        onClick={onCreate}
+        className="h-9 gap-2 bg-primary hover:bg-primary hover:brightness-90"
+      >
+        <Plus className="size-4" aria-hidden="true" />
+        Nuevo almacén
+      </Button>
+    </PanelHeader>
+    <DataTable
+      label="Almacenes"
+      rows={warehouses}
+      rowKey={(warehouse) => warehouse.id}
+      emptyMessage="No hay almacenes registrados."
+      className="min-w-[600px]"
+      columns={[
+        {
+          label: "Almacén",
+          className: "font-semibold",
+          render: (warehouse) => (
+            <>
+              {warehouse.name}
+              {warehouse.isPrimary && (
+                <Badge variant="outline" className="ml-2">
+                  Principal
+                </Badge>
+              )}
+            </>
+          ),
+        },
+        { label: "Código", className: "font-mono", render: (warehouse) => warehouse.code || "—" },
+        {
+          label: "Ubicación",
+          render: (warehouse) => warehouse.address || "Sin ubicación registrada",
+        },
+        { label: "Tipo", render: (warehouse) => labels[warehouse.type] },
+        {
+          label: "Estado",
+          render: (warehouse) => (
+            <Badge variant={warehouse.isActive ? "success" : "secondary"}>
+              {warehouse.isActive ? "Activo" : "Inactivo"}
+            </Badge>
+          ),
+        },
+      ]}
+    />
+  </Panel>
+);

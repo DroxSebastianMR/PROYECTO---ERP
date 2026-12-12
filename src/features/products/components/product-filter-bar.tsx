@@ -1,7 +1,8 @@
-import { Barcode, Plus, RotateCcw, ScanBarcode } from "lucide-react";
+import { Barcode, ChevronDown, RotateCcw, ScanBarcode } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PanelHeader } from "@/components/ui/panel";
+import { SearchInput } from "@/components/ui/search-input";
 import { Select } from "@/components/ui/select";
 import { CategoryMultiSelect } from "@/features/products/components/category-multi-select";
 import type { ProductFilterState } from "@/features/products/types/product.types";
@@ -10,79 +11,49 @@ interface ProductFilterBarProps {
   filters: ProductFilterState;
   onFilterChange: (filters: ProductFilterState) => void;
   categories: string[];
-  onNewProduct: () => void;
+  shown: number;
+  total: number;
 }
 
-export const ProductFilterBar = ({
-  filters,
-  onFilterChange,
-  categories,
-  onNewProduct,
-}: ProductFilterBarProps) => {
+export const ProductFilterBar = ({ filters, onFilterChange, categories, shown, total }: ProductFilterBarProps) => {
   const scannerRef = useRef<HTMLInputElement>(null);
-  const hasActiveFilters =
-    filters.search !== "" || filters.categories.length > 0 || filters.status !== "ALL";
-
-  const resetFilters = () => onFilterChange({ search: "", categories: [], status: "ALL" });
+  const hasActiveFilters = filters.search !== "" || filters.categories.length > 0 || filters.status !== "ALL";
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-[0_8px_20px_rgba(37,99,235,.03)] lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <div className="relative min-w-0 flex-1">
-          <Barcode className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-600" />
-          <Input
-            ref={scannerRef}
-            placeholder="Buscar o pistolear código de barras"
-            value={filters.search}
-            onChange={(event) => onFilterChange({ ...filters, search: event.target.value })}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") event.preventDefault();
-            }}
-            className="border-blue-200 pl-9"
-          />
-          <button
-            type="button"
-            onClick={() => scannerRef.current?.focus()}
-            className="absolute right-2 top-1/2 -translate-y-1/2 text-blue-600"
-            title="Activar lector"
-            aria-label="Activar lector de código de barras"
-          >
-            <ScanBarcode className="h-4 w-4" />
-          </button>
-        </div>
-        <CategoryMultiSelect
-          categories={categories}
-          selectedCategories={filters.categories}
-          onChange={(selectedCategories) =>
-            onFilterChange({ ...filters, categories: selectedCategories })
+    <PanelHeader className="rounded-t-xl border-b-0">
+      <div className="w-full sm:w-72">
+        <SearchInput
+          ref={scannerRef}
+          icon={Barcode}
+          aria-label="Buscar o escanear un código de barras"
+          placeholder="Buscar o pistolear código de barras..."
+          value={filters.search}
+          onChange={(event) => onFilterChange({ ...filters, search: event.target.value })}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") event.preventDefault();
+          }}
+          trailing={
+            <Button type="button" variant="ghost" onClick={() => scannerRef.current?.focus()} className="size-7 p-0 text-primary" title="Activar lector" aria-label="Activar lector de código de barras">
+              <ScanBarcode className="size-4" aria-hidden="true" />
+            </Button>
           }
         />
-        <div className="w-full sm:w-48">
-          <Select
-            value={filters.status}
-            onChange={(event) =>
-              onFilterChange({
-                ...filters,
-                status: event.target.value as ProductFilterState["status"],
-              })
-            }
-          >
-            <option value="ALL">Todos los estados</option>
-            <option value="ACTIVE">Activos</option>
-            <option value="INACTIVE">Inactivos</option>
-          </Select>
-        </div>
-        {hasActiveFilters && (
-          <Button variant="ghost" onClick={resetFilters} className="h-10 px-3 text-slate-600 hover:text-slate-900">
-            <RotateCcw className="mr-1.5 h-4 w-4" />
-            Limpiar
-          </Button>
-        )}
       </div>
-      <Button onClick={onNewProduct} className="shrink-0 gap-2 font-medium shadow-sm">
-        <Plus className="h-4 w-4" />
-        Nuevo producto
-      </Button>
-    </div>
+      <CategoryMultiSelect categories={categories} selectedCategories={filters.categories} onChange={(selected) => onFilterChange({ ...filters, categories: selected })} />
+      <div className="relative w-full sm:w-48">
+        <Select aria-label="Estado del producto" value={filters.status} onChange={(event) => onFilterChange({ ...filters, status: event.target.value as ProductFilterState["status"] })} className="h-9 border-line pr-8">
+          <option value="ALL">Estado: Todos</option>
+          <option value="ACTIVE">Activos</option>
+          <option value="INACTIVE">Inactivos</option>
+        </Select>
+        <ChevronDown className="pointer-events-none absolute right-3 top-2.5 size-4 text-muted" aria-hidden="true" />
+      </div>
+      {hasActiveFilters && (
+        <Button variant="ghost" type="button" onClick={() => onFilterChange({ search: "", categories: [], status: "ALL" })} className="h-9 gap-1.5 px-2 text-muted">
+          <RotateCcw className="size-4" aria-hidden="true" />Limpiar
+        </Button>
+      )}
+      <span role="status" className="text-sm text-muted lg:ml-auto">Mostrando {shown} de {total} productos</span>
+    </PanelHeader>
   );
 };

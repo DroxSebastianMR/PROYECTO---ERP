@@ -8,6 +8,7 @@ interface CategoryMultiSelectProps {
 
 export const CategoryMultiSelect = ({ categories, selectedCategories, onChange }: CategoryMultiSelectProps) => (
   <MultiSelectFilter
+    compact
     items={categories}
     selectedItems={selectedCategories}
     onChange={onChange}

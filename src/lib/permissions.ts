@@ -37,6 +37,7 @@ const pathPermissions: Partial<Record<(typeof PATHS.APP)[keyof typeof PATHS.APP]
   [PATHS.APP.SALES]: ["sales.access", "sales.history.access"],
   [PATHS.APP.NEW_SALE]: ["sales.access", "sales.new_sale.access"],
   [PATHS.APP.CUSTOMERS]: ["customers.access"],
+  [PATHS.APP.NEW_CUSTOMER]: ["customers.manage"],
   [PATHS.APP.REPORTS]: ["reports.access"],
   [PATHS.APP.USERS]: ["users.access"],
   [PATHS.APP.CASH]: ["cash.access"],

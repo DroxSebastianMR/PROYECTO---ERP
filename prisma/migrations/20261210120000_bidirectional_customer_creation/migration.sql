@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS "CustomerSyncCursor" (
+  "source" TEXT NOT NULL PRIMARY KEY,
+  "cursor" BIGINT NOT NULL DEFAULT 0
+);
