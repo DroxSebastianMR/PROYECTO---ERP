@@ -9,6 +9,10 @@ export const NewSalePage = () => {
     products,
     customers,
     warehouses,
+    isCatalogLoading,
+    isCatalogRefreshing,
+    catalogError,
+    refreshCatalog,
     isSubmitting,
     isCreatingCustomer,
     handleCreateSale,
@@ -39,6 +43,10 @@ export const NewSalePage = () => {
           products={products}
           customers={customers}
           warehouses={saleWarehouses}
+          isCatalogLoading={isCatalogLoading}
+          isCatalogRefreshing={isCatalogRefreshing}
+          catalogError={catalogError}
+          onRefreshCatalog={() => { void refreshCatalog(); }}
         />
       </div>
     </div>

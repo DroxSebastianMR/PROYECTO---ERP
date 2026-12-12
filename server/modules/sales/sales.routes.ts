@@ -23,6 +23,7 @@ const saleSchema = z.object({
   customerId: uuid.optional(),
   warehouseId: uuid,
   paymentMethod: z.enum(["CASH", "BANK_TRANSFER", "CARD", "YAPE_PLIN", "CREDIT"]),
+  cashReceived: z.coerce.number().nonnegative().max(9999999999.99).optional(),
   payments: z.array(z.object({ method: z.enum(["CASH", "BANK_TRANSFER", "CARD", "YAPE_PLIN"]), amount: z.coerce.number().positive() })).min(1).optional(),
   documentType: z.literal("RECEIPT"),
   idempotencyKey: z.string().uuid(),
@@ -40,6 +41,10 @@ const saleSchema = z.object({
 });
 
 export const salesRouter = Router();
+salesRouter.get("/products", async (req, res, next) => {
+  try { res.json(await salesService.listProducts(companyId(req as AuthenticatedRequest))); }
+  catch (error) { fail(error, res, next); }
+});
 salesRouter.get("/customers", async (req, res, next) => {
   try {
     res.json(await salesService.listCustomers(companyId(req as AuthenticatedRequest)));

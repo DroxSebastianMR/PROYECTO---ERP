@@ -19,7 +19,7 @@ export const QueryProvider = ({ children }: { children: ReactNode }) => {
       }),
   );
   const [persister] = useState(() =>
-    createSyncStoragePersister({ storage: window.localStorage, key: "districorp.query-cache" }),
+    createSyncStoragePersister({ storage: window.localStorage, key: "districorp.query-cache.v4" }),
   );
 
   return (
@@ -30,6 +30,7 @@ export const QueryProvider = ({ children }: { children: ReactNode }) => {
         maxAge: 30 * 60_000,
         dehydrateOptions: {
           shouldDehydrateQuery: (query) =>
+            query.state.status === "success" &&
             ["products", "inventory", "purchases", "sales", "customers", "dashboard"].includes(
               String(query.queryKey[0]),
             ),

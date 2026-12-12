@@ -23,6 +23,7 @@ export type SaleInput = {
   customerId?: string;
   warehouseId: string;
   paymentMethod: SalePaymentMethod;
+  cashReceived?: number;
   payments?: Array<{ method: "CASH" | "BANK_TRANSFER" | "CARD" | "YAPE_PLIN"; amount: number }>;
   documentType: SaleDocumentType;
   idempotencyKey: string;
@@ -31,7 +32,7 @@ export type SaleInput = {
 };
 const includeSale = {
   customer: true,
-  createdBy: true,
+  createdBy: { select: { id: true, fullName: true } },
   warehouse: true,
   document: true,
   payments: true,
@@ -121,6 +122,20 @@ const recordSaleDispatches = async (
 };
 
 export const salesService = {
+  listProducts(companyId: string) {
+    return prisma.product.findMany({
+      where: { companyId, isActive: true },
+      select: {
+        id: true, sku: true, barcode: true, name: true, unit: true,
+        presentation: true, salePrice: true, wholesalePrice: true,
+        wholesaleMinQuantity: true, imageUrl: true, description: true,
+        taxTreatment: true, isActive: true, createdAt: true, updatedAt: true,
+        category: true, brand: true, presentations: true, barcodes: true,
+        stocks: { include: { warehouse: true } },
+      },
+      orderBy: { name: "asc" },
+    });
+  },
   list(companyId: string, userId?: string, _role?: UserRole, permissions?: readonly string[]) {
     return prisma.sale.findMany({
       where: saleScope(companyId, userId, _role, permissions),
@@ -242,6 +257,7 @@ export const salesService = {
             customerId: customer?.id,
             warehouseId: warehouse.id,
             paymentMethod: input.paymentMethod,
+            cashReceived: requiresOpenCashSession ? input.cashReceived : undefined,
             documentType: input.documentType,
             dueAt: input.dueAt,
             status: paid ? SaleStatus.PAID : SaleStatus.PENDING_PAYMENT,

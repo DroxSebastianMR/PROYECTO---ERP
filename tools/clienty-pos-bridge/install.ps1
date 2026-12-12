@@ -6,15 +6,22 @@ param(
   [switch]$DrawerPin5
 )
 
-$packagePath = Join-Path $PSScriptRoot "publish\Clienty.PosBridge.exe"
+$packageDirectory = Join-Path $PSScriptRoot "publish-framework"
+$packagePath = Join-Path $packageDirectory "Clienty.PosBridge.dll"
 if (-not (Test-Path -LiteralPath $packagePath)) {
-  throw "No se encontró el ejecutable publicado en '$packagePath'. Primero ejecuta el comando dotnet publish indicado en README.md."
+  throw "No se encontró el puente publicado en '$packagePath'. Primero ejecuta dotnet publish en modo framework-dependent."
+}
+
+$dotnetPath = Join-Path $env:ProgramFiles "dotnet\dotnet.exe"
+if (-not (Test-Path -LiteralPath $dotnetPath)) {
+  throw "No se encontró .NET en '$dotnetPath'."
 }
 
 $installDirectory = Join-Path $env:LOCALAPPDATA "Clienty\PosBridge"
 New-Item -ItemType Directory -Path $installDirectory -Force | Out-Null
 
-$targetPath = Join-Path $installDirectory "Clienty.PosBridge.exe"
+$targetPath = Join-Path $installDirectory "Clienty.PosBridge.dll"
+$launcherPath = Join-Path $installDirectory "Clienty.PosBridge.vbs"
 $taskName = "Clienty POS Bridge"
 
 # Stop a previous local installation before updating the executable. This keeps
@@ -27,12 +34,26 @@ Get-Process -Name "Clienty.PosBridge" -ErrorAction SilentlyContinue |
   Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 300
 
-Copy-Item -LiteralPath $packagePath -Destination $targetPath -Force
+Get-ChildItem -LiteralPath $packageDirectory -File |
+  Copy-Item -Destination $installDirectory -Force
 
 $arguments = "--printer `"$PrinterName`""
 if ($DrawerPin5) {
   $arguments += " --drawer-pin 5"
 }
+
+# wscript starts the current console build with SW_HIDE (0) and waits for it.
+# This keeps the scheduled task running so Windows can restart it after a
+# failure, while remaining independent from the PowerShell/CMD installer.
+$escapedDotnetPath = $dotnetPath.Replace('"', '""')
+$escapedTargetPath = $targetPath.Replace('"', '""')
+$escapedArguments = $arguments.Replace('"', '""')
+$launcher = @"
+Set shell = CreateObject("WScript.Shell")
+exitCode = shell.Run("""$escapedDotnetPath"" ""$escapedTargetPath"" $escapedArguments", 0, True)
+WScript.Quit exitCode
+"@
+Set-Content -LiteralPath $launcherPath -Value $launcher -Encoding ASCII
 
 $startupDirectory = [Environment]::GetFolderPath("Startup")
 $legacyShortcutPath = Join-Path $startupDirectory "Clienty POS Bridge.lnk"
@@ -44,8 +65,8 @@ if (Test-Path -LiteralPath $legacyShortcutPath) {
 
 $currentUser = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
 $taskAction = New-ScheduledTaskAction `
-  -Execute $targetPath `
-  -Argument $arguments `
+  -Execute (Join-Path $env:WINDIR "System32\wscript.exe") `
+  -Argument "`"$launcherPath`"" `
   -WorkingDirectory $installDirectory
 $taskTrigger = New-ScheduledTaskTrigger -AtLogOn -User $currentUser
 $taskSettings = New-ScheduledTaskSettingsSet `
@@ -53,7 +74,8 @@ $taskSettings = New-ScheduledTaskSettingsSet `
   -DontStopIfGoingOnBatteries `
   -RestartCount 999 `
   -RestartInterval (New-TimeSpan -Minutes 1) `
-  -ExecutionTimeLimit (New-TimeSpan -Days 365)
+  -ExecutionTimeLimit (New-TimeSpan -Days 365) `
+  -Hidden
 $taskPrincipal = New-ScheduledTaskPrincipal `
   -UserId $currentUser `
   -LogonType Interactive `

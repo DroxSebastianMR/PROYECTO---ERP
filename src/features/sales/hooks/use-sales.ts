@@ -25,7 +25,16 @@ export const useSales = () => {
     refetchInterval: 30_000,
     refetchIntervalInBackground: false,
   });
-  const productsQuery = useQuery({ queryKey: ["products"], queryFn: productService.getProducts });
+  const productsQuery = useQuery({
+    queryKey: ["products", "sales", user?.id],
+    queryFn: productService.getSaleProducts,
+    enabled: Boolean(user),
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+    refetchInterval: 30_000,
+    retry: 1,
+  });
   const customersQuery = useQuery({
     queryKey: ["customers"],
     queryFn: customerService.getCustomers,
@@ -33,6 +42,9 @@ export const useSales = () => {
   const warehousesQuery = useQuery({
     queryKey: ["inventory", "warehouses"],
     queryFn: saleService.getWarehouses,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
   });
   const invalidate = async () => {
     await Promise.all([
@@ -81,6 +93,12 @@ export const useSales = () => {
     sales: paginatedSales,
     pagination: { page: currentPage, pageCount, total: filtered.length, setPage },
     products: productsQuery.data ?? [],
+    isCatalogLoading: productsQuery.isPending || warehousesQuery.isPending,
+    isCatalogRefreshing: productsQuery.isFetching || warehousesQuery.isFetching,
+    catalogError: productsQuery.isError || warehousesQuery.isError
+      ? "No se pudo cargar el catálogo o las existencias. Actualiza el catálogo para volver a intentarlo."
+      : undefined,
+    refreshCatalog: () => Promise.all([productsQuery.refetch(), warehousesQuery.refetch()]),
     customers: (customersQuery.data ?? [])
       .filter((customer) => customer.status === "ACTIVO")
       .map((customer) => ({

@@ -24,6 +24,7 @@ export interface SaleItem {
   subtotal: number;
 }
 export interface SaleReceipt {
+  cashReceived?: number;
   id: string;
   number: string;
   customerName: string;
@@ -53,6 +54,7 @@ export interface WarehouseOption {
   isPrimary?: boolean;
 }
 export interface CreateSaleInput {
+  cashReceived?: number;
   customerId?: string;
   warehouseId: string;
   paymentMethod: SalePaymentMethod;

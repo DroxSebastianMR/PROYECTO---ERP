@@ -5,7 +5,7 @@ import { createApp } from "./app.js";
 
 const app = createApp();
 
-app.listen(env.PORT, () => {
+app.listen(env.PORT, env.HOST, () => {
   console.log(`
 🚀 Districorp ERP API iniciado correctamente
 

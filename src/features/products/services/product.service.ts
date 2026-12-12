@@ -72,6 +72,10 @@ const toPayload = (input: CreateProductInput | UpdateProductInput) => ({
 });
 
 export const productService = {
+  async getSaleProducts(): Promise<Product[]> {
+    const data = await httpClient<ProductApi[]>("/sales/products");
+    return data.map(mapProduct);
+  },
   async getProducts(): Promise<Product[]> {
     const data = await httpClient<ProductApi[]>("/products");
     return data.map(mapProduct);

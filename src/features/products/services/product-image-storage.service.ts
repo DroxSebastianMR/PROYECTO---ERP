@@ -1,4 +1,5 @@
 import { env } from "@/app/config/env";
+import { axiosInstance } from "@/infrastructure/api/client/axios.instance";
 
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -42,6 +43,10 @@ export const productImageStorage = {
 
   async upload(file: File): Promise<UploadedProductImage> {
     this.validate(file);
+    if (import.meta.env.VITE_LOCAL_MODE === "true") {
+      const { data } = await axiosInstance.post<UploadedProductImage>("/local-images", file, { headers: { "Content-Type": file.type } });
+      return { ...data, publicUrl: new URL(data.publicUrl, window.location.origin).href };
+    }
     const { baseUrl, anonKey, bucket } = getStorageConfig();
     const path = `products/${new Date().getFullYear()}/${crypto.randomUUID()}.${extensionFor(file)}`;
     const response = await fetch(objectUrl(baseUrl, bucket, path), {
@@ -65,6 +70,10 @@ export const productImageStorage = {
   },
 
   async remove(path: string) {
+    if (import.meta.env.VITE_LOCAL_MODE === "true") {
+      await axiosInstance.delete(`/local-images/${encodeURIComponent(path)}`);
+      return;
+    }
     const { baseUrl, anonKey, bucket } = getStorageConfig();
     await fetch(`${baseUrl}/storage/v1/object/${encodeURIComponent(bucket)}`, {
       method: "DELETE",

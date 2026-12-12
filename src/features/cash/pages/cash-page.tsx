@@ -26,6 +26,7 @@ export const CashPage = () => {
     setIsOpeningDrawer(true);
     const result = await cashDrawerService.openManually();
     setIsOpeningDrawer(false);
+    if (result.status === "opened") toast.success("Orden de apertura enviada a la gaveta.");
     if (result.status === "unavailable") toast.error("No se pudo comunicar con la impresora térmica local.");
     if (result.status === "skipped") toast.warning("La integración con la gaveta no está habilitada en esta computadora.");
   };

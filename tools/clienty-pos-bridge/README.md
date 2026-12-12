@@ -26,7 +26,9 @@ VITE_POS_DRAWER_ENABLED="true"
 VITE_POS_DRAWER_BRIDGE_URL="http://127.0.0.1:9415/api/v1/cash-drawer/open"
 ```
 
-Reinicia Vite después de modificar estas variables.
+Vuelve a compilar la web después de modificar estas variables. En esta tienda
+local, la web usa `http://localhost:3001`; el puente también admite
+`http://127.0.0.1:3001`. Recarga las pestañas abiertas con Ctrl+F5.
 
 ## Prueba segura
 
@@ -36,8 +38,18 @@ Con el puente activo, consulta el estado:
 Invoke-WebRequest http://127.0.0.1:9415/health
 ```
 
-La apertura física se prueba únicamente realizando una venta de efectivo desde
-Nueva Venta. Las ventas digitales no llaman al puente.
+La apertura puede probarse desde **Caja → Abrir gaveta**, con una caja abierta,
+sin registrar una nueva venta. Una venta confirmada con efectivo también
+envía el pulso; los pagos combinados lo hacen si incluyen efectivo.
+Una venta solo por Yape/Plin imprime mediante el puente, pero no envía pulso.
+
+La respuesta del puente confirma que Windows aceptó el trabajo. No reemplaza
+la observación física de la impresión o apertura. `/health` informa si el
+driver reconoce la impresora, el pin configurado y la versión del protocolo.
+
+En la prueba física de esta PC el **11/11/2026** se confirmó apertura con
+**pin 2** y ticket Yape sin apertura. La conexión correcta del cable de la
+gaveta al puerto de la impresora fue necesaria para completar la prueba.
 
 ## Uso desde Clienty publicado en Render
 

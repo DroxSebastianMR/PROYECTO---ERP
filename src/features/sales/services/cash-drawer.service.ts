@@ -30,6 +30,7 @@ const requestDrawerOpen = async (payload: CashDrawerBridgePayload): Promise<Cash
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(8000),
     });
 
     return response.ok ? { status: "opened" } : { status: "unavailable" };

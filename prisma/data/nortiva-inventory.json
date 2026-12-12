@@ -1,0 +1,4602 @@
+[
+  {
+    "sku": "P002",
+    "name": "FIDEO TALLARIN DON MAXIMO 500GR",
+    "category": "Abarrotes",
+    "presentation": "BOLSA",
+    "stock": 33,
+    "salePrice": 6,
+    "purchasePrice": 4,
+    "sourceRows": [
+      6
+    ]
+  },
+  {
+    "sku": "P003",
+    "name": "ACEITE VEGETAL B-1 PREMIUM 1L",
+    "category": "Abarrotes",
+    "presentation": "UND",
+    "stock": 7,
+    "salePrice": 6.5,
+    "purchasePrice": 4,
+    "sourceRows": [
+      7
+    ]
+  },
+  {
+    "sku": "P004",
+    "name": "ACEITE CIL 900 ML",
+    "category": "Abarrotes",
+    "presentation": "CAJA",
+    "stock": 8,
+    "salePrice": 11.2,
+    "purchasePrice": 7.42,
+    "sourceRows": [
+      8
+    ]
+  },
+  {
+    "sku": "P005",
+    "name": "JABON BOLIVAR BLANCA 190G",
+    "category": "Limpieza",
+    "presentation": "PAQUETE",
+    "stock": 40,
+    "salePrice": 3,
+    "purchasePrice": 2.38,
+    "sourceRows": [
+      9
+    ]
+  },
+  {
+    "sku": "P006",
+    "name": "PAPEL HIGIENICO SUAVE VERDE 10X2 (pack x2)",
+    "category": "Cuidado personal",
+    "presentation": "PAQUETE",
+    "stock": 27,
+    "salePrice": 2,
+    "purchasePrice": 1.3,
+    "sourceRows": [
+      10
+    ]
+  },
+  {
+    "sku": "P007",
+    "name": "PAPEL HIGIENICO SUAVE NARANJA 10X2 (pack x2)",
+    "category": "Cuidado personal",
+    "presentation": "PAQUETE",
+    "stock": 29,
+    "salePrice": 2,
+    "purchasePrice": 1.3,
+    "sourceRows": [
+      11
+    ]
+  },
+  {
+    "sku": "P008",
+    "name": "PAPEL HIGIENICO NOBLE",
+    "category": "Cuidado personal",
+    "presentation": "PAQUETE",
+    "stock": 23,
+    "salePrice": 1.6,
+    "purchasePrice": 0.53,
+    "sourceRows": [
+      12
+    ]
+  },
+  {
+    "sku": "P009",
+    "name": "AVENA GRANO DE ORO X 145 GR",
+    "category": "Abarrotes",
+    "presentation": "BOLSA",
+    "stock": 23,
+    "salePrice": 1.5,
+    "purchasePrice": 0.81,
+    "sourceRows": [
+      13
+    ]
+  },
+  {
+    "sku": "P010",
+    "name": "PANETON TODINNO 900 GR",
+    "category": "Panetones",
+    "presentation": "CAJA",
+    "stock": 3,
+    "salePrice": 0,
+    "purchasePrice": 25.5,
+    "sourceRows": [
+      14
+    ]
+  },
+  {
+    "sku": "P011",
+    "name": "PANETON COSTA BLANCA",
+    "category": "Panetones",
+    "presentation": "CAJA",
+    "stock": 6,
+    "salePrice": 25,
+    "purchasePrice": 17.5,
+    "sourceRows": [
+      15
+    ]
+  },
+  {
+    "sku": "P012",
+    "name": "PANETON PASQUALINO",
+    "category": "Panetones",
+    "presentation": "CAJA",
+    "stock": 4,
+    "salePrice": 25,
+    "purchasePrice": 16.33,
+    "sourceRows": [
+      16
+    ]
+  },
+  {
+    "sku": "P013",
+    "name": "PANETON GN EN BOLSA",
+    "category": "Panetones",
+    "presentation": "CAJA",
+    "stock": 2,
+    "salePrice": 20.5,
+    "purchasePrice": 16.17,
+    "sourceRows": [
+      17
+    ]
+  },
+  {
+    "sku": "P015",
+    "name": "ACEITE PALMA REAL 900 ML",
+    "category": "Abarrotes",
+    "presentation": "CAJA",
+    "stock": 6,
+    "salePrice": 8.2,
+    "purchasePrice": 5.42,
+    "sourceRows": [
+      19
+    ]
+  },
+  {
+    "sku": "P016",
+    "name": "WAFER GN",
+    "category": "Galletas y golosinas",
+    "presentation": "CAJA",
+    "stock": 68,
+    "salePrice": 1,
+    "purchasePrice": 0.5,
+    "sourceRows": [
+      20
+    ]
+  },
+  {
+    "sku": "P017",
+    "name": "VAINILLA GN",
+    "category": "Galletas y golosinas",
+    "presentation": "CAJA",
+    "stock": 0,
+    "salePrice": 1,
+    "purchasePrice": 0.54,
+    "sourceRows": [
+      21
+    ]
+  },
+  {
+    "sku": "P018",
+    "name": "GALLETA SALTICA",
+    "category": "Galletas y golosinas",
+    "presentation": "CAJA",
+    "stock": 24,
+    "salePrice": 0,
+    "purchasePrice": 0.79,
+    "sourceRows": [
+      22
+    ]
+  },
+  {
+    "sku": "P019",
+    "name": "ANIMALITOS GN",
+    "category": "Galletas y golosinas",
+    "presentation": "CAJA",
+    "stock": 80,
+    "salePrice": 1,
+    "purchasePrice": 0.83,
+    "sourceRows": [
+      23
+    ]
+  },
+  {
+    "sku": "P020",
+    "name": "GALLETA CRACKNEL",
+    "category": "Galletas y golosinas",
+    "presentation": "CAJA",
+    "stock": 0,
+    "salePrice": 0,
+    "purchasePrice": 0.92,
+    "sourceRows": [
+      24
+    ]
+  },
+  {
+    "sku": "P021",
+    "name": "FRUGOS DEL VALLE FRESH 500 ML",
+    "category": "Bebidas",
+    "presentation": "PAQUETE",
+    "stock": 0,
+    "salePrice": 2.5,
+    "purchasePrice": 1.38,
+    "sourceRows": [
+      25
+    ]
+  },
+  {
+    "sku": "P022",
+    "name": "CASSINELLI COLITA",
+    "category": "Bebidas",
+    "presentation": "PAQUETE",
+    "stock": 14,
+    "salePrice": 1.5,
+    "purchasePrice": 0.72,
+    "sourceRows": [
+      26
+    ]
+  },
+  {
+    "sku": "P023",
+    "name": "AGUA SAN LUIS S/G (personal)",
+    "category": "Bebidas",
+    "presentation": "PAQUETE",
+    "stock": 15,
+    "salePrice": 2,
+    "purchasePrice": 1.07,
+    "sourceRows": [
+      27
+    ]
+  },
+  {
+    "sku": "P024",
+    "name": "AGUA SAN LUIS C/G (personal)",
+    "category": "Bebidas",
+    "presentation": "PAQUETE",
+    "stock": 10,
+    "salePrice": 2.5,
+    "purchasePrice": 1.5,
+    "sourceRows": [
+      28
+    ]
+  },
+  {
+    "sku": "P025",
+    "name": "SPORADE 1 LT",
+    "category": "Bebidas",
+    "presentation": "PAQUETE",
+    "stock": 0,
+    "salePrice": 4,
+    "purchasePrice": 4,
+    "sourceRows": [
+      29
+    ]
+  },
+  {
+    "sku": "P026",
+    "name": "VOLT 300 ML",
+    "category": "Bebidas",
+    "presentation": "PAQUETE",
+    "stock": 24,
+    "salePrice": 2.5,
+    "purchasePrice": 1.67,
+    "sourceRows": [
+      30
+    ]
+  },
+  {
+    "sku": "P027",
+    "name": "AGUA SAN LUIS S/G 1 L",
+    "category": "Bebidas",
+    "presentation": "PAQUETE",
+    "stock": 3,
+    "salePrice": 3.3,
+    "purchasePrice": 2.17,
+    "sourceRows": [
+      31
+    ]
+  },
+  {
+    "sku": "P028",
+    "name": "INKA KOLA 600 ML",
+    "category": "Bebidas",
+    "presentation": "PAQUETE",
+    "stock": 15,
+    "salePrice": 3.5,
+    "purchasePrice": 2.71,
+    "sourceRows": [
+      32
+    ]
+  },
+  {
+    "sku": "P029",
+    "name": "COCA COLA 3 LT",
+    "category": "Bebidas",
+    "presentation": "PAQUETE",
+    "stock": 0,
+    "salePrice": 13,
+    "purchasePrice": 11.25,
+    "sourceRows": [
+      33
+    ]
+  },
+  {
+    "sku": "P030",
+    "name": "INKA KOLA 3 LT",
+    "category": "Bebidas",
+    "presentation": "PAQUETE",
+    "stock": 4,
+    "salePrice": 13,
+    "purchasePrice": 11.25,
+    "sourceRows": [
+      34
+    ]
+  },
+  {
+    "sku": "P031",
+    "name": "COCA COLA 1.5 LT",
+    "category": "Bebidas",
+    "presentation": "PAQUETE",
+    "stock": 3,
+    "salePrice": 7,
+    "purchasePrice": 6.58,
+    "sourceRows": [
+      35
+    ]
+  },
+  {
+    "sku": "P032",
+    "name": "INKA KOLA 1.5 LT",
+    "category": "Bebidas",
+    "presentation": "PAQUETE",
+    "stock": 5,
+    "salePrice": 7,
+    "purchasePrice": 6.58,
+    "sourceRows": [
+      36
+    ]
+  },
+  {
+    "sku": "P033",
+    "name": "FANTA NARANJA 500 ML",
+    "category": "Bebidas",
+    "presentation": "PAQUETE",
+    "stock": 28,
+    "salePrice": 3,
+    "purchasePrice": 1.88,
+    "sourceRows": [
+      37
+    ]
+  },
+  {
+    "sku": "P034",
+    "name": "FANTA 3 LT",
+    "category": "Bebidas",
+    "presentation": "PAQUETE",
+    "stock": 3,
+    "salePrice": 10,
+    "purchasePrice": 7.13,
+    "sourceRows": [
+      38
+    ]
+  },
+  {
+    "sku": "P035",
+    "name": "LIBER MIX 1 LITRO",
+    "category": "Bebidas alcohólicas",
+    "presentation": "PAQUETE",
+    "stock": 6,
+    "salePrice": 7,
+    "purchasePrice": 5.92,
+    "sourceRows": [
+      39
+    ]
+  },
+  {
+    "sku": "P036",
+    "name": "CERVEZA CORONITA 210 ML",
+    "category": "Bebidas alcohólicas",
+    "presentation": "PAQUETE",
+    "stock": 60,
+    "salePrice": 4.5,
+    "purchasePrice": 3.75,
+    "sourceRows": [
+      40
+    ]
+  },
+  {
+    "sku": "P037",
+    "name": "MIKES SURTIDO 355 ML",
+    "category": "Bebidas alcohólicas",
+    "presentation": "CAJA",
+    "stock": 30,
+    "salePrice": 7,
+    "purchasePrice": 4.17,
+    "sourceRows": [
+      41
+    ]
+  },
+  {
+    "sku": "P039",
+    "name": "PILSEN TRUJILLO 620 ML",
+    "category": "Bebidas alcohólicas",
+    "presentation": "CAJA",
+    "stock": 63,
+    "salePrice": 7.5,
+    "purchasePrice": 5.67,
+    "sourceRows": [
+      43
+    ]
+  },
+  {
+    "sku": "P041",
+    "name": "LAVAVAJILLA SAPOLIO POTE 800 GR",
+    "category": "Limpieza",
+    "presentation": "CJAx6 POTE",
+    "stock": 6,
+    "salePrice": 8,
+    "purchasePrice": 5.33,
+    "sourceRows": [
+      45
+    ]
+  },
+  {
+    "sku": "P042",
+    "name": "LAVAVAJILLA PATITO POTE 1000 GR",
+    "category": "Limpieza",
+    "presentation": "CJAx6 POTE",
+    "stock": 5,
+    "salePrice": 7,
+    "purchasePrice": 4.67,
+    "sourceRows": [
+      46
+    ]
+  },
+  {
+    "sku": "P043",
+    "name": "LEJIA CLOROX ROPA BLANCA 335 GR",
+    "category": "Limpieza",
+    "presentation": "PQTx18 BLS",
+    "stock": 18,
+    "salePrice": 1.7,
+    "purchasePrice": 1.11,
+    "sourceRows": [
+      47
+    ]
+  },
+  {
+    "sku": "P044",
+    "name": "LEJIA CLOROX ROPA BLANCA 668 GR",
+    "category": "Limpieza",
+    "presentation": "PQTx15 BOT",
+    "stock": 12,
+    "salePrice": 2.7,
+    "purchasePrice": 1.8,
+    "sourceRows": [
+      48
+    ]
+  },
+  {
+    "sku": "P045",
+    "name": "LEJIA CLOROX ROPA BLANCA 860 GR",
+    "category": "Limpieza",
+    "presentation": "PQTx12 BOT",
+    "stock": 9,
+    "salePrice": 3.5,
+    "purchasePrice": 2.33,
+    "sourceRows": [
+      49
+    ]
+  },
+  {
+    "sku": "P046",
+    "name": "LEJIA CLOROX ROPA COLOR 292 ML",
+    "category": "Limpieza",
+    "presentation": "PQTx20 BOT",
+    "stock": 20,
+    "salePrice": 3.5,
+    "purchasePrice": 2.3,
+    "sourceRows": [
+      50
+    ]
+  },
+  {
+    "sku": "P047",
+    "name": "LEJIA CLOROX ROPA COLOR 640 ML",
+    "category": "Limpieza",
+    "presentation": "PQTx20 BOT",
+    "stock": 15,
+    "salePrice": 5.4,
+    "purchasePrice": 3.6,
+    "sourceRows": [
+      51,
+      207
+    ]
+  },
+  {
+    "sku": "P048",
+    "name": "LEJIA CLOROX ROPA COLOR 835 GR",
+    "category": "Limpieza",
+    "presentation": "PQTx12 BOT",
+    "stock": 12,
+    "salePrice": 7.2,
+    "purchasePrice": 4.75,
+    "sourceRows": [
+      52
+    ]
+  },
+  {
+    "sku": "P049",
+    "name": "DESINFECTANTE POETT SURTIDO 550 ML",
+    "category": "Limpieza",
+    "presentation": "PQTx15 BOT",
+    "stock": 14,
+    "salePrice": 3.5,
+    "purchasePrice": 2.33,
+    "sourceRows": [
+      53
+    ]
+  },
+  {
+    "sku": "P051",
+    "name": "JABON LIQUIDO AVAL ANTIBACTERIAL 400 ML",
+    "category": "Cuidado personal",
+    "presentation": "CJAx12 FCO",
+    "stock": 10,
+    "salePrice": 7.2,
+    "purchasePrice": 4.75,
+    "sourceRows": [
+      55
+    ]
+  },
+  {
+    "sku": "P052",
+    "name": "SUAVIZANTE BOLIVAR ENJUAGUE SCH 80 GR (tira)",
+    "category": "Limpieza",
+    "presentation": "CJAx24 TIRA",
+    "stock": 24,
+    "salePrice": 1.5,
+    "purchasePrice": 0.75,
+    "sourceRows": [
+      56
+    ]
+  },
+  {
+    "sku": "P053",
+    "name": "ANTIZANCUDOS ESPIRALES TUMI BLACK (cajita x10)",
+    "category": "Limpieza",
+    "presentation": "CJTA x10",
+    "stock": 4,
+    "salePrice": 2.5,
+    "purchasePrice": 1.5,
+    "sourceRows": [
+      57
+    ]
+  },
+  {
+    "sku": "P054",
+    "name": "SUAVIZANTE DOWNY ENJUAGUE SCH 80 ML (tira)",
+    "category": "Limpieza",
+    "presentation": "CJAx24 TIRA",
+    "stock": 24,
+    "salePrice": 1.5,
+    "purchasePrice": 5.25,
+    "sourceRows": [
+      58
+    ]
+  },
+  {
+    "sku": "P055",
+    "name": "PASTA DENTAL COLGATE TRIPLE ACCION 75 ML",
+    "category": "Cuidado personal",
+    "presentation": "PQTx12 UND",
+    "stock": 9,
+    "salePrice": 8,
+    "purchasePrice": 5.25,
+    "sourceRows": [
+      59
+    ]
+  },
+  {
+    "sku": "P056",
+    "name": "PASTA DENTAL KOLYNOS SUPER BLANCO 60 ML",
+    "category": "Cuidado personal",
+    "presentation": "PQTx12 UND",
+    "stock": 11,
+    "salePrice": 4,
+    "purchasePrice": 2.67,
+    "sourceRows": [
+      60
+    ]
+  },
+  {
+    "sku": "P057",
+    "name": "PASTA DENTAL DENTO TRIPLE ACCÓN 80 GR",
+    "category": "Cuidado personal",
+    "presentation": "PACKx6 UND",
+    "stock": 6,
+    "salePrice": 4,
+    "purchasePrice": 2.67,
+    "sourceRows": [
+      61
+    ]
+  },
+  {
+    "sku": "P059",
+    "name": "GELATINA UMSHA LIMON SBR 120-130 GR",
+    "category": "Abarrotes",
+    "presentation": "PQTx24 SBR",
+    "stock": 10,
+    "salePrice": 4,
+    "purchasePrice": 2.63,
+    "sourceRows": [
+      63
+    ]
+  },
+  {
+    "sku": "P061",
+    "name": "MAZAMORRA UMSHA MORADA SBR 150 GR",
+    "category": "Abarrotes",
+    "presentation": "PQTx20 SBR",
+    "stock": 18,
+    "salePrice": 3,
+    "purchasePrice": 2,
+    "sourceRows": [
+      65
+    ]
+  },
+  {
+    "sku": "P062",
+    "name": "MILO ACTIV 50 JIRAFA SCH 16 GR",
+    "category": "Abarrotes",
+    "presentation": "TIRAx12 SCH",
+    "stock": 35,
+    "salePrice": 1.5,
+    "purchasePrice": 1,
+    "sourceRows": [
+      66
+    ]
+  },
+  {
+    "sku": "P063",
+    "name": "CAFE ALTOMAYO GOURMET INSTANTANEO SBR 14 GR",
+    "category": "Abarrotes",
+    "presentation": "TIRAx12 SCH",
+    "stock": 24,
+    "salePrice": 3.5,
+    "purchasePrice": 2.25,
+    "sourceRows": [
+      67
+    ]
+  },
+  {
+    "sku": "P065",
+    "name": "JABON BOLIVAR BEBE BARRA 190 GR",
+    "category": "Limpieza",
+    "presentation": "CJAx48 BRR",
+    "stock": 43,
+    "salePrice": 3,
+    "purchasePrice": 2.5,
+    "sourceRows": [
+      69
+    ]
+  },
+  {
+    "sku": "P066",
+    "name": "AVENA GRANO DE ORO PURO BLS 1 KG",
+    "category": "Abarrotes",
+    "presentation": "PQTx10 BLS",
+    "stock": 10,
+    "salePrice": 7.5,
+    "purchasePrice": 5,
+    "sourceRows": [
+      70
+    ]
+  },
+  {
+    "sku": "P067",
+    "name": "AVENA GRANO DE ORO PURO BLS 370 GR",
+    "category": "Abarrotes",
+    "presentation": "BLSNx12 BLS",
+    "stock": 12,
+    "salePrice": 3.5,
+    "purchasePrice": 2.17,
+    "sourceRows": [
+      71
+    ]
+  },
+  {
+    "sku": "P068",
+    "name": "FIDEO DON VITTORIO LARGO 500 GR",
+    "category": "Abarrotes",
+    "presentation": "PQTx20 BLS",
+    "stock": 36,
+    "salePrice": 4,
+    "purchasePrice": 2.65,
+    "sourceRows": [
+      72
+    ]
+  },
+  {
+    "sku": "P069",
+    "name": "FIDEO DON VITTORIO PEQUEÑO 250 GR",
+    "category": "Abarrotes",
+    "presentation": "PQTx40 BLS",
+    "stock": 40,
+    "salePrice": 2,
+    "purchasePrice": 1.32,
+    "sourceRows": [
+      73
+    ]
+  },
+  {
+    "sku": "P070",
+    "name": "FIDEO DON VITTORIO CORTADO 250 GR",
+    "category": "Abarrotes",
+    "presentation": "PQTx20 BLS",
+    "stock": 18,
+    "salePrice": 2,
+    "purchasePrice": 1.3,
+    "sourceRows": [
+      74
+    ]
+  },
+  {
+    "sku": "P071",
+    "name": "FIDEO DON MAXIMO PEQUENO 250 GR",
+    "category": "Abarrotes",
+    "presentation": "PQTx40 BLS",
+    "stock": 40,
+    "salePrice": 1.5,
+    "purchasePrice": 1.07,
+    "sourceRows": [
+      75,
+      155
+    ]
+  },
+  {
+    "sku": "P072",
+    "name": "SIBARITA SAZONADOR AJI PANCA SBR 32.4 GR",
+    "category": "Condimentos",
+    "presentation": "DSPx42 SBR",
+    "stock": 35,
+    "salePrice": 1,
+    "purchasePrice": 0.57,
+    "sourceRows": [
+      76
+    ]
+  },
+  {
+    "sku": "P073",
+    "name": "MERI AJI SAZONADOR SBR 27 GR",
+    "category": "Condimentos",
+    "presentation": "DSPx42 SBR",
+    "stock": 42,
+    "salePrice": 0.8,
+    "purchasePrice": 0.33,
+    "sourceRows": [
+      77
+    ]
+  },
+  {
+    "sku": "P074",
+    "name": "SIBARITA TUCO SBR 32.4 GR",
+    "category": "Condimentos",
+    "presentation": "DSPx42 SBR",
+    "stock": 42,
+    "salePrice": 1,
+    "purchasePrice": 0.83,
+    "sourceRows": [
+      78
+    ]
+  },
+  {
+    "sku": "P075",
+    "name": "MERI SAZONADOR TUCO SOBRE GIGANTE",
+    "category": "Condimentos",
+    "presentation": "DSPx42 SBR",
+    "stock": 42,
+    "salePrice": 1,
+    "purchasePrice": 0.48,
+    "sourceRows": [
+      79
+    ]
+  },
+  {
+    "sku": "P076",
+    "name": "MERI PIMIENTA SOBRE GIGANTE 8 GR",
+    "category": "Condimentos",
+    "presentation": "DSPx50 SBR",
+    "stock": 49,
+    "salePrice": 0.8,
+    "purchasePrice": 0.6,
+    "sourceRows": [
+      80
+    ]
+  },
+  {
+    "sku": "P077",
+    "name": "SIBARITA PIMIENTA SOBRE 10 GR",
+    "category": "Condimentos",
+    "presentation": "DSPx50 SBR",
+    "stock": 50,
+    "salePrice": 1,
+    "purchasePrice": 0.84,
+    "sourceRows": [
+      81
+    ]
+  },
+  {
+    "sku": "P078",
+    "name": "SIBARITA COMINO SOBRE GIGANTE 10 GR",
+    "category": "Condimentos",
+    "presentation": "DSPx50 SBR",
+    "stock": 47,
+    "salePrice": 1,
+    "purchasePrice": 0.84,
+    "sourceRows": [
+      82
+    ]
+  },
+  {
+    "sku": "P079",
+    "name": "MERI COMINO SOBRE GIGANTE 8 GR",
+    "category": "Condimentos",
+    "presentation": "DSPx50 SBR",
+    "stock": 50,
+    "salePrice": 0.9,
+    "purchasePrice": 0.6,
+    "sourceRows": [
+      83
+    ]
+  },
+  {
+    "sku": "P080",
+    "name": "MARGARINA MANTY POTE 90 GR",
+    "category": "Abarrotes",
+    "presentation": "CJAx24 POTE",
+    "stock": 23,
+    "salePrice": 3.2,
+    "purchasePrice": 2.13,
+    "sourceRows": [
+      84
+    ]
+  },
+  {
+    "sku": "P081",
+    "name": "MARGARINA MANTY POTE 300 GR",
+    "category": "Abarrotes",
+    "presentation": "CJAx12 POTE",
+    "stock": 11,
+    "salePrice": 6.8,
+    "purchasePrice": 4.5,
+    "sourceRows": [
+      85
+    ]
+  },
+  {
+    "sku": "P082",
+    "name": "MERMELADA COMPASS SURTIDO SCH 100 GR",
+    "category": "Abarrotes",
+    "presentation": "DSPx12 SBR",
+    "stock": 12,
+    "salePrice": 1.9,
+    "purchasePrice": 1.25,
+    "sourceRows": [
+      86
+    ]
+  },
+  {
+    "sku": "P083",
+    "name": "MERMELADA COMPASS SURTIDO FCO 1 KG",
+    "category": "Abarrotes",
+    "presentation": "CJAx6 FCO",
+    "stock": 6,
+    "salePrice": 15,
+    "purchasePrice": 10,
+    "sourceRows": [
+      87
+    ]
+  },
+  {
+    "sku": "P084",
+    "name": "DETERGENTE TROME PRO (venta por kg)",
+    "category": "Limpieza",
+    "presentation": "BLSN 15 KG",
+    "stock": 8,
+    "salePrice": 5,
+    "purchasePrice": 3.67,
+    "sourceRows": [
+      88
+    ]
+  },
+  {
+    "sku": "P085",
+    "name": "SILLAO KIKKO BOT 1 LT",
+    "category": "Condimentos",
+    "presentation": "CJAx12 BOT",
+    "stock": 12,
+    "salePrice": 8.5,
+    "purchasePrice": 5.67,
+    "sourceRows": [
+      89
+    ]
+  },
+  {
+    "sku": "P086",
+    "name": "SILLAO KIKKO BOT 500 ML",
+    "category": "Condimentos",
+    "presentation": "CJAx30 BOT",
+    "stock": 24,
+    "salePrice": 4.2,
+    "purchasePrice": 2.8,
+    "sourceRows": [
+      90
+    ]
+  },
+  {
+    "sku": "P087",
+    "name": "SILLAO KIKKO BOT 85 ML (paquete)",
+    "category": "Condimentos",
+    "presentation": "CJAx24 PQT",
+    "stock": 144,
+    "salePrice": 1.2,
+    "purchasePrice": 0.75,
+    "sourceRows": [
+      91
+    ]
+  },
+  {
+    "sku": "P088",
+    "name": "SILLAO KIKKO BOT 160 ML (paquete)",
+    "category": "Condimentos",
+    "presentation": "CJAx16 PQT",
+    "stock": 60,
+    "salePrice": 2.3,
+    "purchasePrice": 1.47,
+    "sourceRows": [
+      92
+    ]
+  },
+  {
+    "sku": "P089",
+    "name": "TOALLA HIGIENICA NOSOTRAS PLUS ALAS TELA GEL",
+    "category": "Cuidado personal",
+    "presentation": "CJAx30 UND",
+    "stock": 29,
+    "salePrice": 5.3,
+    "purchasePrice": 3.53,
+    "sourceRows": [
+      93
+    ]
+  },
+  {
+    "sku": "P090",
+    "name": "TOALLA HIGIENICA LADYSOFT NORMAL PQT x10",
+    "category": "Cuidado personal",
+    "presentation": "BLSNx24 PQT",
+    "stock": 30,
+    "salePrice": 5,
+    "purchasePrice": 2.67,
+    "sourceRows": [
+      94
+    ]
+  },
+  {
+    "sku": "P091",
+    "name": "TOALLA HIGIENICA KOTEX NORMAL PQT x10",
+    "category": "Cuidado personal",
+    "presentation": "BLSNx48 PQT",
+    "stock": 47,
+    "salePrice": 5.1,
+    "purchasePrice": 3.38,
+    "sourceRows": [
+      95
+    ]
+  },
+  {
+    "sku": "P092",
+    "name": "ESENCIA UMSHA VAINILLA BOT 90 GR",
+    "category": "Abarrotes",
+    "presentation": "DSPx12 UND",
+    "stock": 12,
+    "salePrice": 2,
+    "purchasePrice": 1.25,
+    "sourceRows": [
+      96
+    ]
+  },
+  {
+    "sku": "P093",
+    "name": "POLVO DE HORNEAR UNIVERSAL SBR 25 GR",
+    "category": "Abarrotes",
+    "presentation": "DSPx36 SBR",
+    "stock": 34,
+    "salePrice": 1.3,
+    "purchasePrice": 0.83,
+    "sourceRows": [
+      97
+    ]
+  },
+  {
+    "sku": "P094",
+    "name": "SERVILLETA ELITE DOBLADA BLANCA PQT 100 HJ",
+    "category": "Cuidado personal",
+    "presentation": "PQTx6 PQT",
+    "stock": 6,
+    "salePrice": 5,
+    "purchasePrice": 4,
+    "sourceRows": [
+      98
+    ]
+  },
+  {
+    "sku": "P095",
+    "name": "SERVILLETA ESENCIAL",
+    "category": "Cuidado personal",
+    "presentation": "PQTx18 BLS",
+    "stock": 15,
+    "salePrice": 1.5,
+    "purchasePrice": 0.78,
+    "sourceRows": [
+      99
+    ]
+  },
+  {
+    "sku": "P096",
+    "name": "PAPEL HIGIENICO PARACAS DOBLE HOJA (rollo)",
+    "category": "Cuidado personal",
+    "presentation": "PLNx24 UND",
+    "stock": 6,
+    "salePrice": 8,
+    "purchasePrice": 6.17,
+    "sourceRows": [
+      100
+    ]
+  },
+  {
+    "sku": "P097",
+    "name": "PAPEL TOALLA NOVA ULTRA ABSORBENTE (rollo)",
+    "category": "Limpieza",
+    "presentation": "PACKx12 RLL",
+    "stock": 10,
+    "salePrice": 4,
+    "purchasePrice": 2,
+    "sourceRows": [
+      101
+    ]
+  },
+  {
+    "sku": "P098",
+    "name": "HARINA GRANO DE ORO PREPARADA 1 KG",
+    "category": "Abarrotes",
+    "presentation": "PQTx6 BLS",
+    "stock": 5,
+    "salePrice": 6,
+    "purchasePrice": 4,
+    "sourceRows": [
+      102
+    ]
+  },
+  {
+    "sku": "P099",
+    "name": "HARINA ESPIGA DE ORO PREPARADA 1 KG",
+    "category": "Abarrotes",
+    "presentation": "PQTx12 BLS",
+    "stock": 8,
+    "salePrice": 7,
+    "purchasePrice": 4.67,
+    "sourceRows": [
+      103
+    ]
+  },
+  {
+    "sku": "P100",
+    "name": "HARINA BLANCA FLOR PREPARADA 1 KG",
+    "category": "Abarrotes",
+    "presentation": "PQTx12 BLS",
+    "stock": 11,
+    "salePrice": 9,
+    "purchasePrice": 6.33,
+    "sourceRows": [
+      104
+    ]
+  },
+  {
+    "sku": "P101",
+    "name": "LECHE IDEAL EVAPORADA CREMOSITA LATA 390 GR",
+    "category": "Abarrotes",
+    "presentation": "PQTx24 LTA",
+    "stock": 12,
+    "salePrice": 5.3,
+    "purchasePrice": 3.5,
+    "sourceRows": [
+      105
+    ]
+  },
+  {
+    "sku": "P102",
+    "name": "LECHE IDEAL EVAPORADA AMANECER LATA 390 GR",
+    "category": "Abarrotes",
+    "presentation": "PQTx24 LTA",
+    "stock": 12,
+    "salePrice": 4.5,
+    "purchasePrice": 2.88,
+    "sourceRows": [
+      106
+    ]
+  },
+  {
+    "sku": "P103",
+    "name": "AJINOMOTO NATURAL SBR 1 KG",
+    "category": "Condimentos",
+    "presentation": "SBR 1 KG",
+    "stock": 36,
+    "salePrice": 13,
+    "purchasePrice": 2.33,
+    "sourceRows": [
+      107
+    ]
+  },
+  {
+    "sku": "P104",
+    "name": "AJINOMOTO NATURAL SBR 500 GR",
+    "category": "Condimentos",
+    "presentation": "SACOx30 SBR",
+    "stock": 20,
+    "salePrice": 6,
+    "purchasePrice": 7.17,
+    "sourceRows": [
+      108
+    ]
+  },
+  {
+    "sku": "P105",
+    "name": "AJINOMOTO NATURAL SBR 34 GR",
+    "category": "Condimentos",
+    "presentation": "PQTx20 SBR",
+    "stock": 36,
+    "salePrice": 1,
+    "purchasePrice": 0.4,
+    "sourceRows": [
+      109
+    ]
+  },
+  {
+    "sku": "P106",
+    "name": "AJINOMOTO NATURAL SBR 53 GR",
+    "category": "Condimentos",
+    "presentation": "PQTx20 SBR",
+    "stock": 35,
+    "salePrice": 1.5,
+    "purchasePrice": 0.63,
+    "sourceRows": [
+      110
+    ]
+  },
+  {
+    "sku": "P107",
+    "name": "JABONCILLO PROTEX SURTIDO 110 GR",
+    "category": "Cuidado personal",
+    "presentation": "CJAx72 BRR",
+    "stock": 33,
+    "salePrice": 4.5,
+    "purchasePrice": 6.61,
+    "sourceRows": [
+      111
+    ]
+  },
+  {
+    "sku": "P108",
+    "name": "JABONCILLO HENO DE PRAVIA TRADICIONAL 150 GR",
+    "category": "Cuidado personal",
+    "presentation": "CJAx36 BRR",
+    "stock": 32,
+    "salePrice": 6.5,
+    "purchasePrice": 4.33,
+    "sourceRows": [
+      112
+    ]
+  },
+  {
+    "sku": "P109",
+    "name": "JABONCILLO PALMOLIVE 110 GR",
+    "category": "Cuidado personal",
+    "presentation": "PACKx6 BRR",
+    "stock": 96,
+    "salePrice": 4.4,
+    "purchasePrice": 0.73,
+    "sourceRows": [
+      113
+    ]
+  },
+  {
+    "sku": "P110",
+    "name": "MAQUINA DE AFEITAR GILLETTE PRESTOBARBA",
+    "category": "Cuidado personal",
+    "presentation": "TIRAx12 UND",
+    "stock": 24,
+    "salePrice": 4,
+    "purchasePrice": 3.33,
+    "sourceRows": [
+      114
+    ]
+  },
+  {
+    "sku": "P111",
+    "name": "SUPER GLUE",
+    "category": "Otros",
+    "presentation": "TIRAx12 UND",
+    "stock": 12,
+    "salePrice": 1,
+    "purchasePrice": 0.42,
+    "sourceRows": [
+      115
+    ]
+  },
+  {
+    "sku": "P112",
+    "name": "LAVAVAJILLA AYUDIN LIQUIDO SURTIDO 900 ML",
+    "category": "Limpieza",
+    "presentation": "CJAx12 BOT",
+    "stock": 12,
+    "salePrice": 15,
+    "purchasePrice": 10,
+    "sourceRows": [
+      116
+    ]
+  },
+  {
+    "sku": "P113",
+    "name": "AMBIENTADOR AEROSOL SAPOLIO SURTIDO 360 ML",
+    "category": "Limpieza",
+    "presentation": "CJAx12 FCO",
+    "stock": 11,
+    "salePrice": 7.5,
+    "purchasePrice": 5,
+    "sourceRows": [
+      117
+    ]
+  },
+  {
+    "sku": "P114",
+    "name": "SUAVIZANTE DOWNY ENJUAGUE 360 ML",
+    "category": "Limpieza",
+    "presentation": "CJAx12 BOT",
+    "stock": 12,
+    "salePrice": 6.25,
+    "purchasePrice": 4.17,
+    "sourceRows": [
+      118
+    ]
+  },
+  {
+    "sku": "P116",
+    "name": "COCOA WINTERS SBR 10 GR",
+    "category": "Abarrotes 80 CENTIMIOS",
+    "presentation": "DSPx50 SBR",
+    "stock": 49,
+    "salePrice": 0.8,
+    "purchasePrice": 0.74,
+    "sourceRows": [
+      120
+    ]
+  },
+  {
+    "sku": "P117",
+    "name": "COCOA WINTERS SBR 20 GR",
+    "category": "Abarrotes",
+    "presentation": "DSPx20 SBR",
+    "stock": 17,
+    "salePrice": 1.2,
+    "purchasePrice": 1.35,
+    "sourceRows": [
+      121
+    ]
+  },
+  {
+    "sku": "P118",
+    "name": "LECHE ANCHOR EN POLVO SBR 96 GR",
+    "category": "Abarrotes",
+    "presentation": "SBR 96 GR",
+    "stock": 12,
+    "salePrice": 6,
+    "purchasePrice": 4,
+    "sourceRows": [
+      122
+    ]
+  },
+  {
+    "sku": "P119",
+    "name": "MARGARINA SELLO DE ORO BARRA 90 GR",
+    "category": "Abarrotes",
+    "presentation": "CJAx20 BARR",
+    "stock": 20,
+    "salePrice": 3.3,
+    "purchasePrice": 2.2,
+    "sourceRows": [
+      123
+    ]
+  },
+  {
+    "sku": "P120",
+    "name": "SALSA DE TOMATE POMAROLA DOYPACK 290 GR",
+    "category": "Abarrotes",
+    "presentation": "CJAx12 DPCK",
+    "stock": 12,
+    "salePrice": 6,
+    "purchasePrice": 2.5,
+    "sourceRows": [
+      124
+    ]
+  },
+  {
+    "sku": "P121",
+    "name": "SAL DE ANDREWS ESTOMACAL SBR 5 GR",
+    "category": "Cuidado personal",
+    "presentation": "DSPx100 SBR",
+    "stock": 100,
+    "salePrice": 0.9,
+    "purchasePrice": 0.56,
+    "sourceRows": [
+      125
+    ]
+  },
+  {
+    "sku": "P122",
+    "name": "SAL DE ANDREWS TRIPLE ACCION SBR",
+    "category": "Cuidado personal",
+    "presentation": "DSPx30 UND",
+    "stock": 30,
+    "salePrice": 1.6,
+    "purchasePrice": 1.07,
+    "sourceRows": [
+      126
+    ]
+  },
+  {
+    "sku": "P123",
+    "name": "INSECTICIDA SAPOLIO MOSCAS Y ZANCUDOS 360 ML",
+    "category": "Limpieza",
+    "presentation": "CJAx12 FCO",
+    "stock": 3,
+    "salePrice": 11,
+    "purchasePrice": 7.33,
+    "sourceRows": [
+      127
+    ]
+  },
+  {
+    "sku": "P124",
+    "name": "INSECTICIDA SAPOLIO CUCARACHAS Y HORMIGAS 360 ML",
+    "category": "Limpieza",
+    "presentation": "CJAx12 FCO",
+    "stock": 7,
+    "salePrice": 11,
+    "purchasePrice": 7.33,
+    "sourceRows": [
+      128
+    ]
+  },
+  {
+    "sku": "P125",
+    "name": "ACEITE DE OLIVA EXTRA VIRGEN MIL OLIVOS 200 ML",
+    "category": "Abarrotes",
+    "presentation": "BOT 200 ML",
+    "stock": 12,
+    "salePrice": 1.5,
+    "purchasePrice": 1,
+    "sourceRows": [
+      129
+    ]
+  },
+  {
+    "sku": "P128",
+    "name": "TE HERBI CANELA Y CLAVO FILTRANTE (caja x100)",
+    "category": "Abarrotes",
+    "presentation": "DSPx100 SBR",
+    "stock": 1,
+    "salePrice": 6,
+    "purchasePrice": 4,
+    "sourceRows": [
+      132,
+      187
+    ]
+  },
+  {
+    "sku": "NRT-0135",
+    "name": "PILSEN CALLAO FRESH 350 ML",
+    "category": "Sin categoría",
+    "presentation": "LATA",
+    "stock": 23,
+    "salePrice": 5,
+    "purchasePrice": null,
+    "sourceRows": [
+      135
+    ]
+  },
+  {
+    "sku": "NRT-0136",
+    "name": "CERVEZA CUSQUENA TRIGO 355 ML",
+    "category": "Sin categoría",
+    "presentation": "LATA",
+    "stock": 12,
+    "salePrice": 5,
+    "purchasePrice": null,
+    "sourceRows": [
+      136
+    ]
+  },
+  {
+    "sku": "NRT-0137",
+    "name": "CERVEZA CUSQUENA NEGRA 355 ML",
+    "category": "Sin categoría",
+    "presentation": "LATA",
+    "stock": 23,
+    "salePrice": 5.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      137
+    ]
+  },
+  {
+    "sku": "NRT-0138",
+    "name": "CERVEZA NIKE'S LIMON 355 ML",
+    "category": "Sin categoría",
+    "presentation": "LATA",
+    "stock": 0,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      138
+    ]
+  },
+  {
+    "sku": "NRT-0139",
+    "name": "CERVEZA NIKE'S ARANDALO 355 ML",
+    "category": "Sin categoría",
+    "presentation": "LATA",
+    "stock": 0,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      139
+    ]
+  },
+  {
+    "sku": "NRT-0140",
+    "name": "CERVEZA NIKE'S MANZANA 355 ML",
+    "category": "Sin categoría",
+    "presentation": "LATA",
+    "stock": 0,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      140
+    ]
+  },
+  {
+    "sku": "NRT-0142",
+    "name": "CERVEZA CORONA 330 ML",
+    "category": "Sin categoría",
+    "presentation": "VIDRIO",
+    "stock": 48,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      142
+    ]
+  },
+  {
+    "sku": "NRT-0143",
+    "name": "VINOS VILLA REAL MARACUYA 1 L",
+    "category": "Sin categoría",
+    "presentation": "VIDRIO",
+    "stock": 11,
+    "salePrice": 18,
+    "purchasePrice": null,
+    "sourceRows": [
+      143
+    ]
+  },
+  {
+    "sku": "NRT-0144",
+    "name": "VINOS BORGONA VINO TINTO 1 L",
+    "category": "Sin categoría",
+    "presentation": "VIDRIO",
+    "stock": 6,
+    "salePrice": 18,
+    "purchasePrice": null,
+    "sourceRows": [
+      144
+    ]
+  },
+  {
+    "sku": "NRT-0145",
+    "name": "VINOS BORGONA ABUELO 1 L",
+    "category": "Sin categoría",
+    "presentation": "VIDRIO",
+    "stock": 6,
+    "salePrice": 18,
+    "purchasePrice": null,
+    "sourceRows": [
+      145
+    ]
+  },
+  {
+    "sku": "NRT-0146",
+    "name": "VINOS VILCANOTA 1 L",
+    "category": "Sin categoría",
+    "presentation": "VIDRIO",
+    "stock": 5,
+    "salePrice": 18,
+    "purchasePrice": null,
+    "sourceRows": [
+      146
+    ]
+  },
+  {
+    "sku": "NRT-0147",
+    "name": "VINOS GRAN ROSEO 1 L",
+    "category": "Sin categoría",
+    "presentation": "VIDRIO",
+    "stock": 6,
+    "salePrice": 18,
+    "purchasePrice": null,
+    "sourceRows": [
+      147
+    ]
+  },
+  {
+    "sku": "NRT-0148",
+    "name": "VINOS REAL TINTA SECA 1 L",
+    "category": "Sin categoría",
+    "presentation": "VIDRIO",
+    "stock": 1,
+    "salePrice": 18,
+    "purchasePrice": null,
+    "sourceRows": [
+      148
+    ]
+  },
+  {
+    "sku": "NRT-0149",
+    "name": "CERVEZA TROPICAL WILD 355 ML",
+    "category": "Sin categoría",
+    "presentation": "VIDRIO",
+    "stock": 52,
+    "salePrice": 2.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      149
+    ]
+  },
+  {
+    "sku": "NRT-0150",
+    "name": "FIDEO MAXIMO GRUESO 500 GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 52,
+    "salePrice": 3,
+    "purchasePrice": null,
+    "sourceRows": [
+      150
+    ]
+  },
+  {
+    "sku": "NRT-0151",
+    "name": "FIDEO MAXIMO SPAGHETTI 500 RG",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 20,
+    "salePrice": 3,
+    "purchasePrice": null,
+    "sourceRows": [
+      151
+    ]
+  },
+  {
+    "sku": "NRT-0152",
+    "name": "FIDEO TALLARIN GN GRUEZO 500 GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 20,
+    "salePrice": 2.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      152
+    ]
+  },
+  {
+    "sku": "NRT-0153",
+    "name": "FIDEO TALLARIN NICOLINI SPAGHETTI 500 GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 20,
+    "salePrice": 2.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      153
+    ]
+  },
+  {
+    "sku": "NRT-0154",
+    "name": "FIDEO TALLARINES",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 40,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      154
+    ]
+  },
+  {
+    "sku": "NRT-0156",
+    "name": "GELATINA UMSHA FRESA SBR 120-130 GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 9,
+    "salePrice": 4,
+    "purchasePrice": null,
+    "sourceRows": [
+      156
+    ]
+  },
+  {
+    "sku": "NRT-0157",
+    "name": "GELATINA UMSHA NARANJA SBR 120-130 GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 10,
+    "salePrice": 4,
+    "purchasePrice": null,
+    "sourceRows": [
+      157
+    ]
+  },
+  {
+    "sku": "NRT-0158",
+    "name": "ACEITE PATRONA 900 ML X 12",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 9,
+    "salePrice": 6.8,
+    "purchasePrice": null,
+    "sourceRows": [
+      158
+    ]
+  },
+  {
+    "sku": "NRT-0159",
+    "name": "ACEITE B1 900 ML X 12",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 12,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      159
+    ]
+  },
+  {
+    "sku": "NRT-0160",
+    "name": "ACEITE CIELO 900 ML X 12",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 12,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      160
+    ]
+  },
+  {
+    "sku": "NRT-0161",
+    "name": "ATUN MAR SABROSO GRATE",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 48,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      161
+    ]
+  },
+  {
+    "sku": "NRT-0162",
+    "name": "ATUN DULCE MAR FILETE",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 48,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      162
+    ]
+  },
+  {
+    "sku": "NRT-0163",
+    "name": "ATUN PRIMOR FILETE ACEITE",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 48,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      163
+    ]
+  },
+  {
+    "sku": "NRT-0164",
+    "name": "DETERGENTE ULTRA MORADO OPAL 140GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 66,
+    "salePrice": 2,
+    "purchasePrice": null,
+    "sourceRows": [
+      164
+    ]
+  },
+  {
+    "sku": "NRT-0165",
+    "name": "DETERGENTE ULTRA MORADO OPAL 430GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 23,
+    "salePrice": 5.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      165
+    ]
+  },
+  {
+    "sku": "NRT-0166",
+    "name": "DETERGENTE ULTRA MORADO OPAL 320GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 28,
+    "salePrice": 4.4,
+    "purchasePrice": null,
+    "sourceRows": [
+      166
+    ]
+  },
+  {
+    "sku": "NRT-0167",
+    "name": "DETERGENTE PATITO 140GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 56,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      167
+    ]
+  },
+  {
+    "sku": "NRT-0168",
+    "name": "DETERGENTE MARSELLA 140GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 60,
+    "salePrice": 1.7,
+    "purchasePrice": null,
+    "sourceRows": [
+      168
+    ]
+  },
+  {
+    "sku": "NRT-0169",
+    "name": "DETERGENTE MARSELLA 430GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 24,
+    "salePrice": 4.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      169
+    ]
+  },
+  {
+    "sku": "NRT-0170",
+    "name": "DETERGENTE MARSELLA 320GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 28,
+    "salePrice": 3.7,
+    "purchasePrice": null,
+    "sourceRows": [
+      170
+    ]
+  },
+  {
+    "sku": "NRT-0171",
+    "name": "DETERGENTE BOLIVAR 140GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 60,
+    "salePrice": 2.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      171
+    ]
+  },
+  {
+    "sku": "NRT-0172",
+    "name": "DETERGENTE BOLIVAR 430GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 24,
+    "salePrice": 6.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      172
+    ]
+  },
+  {
+    "sku": "NRT-0173",
+    "name": "DETERGENTE BOLIVAR 320GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 29,
+    "salePrice": 5.5,
+    "purchasePrice": 29,
+    "sourceRows": [
+      173
+    ]
+  },
+  {
+    "sku": "NRT-0174",
+    "name": "CHEETOS EN FORMA DE GARRITAS",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 3,
+    "salePrice": 1.8,
+    "purchasePrice": null,
+    "sourceRows": [
+      174
+    ]
+  },
+  {
+    "sku": "NRT-0175",
+    "name": "FURY energisante",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 11,
+    "salePrice": 3,
+    "purchasePrice": null,
+    "sourceRows": [
+      175
+    ]
+  },
+  {
+    "sku": "NRT-0176",
+    "name": "PANETON PEQUEÑO",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      176
+    ]
+  },
+  {
+    "sku": "NRT-0177",
+    "name": "LECHE GLORIA AZUL LATA GRANDE 390GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 4,
+    "salePrice": 4.3,
+    "purchasePrice": null,
+    "sourceRows": [
+      177
+    ]
+  },
+  {
+    "sku": "NRT-0178",
+    "name": "LECHE GLORIA AMARILLA LATA GRANDE 390GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 24,
+    "salePrice": 4.8,
+    "purchasePrice": null,
+    "sourceRows": [
+      178
+    ]
+  },
+  {
+    "sku": "NRT-0179",
+    "name": "LECHA CAJA CHOCOLATE 946 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 9,
+    "salePrice": 6,
+    "purchasePrice": null,
+    "sourceRows": [
+      179
+    ]
+  },
+  {
+    "sku": "NRT-0180",
+    "name": "LECHA CAJA CELESTE 0 LACTOSA 946 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 19,
+    "salePrice": 5.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      180
+    ]
+  },
+  {
+    "sku": "NRT-0181",
+    "name": "LECHA ENTERA AZUL 946 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 9,
+    "salePrice": 5.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      181
+    ]
+  },
+  {
+    "sku": "NRT-0182",
+    "name": "SALYODADA DE MESA 1KGR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 21,
+    "salePrice": 1.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      182
+    ]
+  },
+  {
+    "sku": "NRT-0183",
+    "name": "SAL COSTA BLANCA 1KGR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 22,
+    "salePrice": 1.8,
+    "purchasePrice": null,
+    "sourceRows": [
+      183
+    ]
+  },
+  {
+    "sku": "NRT-0184",
+    "name": "TE HERBI CANELA Y CLAVO FILTRANTE (caja x25)",
+    "category": "Sin categoría",
+    "presentation": "CAJA",
+    "stock": 3,
+    "salePrice": 2,
+    "purchasePrice": null,
+    "sourceRows": [
+      184
+    ]
+  },
+  {
+    "sku": "NRT-0185",
+    "name": "TE HERBI ANIS FILTRANTE (caja x25)",
+    "category": "Sin categoría",
+    "presentation": "CAJA",
+    "stock": 8,
+    "salePrice": 2,
+    "purchasePrice": null,
+    "sourceRows": [
+      185
+    ]
+  },
+  {
+    "sku": "NRT-0186",
+    "name": "TE HERBI MANZANILLA FILTRANTE (caja x25)",
+    "category": "Sin categoría",
+    "presentation": "CAJA",
+    "stock": 8,
+    "salePrice": 2,
+    "purchasePrice": null,
+    "sourceRows": [
+      186
+    ]
+  },
+  {
+    "sku": "NRT-0188",
+    "name": "TE HERBI MANZANILLA FILTRANTE (caja x100)",
+    "category": "Sin categoría",
+    "presentation": "CAJA",
+    "stock": 1,
+    "salePrice": 6,
+    "purchasePrice": null,
+    "sourceRows": [
+      188
+    ]
+  },
+  {
+    "sku": "NRT-0189",
+    "name": "TE HERBI ANIS FILTRANTE (caja x100)",
+    "category": "Sin categoría",
+    "presentation": "CAJA",
+    "stock": 1,
+    "salePrice": 6,
+    "purchasePrice": null,
+    "sourceRows": [
+      189
+    ]
+  },
+  {
+    "sku": "NRT-0190",
+    "name": "TE HERBI HIERBA LUISA FILTRANTE (CAJA X100)",
+    "category": "Sin categoría",
+    "presentation": "CAJA",
+    "stock": 1,
+    "salePrice": 7.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      190
+    ]
+  },
+  {
+    "sku": "NRT-0191",
+    "name": "MERMELADA COMPASS VASO 320 GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 11,
+    "salePrice": 6.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      191
+    ]
+  },
+  {
+    "sku": "NRT-0192",
+    "name": "MERMELADA COMPASS TAPER 350 GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 9,
+    "salePrice": 5.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      192
+    ]
+  },
+  {
+    "sku": "NRT-0193",
+    "name": "SHAMPOO H&S AZUL SCH 18 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 22,
+    "salePrice": 1.2,
+    "purchasePrice": 0.88,
+    "sourceRows": [
+      193
+    ]
+  },
+  {
+    "sku": "NRT-0194",
+    "name": "SHAMPOO H&S ROSADO SCH 18 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 10,
+    "salePrice": 1.2,
+    "purchasePrice": 0.88,
+    "sourceRows": [
+      194
+    ]
+  },
+  {
+    "sku": "NRT-0195",
+    "name": "SHAMPOO SEDAL AZUL18 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 12,
+    "salePrice": 1.8,
+    "purchasePrice": 1.17,
+    "sourceRows": [
+      195
+    ]
+  },
+  {
+    "sku": "NRT-0196",
+    "name": "CHOCOLATE CUSCO",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 92,
+    "salePrice": 5,
+    "purchasePrice": null,
+    "sourceRows": [
+      196
+    ]
+  },
+  {
+    "sku": "NRT-0197",
+    "name": "REFRESCO UMSHA MARACUYA SBR 13 GR (DISPLAY)",
+    "category": "Sin categoría",
+    "presentation": "CAJA",
+    "stock": 9,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      197
+    ]
+  },
+  {
+    "sku": "NRT-0198",
+    "name": "REFRESCO UMSHA FRESA SBR 13 GR (DISPLAY)",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 12,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      198
+    ]
+  },
+  {
+    "sku": "NRT-0199",
+    "name": "REFRESCO UMSHA CHICHA MORADA SBR 13 GR (DISPLAY)",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 24,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      199
+    ]
+  },
+  {
+    "sku": "NRT-0200",
+    "name": "REFRESCO UMSHA PIÑA SBR 13 GR (DISPLAY)",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 24,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      200
+    ]
+  },
+  {
+    "sku": "NRT-0201",
+    "name": "REFRESCO UMSHA NARANJA SBR 13 GR (DISPLAY)",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 12,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      201
+    ]
+  },
+  {
+    "sku": "NRT-0202",
+    "name": "REFRESCO UMSHA AGUAYMANTO SBR 13 GR (DISPLAY)",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 12,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      202
+    ]
+  },
+  {
+    "sku": "NRT-0203",
+    "name": "LAVAVAJILLA LESLY POTE 1000 GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 12,
+    "salePrice": 7.5,
+    "purchasePrice": 5.63,
+    "sourceRows": [
+      203
+    ]
+  },
+  {
+    "sku": "NRT-0204",
+    "name": "LAVAVAJILLA LAVA FAMILIAR POTE VERDE 700 GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 4,
+    "salePrice": 7.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      204
+    ]
+  },
+  {
+    "sku": "NRT-0205",
+    "name": "LAVAVAJILLA LAVA FAMILIAR POTE MORADO 700 GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 4,
+    "salePrice": 7.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      205
+    ]
+  },
+  {
+    "sku": "NRT-0206",
+    "name": "LAVAVAJILLA LAVA FAMILIAR POTE ROSADO 700 GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 4,
+    "salePrice": 7.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      206
+    ]
+  },
+  {
+    "sku": "NRT-0208",
+    "name": "DESINFECTANTE POETT MORADO 900 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 3,
+    "salePrice": 5,
+    "purchasePrice": null,
+    "sourceRows": [
+      208
+    ]
+  },
+  {
+    "sku": "NRT-0209",
+    "name": "DESINFECTANTE POETT VERDE 900 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 8,
+    "salePrice": 5,
+    "purchasePrice": null,
+    "sourceRows": [
+      209
+    ]
+  },
+  {
+    "sku": "NRT-0210",
+    "name": "YOGURT GLORIA BATIMIX 146GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 5,
+    "salePrice": 4,
+    "purchasePrice": 3.08,
+    "sourceRows": [
+      210
+    ]
+  },
+  {
+    "sku": "NRT-0211",
+    "name": "YOGURT LAIVE YOPI CHOCO POP 100GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 10,
+    "salePrice": 3,
+    "purchasePrice": null,
+    "sourceRows": [
+      211
+    ]
+  },
+  {
+    "sku": "NRT-0212",
+    "name": "YOGURT SAHORY BATIDO FRESA 80GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 10,
+    "salePrice": 3,
+    "purchasePrice": 24,
+    "sourceRows": [
+      212
+    ]
+  },
+  {
+    "sku": "NRT-0213",
+    "name": "BLANCA FLOR PANETON",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 2,
+    "salePrice": 25,
+    "purchasePrice": null,
+    "sourceRows": [
+      213
+    ]
+  },
+  {
+    "sku": "NRT-0214",
+    "name": "AJI-NO-MEN DE GALLINA",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 9,
+    "salePrice": 2,
+    "purchasePrice": null,
+    "sourceRows": [
+      214
+    ]
+  },
+  {
+    "sku": "NRT-0215",
+    "name": "AJI-NO-MEN DE POLLO",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 10,
+    "salePrice": 2,
+    "purchasePrice": null,
+    "sourceRows": [
+      215
+    ]
+  },
+  {
+    "sku": "NRT-0216",
+    "name": "KERO ALOE 300 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 7,
+    "salePrice": 3,
+    "purchasePrice": null,
+    "sourceRows": [
+      216
+    ]
+  },
+  {
+    "sku": "NRT-0217",
+    "name": "BIO ALOE 500 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 7,
+    "salePrice": 3,
+    "purchasePrice": null,
+    "sourceRows": [
+      217
+    ]
+  },
+  {
+    "sku": "NRT-0222",
+    "name": "TRIKIS GALLETA",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 46,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      222
+    ]
+  },
+  {
+    "sku": "NRT-0223",
+    "name": "VISCOCHO CARITA GALLETA",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 55,
+    "salePrice": 1.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      223
+    ]
+  },
+  {
+    "sku": "NRT-0224",
+    "name": "MALTIN POWER 330ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 18,
+    "salePrice": 1.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      224
+    ]
+  },
+  {
+    "sku": "NRT-0225",
+    "name": "CHEETOS MEGA QUESO AMARILLO 34 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 11,
+    "salePrice": 1.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      225
+    ]
+  },
+  {
+    "sku": "NRT-0226",
+    "name": "CHEETOS QUESO PICANTE ROJO 34 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 11,
+    "salePrice": 1.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      226
+    ]
+  },
+  {
+    "sku": "NRT-0227",
+    "name": "CHUPETIN GLOPOP",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 159,
+    "salePrice": 0.5,
+    "purchasePrice": 0.29,
+    "sourceRows": [
+      227
+    ]
+  },
+  {
+    "sku": "NRT-0228",
+    "name": "DORITOS QUESO FUEGO 45 GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 5,
+    "salePrice": 2,
+    "purchasePrice": null,
+    "sourceRows": [
+      228
+    ]
+  },
+  {
+    "sku": "NRT-0229",
+    "name": "PAPAS LAYS KETLE JALAPEÑO 26GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 9,
+    "salePrice": 1.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      229
+    ]
+  },
+  {
+    "sku": "NRT-0230",
+    "name": "DORITOS QUESO ATREVIDO 21GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 2,
+    "salePrice": 2,
+    "purchasePrice": null,
+    "sourceRows": [
+      230
+    ]
+  },
+  {
+    "sku": "NRT-0231",
+    "name": "TOTOPOS 55GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 12,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      231
+    ]
+  },
+  {
+    "sku": "NRT-0232",
+    "name": "DORITOS QUESO ATREVIDO 45GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 5,
+    "salePrice": 2,
+    "purchasePrice": 1.76,
+    "sourceRows": [
+      232
+    ]
+  },
+  {
+    "sku": "NRT-0233",
+    "name": "DORITOS FLAMIN JOT 43GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 12,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      233
+    ]
+  },
+  {
+    "sku": "NRT-0234",
+    "name": "PAPAS LAYS LITE 17GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 15,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      234
+    ]
+  },
+  {
+    "sku": "NRT-0235",
+    "name": "PIQUEO SNAKC 23GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 9,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      235
+    ]
+  },
+  {
+    "sku": "NRT-0236",
+    "name": "CHEESE TRIS 28GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 5,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      236
+    ]
+  },
+  {
+    "sku": "NRT-0237",
+    "name": "CUATES PICANTES 42GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 1,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      237
+    ]
+  },
+  {
+    "sku": "NRT-0238",
+    "name": "CUATES TWIST 38GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 9,
+    "salePrice": 1.2,
+    "purchasePrice": null,
+    "sourceRows": [
+      238
+    ]
+  },
+  {
+    "sku": "NRT-0239",
+    "name": "PAPAS KETLE POLLO A LA BRASA 26GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 9,
+    "salePrice": 2,
+    "purchasePrice": null,
+    "sourceRows": [
+      239
+    ]
+  },
+  {
+    "sku": "NRT-0240",
+    "name": "CHEESE TRIS 44GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 8,
+    "salePrice": 1.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      240
+    ]
+  },
+  {
+    "sku": "NRT-0241",
+    "name": "CHIFLES ACEVICHADOS 24GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 4,
+    "salePrice": 2,
+    "purchasePrice": null,
+    "sourceRows": [
+      241
+    ]
+  },
+  {
+    "sku": "NRT-0242",
+    "name": "PAPAS LAYS CLASICAS 39GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 9,
+    "salePrice": 2,
+    "purchasePrice": null,
+    "sourceRows": [
+      242
+    ]
+  },
+  {
+    "sku": "NRT-0243",
+    "name": "PIQUEO SNAKC 110GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 5,
+    "salePrice": 4,
+    "purchasePrice": null,
+    "sourceRows": [
+      243
+    ]
+  },
+  {
+    "sku": "NRT-0245",
+    "name": "PIQUEO SNAKC 55GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 5,
+    "salePrice": 2.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      245
+    ]
+  },
+  {
+    "sku": "NRT-0246",
+    "name": "MAYONESA SACHET 475GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 11,
+    "salePrice": 13,
+    "purchasePrice": null,
+    "sourceRows": [
+      246
+    ]
+  },
+  {
+    "sku": "NRT-0247",
+    "name": "MAYONESA SACHET 235GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 11,
+    "salePrice": 7,
+    "purchasePrice": null,
+    "sourceRows": [
+      247
+    ]
+  },
+  {
+    "sku": "NRT-0248",
+    "name": "MAYONESA SACHET 95GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 24,
+    "salePrice": 4,
+    "purchasePrice": null,
+    "sourceRows": [
+      248
+    ]
+  },
+  {
+    "sku": "NRT-0249",
+    "name": "SUAVIZANTE DOWNY ENJUAGUE CELESTE 700 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 5,
+    "salePrice": 11,
+    "purchasePrice": null,
+    "sourceRows": [
+      249
+    ]
+  },
+  {
+    "sku": "NRT-0250",
+    "name": "SUAVIZANTE DOWNY ENJUAGUE NARANJA 700 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 11,
+    "purchasePrice": null,
+    "sourceRows": [
+      250
+    ]
+  },
+  {
+    "sku": "NRT-0251",
+    "name": "SUAVIZANTE DOWNY ENJUAGUE ROSADO 360 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 3,
+    "salePrice": 6.3,
+    "purchasePrice": null,
+    "sourceRows": [
+      251
+    ]
+  },
+  {
+    "sku": "NRT-0252",
+    "name": "SUAVIZANTE DOWNY ENJUAGUE NARANJA 360 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 9,
+    "salePrice": 6.3,
+    "purchasePrice": null,
+    "sourceRows": [
+      252
+    ]
+  },
+  {
+    "sku": "NRT-0253",
+    "name": "AGUA SAN CARLOS 500ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 18,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      253
+    ]
+  },
+  {
+    "sku": "NRT-0268",
+    "name": "VISCOCHO RELLENITO",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 21,
+    "salePrice": 1.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      268
+    ]
+  },
+  {
+    "sku": "NRT-0269",
+    "name": "CHOCO BUM GALLETA",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 30,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      269
+    ]
+  },
+  {
+    "sku": "NRT-0270",
+    "name": "CHIZITOS 35 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 9,
+    "salePrice": 1.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      270
+    ]
+  },
+  {
+    "sku": "NRT-0271",
+    "name": "GALLETA DELEITE",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 60,
+    "salePrice": 0.6,
+    "purchasePrice": null,
+    "sourceRows": [
+      271
+    ]
+  },
+  {
+    "sku": "NRT-0272",
+    "name": "MANTY SELLO DE HORO BARRA 90 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 23,
+    "salePrice": 4,
+    "purchasePrice": null,
+    "sourceRows": [
+      272
+    ]
+  },
+  {
+    "sku": "NRT-0273",
+    "name": "GALLETA MARGARITA",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 35,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      273
+    ]
+  },
+  {
+    "sku": "NRT-0274",
+    "name": "CHOCMAN",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 23,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      274
+    ]
+  },
+  {
+    "sku": "NRT-0275",
+    "name": "GALLETA RELLENITA",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 21,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      275
+    ]
+  },
+  {
+    "sku": "NRT-0276",
+    "name": "TAKIS ORIGINAL VERDE",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 3,
+    "purchasePrice": null,
+    "sourceRows": [
+      276
+    ]
+  },
+  {
+    "sku": "NRT-0277",
+    "name": "TAKIS XPLOSION",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 2,
+    "salePrice": 3,
+    "purchasePrice": null,
+    "sourceRows": [
+      277
+    ]
+  },
+  {
+    "sku": "NRT-0278",
+    "name": "GALLETAS CASINO",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 44,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      278
+    ]
+  },
+  {
+    "sku": "NRT-0279",
+    "name": "GALLETAS FRAC",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 142,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      279
+    ]
+  },
+  {
+    "sku": "NRT-0280",
+    "name": "GALLETAS GLASITAS",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 24,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      280
+    ]
+  },
+  {
+    "sku": "NRT-0281",
+    "name": "GALLETAS TRIKIS",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 60,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      281
+    ]
+  },
+  {
+    "sku": "NRT-0282",
+    "name": "CHOCMAN PAQUETE",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 22,
+    "salePrice": 1.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      282
+    ]
+  },
+  {
+    "sku": "NRT-0283",
+    "name": "GALLETAS CHIPS AHOY",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 44,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      283
+    ]
+  },
+  {
+    "sku": "NRT-0284",
+    "name": "GALLETAS POKEKE",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 106,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      284
+    ]
+  },
+  {
+    "sku": "NRT-0285",
+    "name": "GALLETAS OREO CHOCOLATE",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 113,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      285
+    ]
+  },
+  {
+    "sku": "NRT-0286",
+    "name": "GALLETAS OREO ACARAMELADAS",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 11,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      286
+    ]
+  },
+  {
+    "sku": "NRT-0287",
+    "name": "GALLETAS OREO SABOR A LECHE",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      287
+    ]
+  },
+  {
+    "sku": "NRT-0288",
+    "name": "GALLETAS OREO SABOR VAINILLA",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 42,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      288
+    ]
+  },
+  {
+    "sku": "NRT-0289",
+    "name": "GALLETA SODA GOURMET",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 10,
+    "salePrice": 4,
+    "purchasePrice": null,
+    "sourceRows": [
+      289
+    ]
+  },
+  {
+    "sku": "NRT-0290",
+    "name": "GALLETA SODA",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 169,
+    "salePrice": 0.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      290
+    ]
+  },
+  {
+    "sku": "NRT-0294",
+    "name": "DORITOS QUESO ATREVIDO BOLSASA 100G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 8,
+    "salePrice": 4,
+    "purchasePrice": null,
+    "sourceRows": [
+      294
+    ]
+  },
+  {
+    "sku": "NRT-0295",
+    "name": "LAYS ONDAS POLLO A LA BRASA 37G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 7,
+    "salePrice": 2,
+    "purchasePrice": null,
+    "sourceRows": [
+      295
+    ]
+  },
+  {
+    "sku": "NRT-0314",
+    "name": "AHINO CILLAO PEQUEÑO 160 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 96,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      314
+    ]
+  },
+  {
+    "sku": "NRT-0315",
+    "name": "AHINO CILLAO 85 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 144,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      315
+    ]
+  },
+  {
+    "sku": "NRT-0316",
+    "name": "BOLIBAR 140 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 60,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      316
+    ]
+  },
+  {
+    "sku": "NRT-0317",
+    "name": "BOLIBAR 430 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 24,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      317
+    ]
+  },
+  {
+    "sku": "NRT-0318",
+    "name": "BOLIBAR 320 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 30,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      318
+    ]
+  },
+  {
+    "sku": "NRT-0319",
+    "name": "MARCELLA 430 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 24,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      319
+    ]
+  },
+  {
+    "sku": "NRT-0320",
+    "name": "MARCELLA 430 140 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 59,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      320
+    ]
+  },
+  {
+    "sku": "NRT-0321",
+    "name": "OPAL ULTRA MORADO 320 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 30,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      321
+    ]
+  },
+  {
+    "sku": "NRT-0322",
+    "name": "SUAVIZANTE BOLIBAR PLUS ORQUIDEA",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 60,
+    "salePrice": 1.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      322
+    ]
+  },
+  {
+    "sku": "NRT-0323",
+    "name": "SUAVIZANTE BOLIBAR BABY KIDS",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 36,
+    "salePrice": 1.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      323
+    ]
+  },
+  {
+    "sku": "NRT-0325",
+    "name": "PORTOLA LINDA MAR 425G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      325
+    ]
+  },
+  {
+    "sku": "NRT-0326",
+    "name": "PORTOLA JEFA SALSA DE TOMATE 425G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 6,
+    "purchasePrice": null,
+    "sourceRows": [
+      326
+    ]
+  },
+  {
+    "sku": "NRT-0328",
+    "name": "PORTOLA DULCE MAR 425G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 22,
+    "salePrice": 6,
+    "purchasePrice": null,
+    "sourceRows": [
+      328
+    ]
+  },
+  {
+    "sku": "NRT-0330",
+    "name": "BOLSAS ROLLO 12X17",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 20,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      330
+    ]
+  },
+  {
+    "sku": "NRT-0331",
+    "name": "BOLSAS ROLLO 10X15",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 4,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      331
+    ]
+  },
+  {
+    "sku": "NRT-0332",
+    "name": "BOLSAS ROLLO 7X10",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 3,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      332
+    ]
+  },
+  {
+    "sku": "NRT-0333",
+    "name": "BOLSAS PAQUETE 5X32",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 10,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      333
+    ]
+  },
+  {
+    "sku": "NRT-0334",
+    "name": "B OLSAS DE POLIPROPILENO GRANDES10X15X2",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 5,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      334
+    ]
+  },
+  {
+    "sku": "NRT-0335",
+    "name": "B OLSAS DE PROPILENO MEDIANAS 6X10X12",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 5,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      335
+    ]
+  },
+  {
+    "sku": "NRT-0336",
+    "name": "CHEETOS",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      336
+    ]
+  },
+  {
+    "sku": "NRT-0351",
+    "name": "AGUA SAN LUIS 750ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      351
+    ]
+  },
+  {
+    "sku": "NRT-0352",
+    "name": "JUGO LIBER 300ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 16,
+    "salePrice": 3,
+    "purchasePrice": null,
+    "sourceRows": [
+      352
+    ]
+  },
+  {
+    "sku": "NRT-0353",
+    "name": "PULP DURASNO 315ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 13,
+    "salePrice": 2.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      353
+    ]
+  },
+  {
+    "sku": "NRT-0354",
+    "name": "JUGO WATS 170ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 30,
+    "salePrice": 2,
+    "purchasePrice": null,
+    "sourceRows": [
+      354
+    ]
+  },
+  {
+    "sku": "NRT-0355",
+    "name": "EVERVES 1,5ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 2,
+    "salePrice": 7,
+    "purchasePrice": null,
+    "sourceRows": [
+      355
+    ]
+  },
+  {
+    "sku": "NRT-0356",
+    "name": "YUGURT NINOS 80G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 30,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      356
+    ]
+  },
+  {
+    "sku": "NRT-0357",
+    "name": "WILK TROPICAL 355ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 24,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      357
+    ]
+  },
+  {
+    "sku": "NRT-0358",
+    "name": "JUGO GLORIA DURASNO 315ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 24,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      358
+    ]
+  },
+  {
+    "sku": "NRT-0359",
+    "name": "AGUA DE MANZANA 625ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 7,
+    "salePrice": 2.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      359
+    ]
+  },
+  {
+    "sku": "NRT-0360",
+    "name": "JUGO DEL BALLE 970ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 12,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      360
+    ]
+  },
+  {
+    "sku": "NRT-0361",
+    "name": "JUGO BAMBINO 400ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 12,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      361
+    ]
+  },
+  {
+    "sku": "NRT-0362",
+    "name": "EVERVES 500ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 15,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      362
+    ]
+  },
+  {
+    "sku": "NRT-0363",
+    "name": "AGUA SAN LUIS MARACUYA 625ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 15,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      363
+    ]
+  },
+  {
+    "sku": "NRT-0364",
+    "name": "AGUA FIEL 650ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 15,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      364
+    ]
+  },
+  {
+    "sku": "NRT-0365",
+    "name": "AGUA SAN LUIS 3L",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      365
+    ]
+  },
+  {
+    "sku": "NRT-0366",
+    "name": "FRUGOS DEL VALLE 3L",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 1,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      366
+    ]
+  },
+  {
+    "sku": "NRT-0367",
+    "name": "INCA 1.5",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 8,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      367
+    ]
+  },
+  {
+    "sku": "NRT-0368",
+    "name": "CONCORDIA FRESA 3L",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 3,
+    "salePrice": 10,
+    "purchasePrice": null,
+    "sourceRows": [
+      368
+    ]
+  },
+  {
+    "sku": "NRT-0369",
+    "name": "INCA COLA 3L",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 4,
+    "salePrice": 13,
+    "purchasePrice": null,
+    "sourceRows": [
+      369
+    ]
+  },
+  {
+    "sku": "NRT-0370",
+    "name": "PEPPSE 3L",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 1,
+    "salePrice": 10,
+    "purchasePrice": null,
+    "sourceRows": [
+      370
+    ]
+  },
+  {
+    "sku": "NRT-0371",
+    "name": "GELATINA GOMITAS",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      371
+    ]
+  },
+  {
+    "sku": "NRT-0372",
+    "name": "MINICHINCHIN",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 21,
+    "salePrice": 0.33,
+    "purchasePrice": null,
+    "sourceRows": [
+      372
+    ]
+  },
+  {
+    "sku": "NRT-0373",
+    "name": "MUSS CREMA 14G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 29,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      373
+    ]
+  },
+  {
+    "sku": "NRT-0374",
+    "name": "CHICLE HUEVITO",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 0.2,
+    "purchasePrice": null,
+    "sourceRows": [
+      374
+    ]
+  },
+  {
+    "sku": "NRT-0375",
+    "name": "CHICLE TRIDENT",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 82,
+    "salePrice": 2,
+    "purchasePrice": 1.22,
+    "sourceRows": [
+      375
+    ]
+  },
+  {
+    "sku": "NRT-0376",
+    "name": "CHICLE BUEBBALUO",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 651,
+    "salePrice": 0.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      376
+    ]
+  },
+  {
+    "sku": "NRT-0377",
+    "name": "GALLETA FRAC SABOR A VAINILLA 41G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 1.5,
+    "purchasePrice": 4.2,
+    "sourceRows": [
+      377
+    ]
+  },
+  {
+    "sku": "NRT-0378",
+    "name": "WAFER NIK SABOR A FRESA 27G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 1.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      378
+    ]
+  },
+  {
+    "sku": "NRT-0379",
+    "name": "SNACK MOROCHOS 42G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 3,
+    "salePrice": 1.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      379
+    ]
+  },
+  {
+    "sku": "NRT-0380",
+    "name": "BARRILLO OBSESION SABOR A CHOCOLATE",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 22,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      380
+    ]
+  },
+  {
+    "sku": "NRT-0381",
+    "name": "VIZZIO ALMENDRA 19,20G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 15,
+    "salePrice": 1.5,
+    "purchasePrice": 1.05,
+    "sourceRows": [
+      381
+    ]
+  },
+  {
+    "sku": "NRT-0382",
+    "name": "CHOCOLATE CAÑONAZO 19G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 92,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      382
+    ]
+  },
+  {
+    "sku": "NRT-0383",
+    "name": "GOLPE 18G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 35,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      383
+    ]
+  },
+  {
+    "sku": "NRT-0384",
+    "name": "CHOCOLATE MECANO 19G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 62,
+    "salePrice": 2,
+    "purchasePrice": null,
+    "sourceRows": [
+      384
+    ]
+  },
+  {
+    "sku": "NRT-0385",
+    "name": "COSTA TUYO 22G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 49,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      385
+    ]
+  },
+  {
+    "sku": "NRT-0386",
+    "name": "JUGO WATT'S 170ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 1.2,
+    "purchasePrice": 0.69,
+    "sourceRows": [
+      386
+    ]
+  },
+  {
+    "sku": "NRT-0388",
+    "name": "JUGO BONLE 180ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 1.2,
+    "purchasePrice": 0.69,
+    "sourceRows": [
+      388
+    ]
+  },
+  {
+    "sku": "NRT-0389",
+    "name": "JUGO CHOCOLAC 180ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 0,
+    "purchasePrice": null,
+    "sourceRows": [
+      389
+    ]
+  },
+  {
+    "sku": "NRT-0390",
+    "name": "FRUGOS DEL VALLE FRESH 300 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 3.5,
+    "purchasePrice": 2.33,
+    "sourceRows": [
+      390
+    ]
+  },
+  {
+    "sku": "NRT-0391",
+    "name": "CHOCOLATE PINGUINOS 80G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 3,
+    "salePrice": 3.5,
+    "purchasePrice": 2.83,
+    "sourceRows": [
+      391
+    ]
+  },
+  {
+    "sku": "NRT-0392",
+    "name": "FOSFORO",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 188,
+    "salePrice": 0.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      392
+    ]
+  },
+  {
+    "sku": "NRT-0393",
+    "name": "DETERGENTE MARCELLA",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 8.7,
+    "purchasePrice": 5.78,
+    "sourceRows": [
+      393
+    ]
+  },
+  {
+    "sku": "NRT-0394",
+    "name": "DETERGENTE DOFFI",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 5.2,
+    "purchasePrice": 3.87,
+    "sourceRows": [
+      394
+    ]
+  },
+  {
+    "sku": "NRT-0395",
+    "name": "ACEITE PRIMOR PREMIUN 900 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 4,
+    "salePrice": 11,
+    "purchasePrice": 9.25,
+    "sourceRows": [
+      395
+    ]
+  },
+  {
+    "sku": "NRT-0396",
+    "name": "ACEITE PRIMOR CLASICO 900 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 8,
+    "salePrice": 10,
+    "purchasePrice": 8.33,
+    "sourceRows": [
+      396
+    ]
+  },
+  {
+    "sku": "NRT-0397",
+    "name": "ACEITE COCINERO 900 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 10,
+    "salePrice": 10,
+    "purchasePrice": 7.83,
+    "sourceRows": [
+      397
+    ]
+  },
+  {
+    "sku": "NRT-0398",
+    "name": "ACEITE SABOR DEL CHEFF 900 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 7,
+    "salePrice": 8.8,
+    "purchasePrice": 5.83,
+    "sourceRows": [
+      398
+    ]
+  },
+  {
+    "sku": "NRT-0400",
+    "name": "DOÑA GUSTA GALLINA",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 74,
+    "salePrice": 0.4,
+    "purchasePrice": 0.24,
+    "sourceRows": [
+      400
+    ]
+  },
+  {
+    "sku": "NRT-0401",
+    "name": "DOÑA GUSTA COSTILLA",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 77,
+    "salePrice": 0.4,
+    "purchasePrice": 0.24,
+    "sourceRows": [
+      401
+    ]
+  },
+  {
+    "sku": "NRT-0402",
+    "name": "DOÑA GUSTA CARNE",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 77,
+    "salePrice": 0.4,
+    "purchasePrice": 0.24,
+    "sourceRows": [
+      402
+    ]
+  },
+  {
+    "sku": "NRT-0403",
+    "name": "SHAMPOO PANTENE 2EN1 100 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 5,
+    "salePrice": 6,
+    "purchasePrice": 4,
+    "sourceRows": [
+      403
+    ]
+  },
+  {
+    "sku": "NRT-0404",
+    "name": "SHAMPOO PANTENE 2EN1 200 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 3,
+    "salePrice": 14.8,
+    "purchasePrice": 9.83,
+    "sourceRows": [
+      404
+    ]
+  },
+  {
+    "sku": "NRT-0405",
+    "name": "SHAMPOO PANTENE ANTICAIDA BIOTINA 300 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 20.7,
+    "purchasePrice": 13.75,
+    "sourceRows": [
+      405
+    ]
+  },
+  {
+    "sku": "NRT-0406",
+    "name": "SHAMPOO PANTENE 2EN1 CUIDADO CLASICO 400 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 25,
+    "purchasePrice": 16.67,
+    "sourceRows": [
+      406
+    ]
+  },
+  {
+    "sku": "NRT-0407",
+    "name": "SHAMPOO PANTENE COLAGENO 510 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 30,
+    "purchasePrice": 23,
+    "sourceRows": [
+      407
+    ]
+  },
+  {
+    "sku": "NRT-0408",
+    "name": "SHAMPOO HYS 2EN1 90 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 5.8,
+    "purchasePrice": 3.88,
+    "sourceRows": [
+      408
+    ]
+  },
+  {
+    "sku": "NRT-0409",
+    "name": "SHAMPOO HYS 2EN1 180 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 13,
+    "purchasePrice": 8.67,
+    "sourceRows": [
+      409
+    ]
+  },
+  {
+    "sku": "NRT-0410",
+    "name": "SHAMPOO HYS 2EN1 250 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 5,
+    "salePrice": 14,
+    "purchasePrice": 9.33,
+    "sourceRows": [
+      410
+    ]
+  },
+  {
+    "sku": "NRT-0411",
+    "name": "SHAMPOO HYS 2EN1 375 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 21,
+    "purchasePrice": 15.5,
+    "sourceRows": [
+      411
+    ]
+  },
+  {
+    "sku": "NRT-0412",
+    "name": "SHAMPOO HYS 2EN1 650 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 33.8,
+    "purchasePrice": 22.5,
+    "sourceRows": [
+      412
+    ]
+  },
+  {
+    "sku": "NRT-0413",
+    "name": "SHAMPOO HYS ANTIFALL 850 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 4,
+    "salePrice": 38,
+    "purchasePrice": 34,
+    "sourceRows": [
+      413
+    ]
+  },
+  {
+    "sku": "NRT-0414",
+    "name": "SHAMPOO HYS ARGAN 1000 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 5,
+    "salePrice": 41,
+    "purchasePrice": 34,
+    "sourceRows": [
+      414
+    ]
+  },
+  {
+    "sku": "NRT-0415",
+    "name": "SHAMPOO JOHNSON 200 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 18,
+    "purchasePrice": 13.5,
+    "sourceRows": [
+      415
+    ]
+  },
+  {
+    "sku": "NRT-0416",
+    "name": "SHAMPOO JOHNSON 400 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 5,
+    "salePrice": 30,
+    "purchasePrice": 22.5,
+    "sourceRows": [
+      416
+    ]
+  },
+  {
+    "sku": "NRT-0417",
+    "name": "TOALLA HIGENICA NOSOTRAS NAT. BUENAS NOCHES",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 9,
+    "salePrice": 9.4,
+    "purchasePrice": 6.22,
+    "sourceRows": [
+      417
+    ]
+  },
+  {
+    "sku": "NRT-0418",
+    "name": "T. H. NOSOTRAS PROT. DIARIOS PH BAL.15UNI.",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 14,
+    "salePrice": 4,
+    "purchasePrice": 2.67,
+    "sourceRows": [
+      418
+    ]
+  },
+  {
+    "sku": "NRT-0419",
+    "name": "T. H. NOSOTRAS PROT. DIARIOS PH BAL. 120UNI",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 2,
+    "salePrice": 27,
+    "purchasePrice": 18,
+    "sourceRows": [
+      419
+    ]
+  },
+  {
+    "sku": "NRT-0420",
+    "name": "AZUCAR RUBIA - CASA GRANDE 1KILO",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 50,
+    "salePrice": 4,
+    "purchasePrice": 3.4,
+    "sourceRows": [
+      420
+    ]
+  },
+  {
+    "sku": "NRT-0421",
+    "name": "AZUCAR RUBIA - CASA GRANDE 1/2 KILO",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 2,
+    "purchasePrice": null,
+    "sourceRows": [
+      421
+    ]
+  },
+  {
+    "sku": "NRT-0422",
+    "name": "AZUCAR RUBIA - CASA GRANDE 2 KILO",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 50,
+    "salePrice": 3.7,
+    "purchasePrice": null,
+    "sourceRows": [
+      422
+    ]
+  },
+  {
+    "sku": "NRT-0423",
+    "name": "AZUCAR RUBIA - MANUELITA 1KG",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 50,
+    "salePrice": 3.7,
+    "purchasePrice": 3.34,
+    "sourceRows": [
+      423
+    ]
+  },
+  {
+    "sku": "NRT-0424",
+    "name": "AZUCAR RUBIA - MANUELITA 500 GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 1.9,
+    "purchasePrice": null,
+    "sourceRows": [
+      424
+    ]
+  },
+  {
+    "sku": "NRT-0425",
+    "name": "AZUCAR RUBIA - MANUELITA 2KG",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 7.4,
+    "purchasePrice": null,
+    "sourceRows": [
+      425
+    ]
+  },
+  {
+    "sku": "NRT-0426",
+    "name": "AZUCAR BLANCA - CARTAVIO 1KG",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 50,
+    "salePrice": 5,
+    "purchasePrice": 3.54,
+    "sourceRows": [
+      426
+    ]
+  },
+  {
+    "sku": "NRT-0427",
+    "name": "AZUCAR BLANCA - CASA GRANDE 500GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 2.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      427
+    ]
+  },
+  {
+    "sku": "NRT-0428",
+    "name": "AZUCAR BLANCA - CASA GRANDE 2KG",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 10,
+    "purchasePrice": null,
+    "sourceRows": [
+      428
+    ]
+  },
+  {
+    "sku": "NRT-0429",
+    "name": "T.H. SIEMPRE LIBRE NORMAL C/ALAS 42 UN",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 16,
+    "purchasePrice": 11,
+    "sourceRows": [
+      429
+    ]
+  },
+  {
+    "sku": "NRT-0430",
+    "name": "T.H. SIEMPRE LIBRE NORMAL C/ALAS 12 UN",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 5,
+    "purchasePrice": 3.83,
+    "sourceRows": [
+      430
+    ]
+  },
+  {
+    "sku": "NRT-0432",
+    "name": "ANGEL FLAKES CEREAL 130 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 3.5,
+    "purchasePrice": 6.4,
+    "sourceRows": [
+      432
+    ]
+  },
+  {
+    "sku": "NRT-0433",
+    "name": "ALMOHADA CEREAL 110 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 3.5,
+    "purchasePrice": 50,
+    "sourceRows": [
+      433
+    ]
+  },
+  {
+    "sku": "NRT-0434",
+    "name": "CHOCK CEREAL 130 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 3.5,
+    "purchasePrice": 1.67,
+    "sourceRows": [
+      434
+    ]
+  },
+  {
+    "sku": "NRT-0435",
+    "name": "COPIX CEREAL 120 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 3.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      435
+    ]
+  },
+  {
+    "sku": "NRT-0436",
+    "name": "MELI CEREAL 130 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 3.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      436
+    ]
+  },
+  {
+    "sku": "NRT-0437",
+    "name": "FRUTT CEREAL 130 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 5,
+    "salePrice": 3.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      437
+    ]
+  },
+  {
+    "sku": "NRT-0438",
+    "name": "ZUCK CEREAL 130 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 3.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      438
+    ]
+  },
+  {
+    "sku": "NRT-0439",
+    "name": "ALMOHADA CEREAL DE 18 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 11,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      439
+    ]
+  },
+  {
+    "sku": "NRT-0440",
+    "name": "MELI CEREAL 20G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 11,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      440
+    ]
+  },
+  {
+    "sku": "NRT-0441",
+    "name": "ZUCK CEREAL 20 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 9,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      441
+    ]
+  },
+  {
+    "sku": "NRT-0442",
+    "name": "CHOCK CEREAL 20 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 11,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      442
+    ]
+  },
+  {
+    "sku": "NRT-0443",
+    "name": "FRUTT CEREAL 20 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 11,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      443
+    ]
+  },
+  {
+    "sku": "NRT-0444",
+    "name": "COPIX CEREAL 18 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 11,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      444
+    ]
+  },
+  {
+    "sku": "NRT-0445",
+    "name": "BABYSEC PREMIUM 58 UN",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 58,
+    "salePrice": 45,
+    "purchasePrice": 36.5,
+    "sourceRows": [
+      445
+    ]
+  },
+  {
+    "sku": "NRT-0446",
+    "name": "BABYSEC ULTRA 64 UN PQT",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 64,
+    "salePrice": 64,
+    "purchasePrice": 29.5,
+    "sourceRows": [
+      446
+    ]
+  },
+  {
+    "sku": "NRT-0447",
+    "name": "NINET PAÑAL INV. TALLA L 64UN",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 64,
+    "salePrice": 60,
+    "purchasePrice": 41.5,
+    "sourceRows": [
+      447
+    ]
+  },
+  {
+    "sku": "NRT-0448",
+    "name": "NINET PAÑAL INV. TALLA M 64UN",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 64,
+    "salePrice": 64,
+    "purchasePrice": 41.5,
+    "sourceRows": [
+      448,
+      452
+    ]
+  },
+  {
+    "sku": "NRT-0449",
+    "name": "VINAGRE DEL FIRME 125 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 12,
+    "salePrice": 2,
+    "purchasePrice": 21,
+    "sourceRows": [
+      449
+    ]
+  },
+  {
+    "sku": "NRT-0450",
+    "name": "VINAGRE DEL FIRME BLANCO 1000ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 12,
+    "salePrice": 6,
+    "purchasePrice": null,
+    "sourceRows": [
+      450
+    ]
+  },
+  {
+    "sku": "NRT-0451",
+    "name": "VINAGRE DEL FIRME TINTO 1000ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 11,
+    "salePrice": 6,
+    "purchasePrice": null,
+    "sourceRows": [
+      451
+    ]
+  },
+  {
+    "sku": "NRT-0453",
+    "name": "VINAGRE FIRME 125 G",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 12,
+    "salePrice": 2,
+    "purchasePrice": null,
+    "sourceRows": [
+      453
+    ]
+  },
+  {
+    "sku": "NRT-0454",
+    "name": "RITZ CON QUESO GALLETA",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 110,
+    "salePrice": 1.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      454
+    ]
+  },
+  {
+    "sku": "NRT-0455",
+    "name": "RITZ SIN QUESO GALLETA",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 126,
+    "salePrice": 1,
+    "purchasePrice": null,
+    "sourceRows": [
+      455
+    ]
+  },
+  {
+    "sku": "NRT-0456",
+    "name": "ACEITE VEGETAL CIELO 900ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 6,
+    "purchasePrice": null,
+    "sourceRows": [
+      456
+    ]
+  },
+  {
+    "sku": "NRT-0457",
+    "name": "ACEITE VEGETAL PATRONA 900 ML",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 6.8,
+    "purchasePrice": null,
+    "sourceRows": [
+      457
+    ]
+  },
+  {
+    "sku": "NRT-0458",
+    "name": "FIDEO GN 250 GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 1.6,
+    "purchasePrice": null,
+    "sourceRows": [
+      458
+    ]
+  },
+  {
+    "sku": "NRT-0459",
+    "name": "PANETON WINTERS EN CAJA 850GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 5,
+    "salePrice": 25.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      459
+    ]
+  },
+  {
+    "sku": "NRT-0460",
+    "name": "PANETON MONTE VERDE EN BOLSA 900GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 6,
+    "salePrice": 20,
+    "purchasePrice": null,
+    "sourceRows": [
+      460
+    ]
+  },
+  {
+    "sku": "NRT-0461",
+    "name": "LECHE GLORIA NIÑOS 390GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 4.8,
+    "purchasePrice": null,
+    "sourceRows": [
+      461
+    ]
+  },
+  {
+    "sku": "NRT-0462",
+    "name": "LECHE GLORIA LIGHT ZERO LACTO 390GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 4.5,
+    "purchasePrice": null,
+    "sourceRows": [
+      462
+    ]
+  },
+  {
+    "sku": "NRT-0463",
+    "name": "LECHE GLORIA LIGHT 390GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 4.3,
+    "purchasePrice": null,
+    "sourceRows": [
+      463
+    ]
+  },
+  {
+    "sku": "NRT-0464",
+    "name": "PANETON DON VICTOR EN BOLSA 750GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 14,
+    "purchasePrice": null,
+    "sourceRows": [
+      464
+    ]
+  },
+  {
+    "sku": "NRT-0465",
+    "name": "PANETON DON VICTOR EN BOLSA 900GR",
+    "category": "Sin categoría",
+    "presentation": null,
+    "stock": 0,
+    "salePrice": 16,
+    "purchasePrice": null,
+    "sourceRows": [
+      465
+    ]
+  }
+]

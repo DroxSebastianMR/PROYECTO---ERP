@@ -6,6 +6,8 @@ for (const key of required) {
 }
 
 export const env = {
+  HOST: process.env.HOST ?? "0.0.0.0",
+  LOCAL_MODE: process.env.LOCAL_MODE === "true",
   // Hosting providers such as Render provide PORT at runtime; API_PORT remains for local development.
   PORT: Number(process.env.PORT ?? process.env.API_PORT ?? 3001),
   CLIENT_URL: process.env.CLIENT_URL ?? "http://localhost:5173",

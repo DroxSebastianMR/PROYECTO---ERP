@@ -35,10 +35,14 @@ const formatTime = (date: string) =>
     new Date(date),
   );
 
+const sellerFirstName = (fullName?: string) =>
+  fullName?.trim().split(/\s+/)[0]?.toUpperCase() || "ADMIN";
+
 export const SaleTicket = ({ sale, id = "printable-sale-ticket" }: SaleTicketProps) => {
   const discount = sale.items.reduce((total, item) => total + item.discount * item.quantity, 0);
   const customerName = sale.customerName === "Cliente contado" ? "PÚBLICO GENERAL" : sale.customerName;
   const customerDocument = sale.customerDocument || "SIN DOCUMENTO";
+  const cashPaid = sale.payments.filter((payment) => payment.method === "CASH").reduce((sum, payment) => sum + payment.amount, 0);
 
   return (
     <article
@@ -66,7 +70,7 @@ export const SaleTicket = ({ sale, id = "printable-sale-ticket" }: SaleTicketPro
         <span>HORA: {formatTime(sale.createdAt)}</span>
       </div>
       <div className="ticket-meta flex justify-between gap-2">
-        <span>VENDEDOR: {sale.createdBy?.toUpperCase() || "ADMIN"}</span>
+        <span>VENDEDOR: {sellerFirstName(sale.createdBy)}</span>
         <span>CAJA: {receiptBranding.cashier}</span>
       </div>
 
@@ -98,10 +102,13 @@ export const SaleTicket = ({ sale, id = "printable-sale-ticket" }: SaleTicketPro
 
       <Separator />
       <p>MÉTODO DE PAGO: {paymentLabels[sale.paymentMethod]}</p>
-      {sale.paymentMethod === "CASH" && (
+      {sale.payments.length > 1 && sale.payments.map((payment, index) => (
+        <TotalsRow key={`${payment.method}-${index}`} label={`${paymentLabels[payment.method]}:`} value={money(payment.amount)} />
+      ))}
+      {sale.cashReceived !== undefined && cashPaid > 0 && (
         <>
-          <TotalsRow label="RECIBIDO:" value={money(sale.total)} />
-          <TotalsRow label="CAMBIO:" value={money(0)} />
+          <TotalsRow label="RECIBIDO:" value={money(sale.cashReceived)} />
+          <TotalsRow label="CAMBIO:" value={money(Math.max(0, sale.cashReceived - cashPaid))} />
         </>
       )}
 

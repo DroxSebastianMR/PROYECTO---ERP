@@ -100,6 +100,7 @@ export const printSaleTicket = async (sale: SaleReceipt, ticketId = "printable-s
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...sale, ticketImage }),
+      signal: AbortSignal.timeout(15000),
     });
     return response.ok;
   } catch {

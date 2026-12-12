@@ -37,6 +37,10 @@ import type {
 type CartLine = { product: Product; quantity: number };
 type PaymentSplit = { method: Exclude<SalePaymentMethod, "CREDIT">; amount: string; received?: string };
 interface NewSaleFormProps {
+  isCatalogLoading?: boolean;
+  isCatalogRefreshing?: boolean;
+  catalogError?: string;
+  onRefreshCatalog?: () => void;
   onCancel: () => void;
   onSubmit: (data: CreateSaleInput) => Promise<SaleReceipt>;
   onComplete: () => void;
@@ -145,6 +149,10 @@ export const NewSaleForm = ({
   products,
   customers,
   warehouses,
+  isCatalogLoading = false,
+  isCatalogRefreshing = false,
+  catalogError,
+  onRefreshCatalog,
 }: NewSaleFormProps) => {
   const toast = useToast();
   const scannerRef = useRef<HTMLInputElement>(null);
@@ -318,6 +326,7 @@ export const NewSaleForm = ({
   const completeSale = (sale: SaleReceipt) => {
     setCashDrawerUnavailable(false);
     setCart([]);
+    setCashReceived("");
     setQuantityDrafts({});
     setCompletedSale(sale);
     setIsConfirmOpen(false);
@@ -334,6 +343,11 @@ export const NewSaleForm = ({
       customerId: customerId || undefined,
       warehouseId: activeWarehouseId,
       paymentMethod,
+      cashReceived: isSplitPayment
+        ? paymentSplits.some((payment) => payment.method === "CASH" && payment.received?.trim())
+          ? paymentSplits.filter((payment) => payment.method === "CASH").reduce((sum, payment) => sum + Number(payment.received?.trim() || payment.amount), 0)
+          : undefined
+        : paymentMethod === "CASH" && cashReceived.trim() ? Number(cashReceived) : undefined,
       payments: isSplitPayment ? paymentSplits.map((payment) => ({ method: payment.method, amount: Number(payment.amount) || 0 })) : undefined,
       documentType,
       idempotencyKey: idempotencyKeyRef.current ?? crypto.randomUUID(),
@@ -395,7 +409,7 @@ export const NewSaleForm = ({
                         handleScanner();
                       }
                     }}
-                    placeholder="Pistolear o escribir código de barras / SKU"
+                    placeholder="Buscar por nombre, código de barras o SKU"
                     className="border-blue-200 bg-white pl-9"
                   />
                 </div>
@@ -409,15 +423,27 @@ export const NewSaleForm = ({
           <section>
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">Productos más vendidos</h2>
+                <h2 className="text-lg font-bold text-slate-900">Productos para vender</h2>
                 <p className="text-xs text-slate-500">
                   Atajos del catálogo disponible en el almacén seleccionado.
                 </p>
               </div>
               <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-                {visibleProducts.length} disponibles
+                {isCatalogLoading ? "Cargando…" : catalogError ? "Sin conexión al catálogo" : `${visibleProducts.length} encontrados`}
               </span>
             </div>
+            <div className="mb-4 flex items-center gap-3">
+              <Button type="button" variant="outline" disabled={isCatalogRefreshing} onClick={onRefreshCatalog}>
+                {isCatalogRefreshing ? "Actualizando catálogo…" : "Actualizar catálogo"}
+              </Button>
+            </div>
+            {catalogError && <p role="alert" className="mb-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{catalogError}</p>}
+            {isCatalogLoading && <p role="status" className="mb-4 text-sm text-slate-600">Cargando productos y existencias…</p>}
+            {!isCatalogLoading && !catalogError && visibleProducts.length === 0 && (
+              <p role="status" className="mb-4 rounded-lg bg-slate-100 p-3 text-sm text-slate-600">
+                {query.trim() ? "No hay productos que coincidan con la búsqueda. Prueba con el nombre o el código." : "Todavía no hay productos activos para vender."}
+              </p>
+            )}
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {visibleProducts.map((product) => {
                 const stock = available(product);

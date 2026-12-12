@@ -9,6 +9,7 @@ import type {
 
 type Numeric = string | number;
 type SaleApi = {
+  cashReceived?: Numeric | null;
   id: string;
   number: string;
   status: SaleReceipt["status"];
@@ -35,6 +36,7 @@ type SaleApi = {
 };
 const number = (value: Numeric | null | undefined) => Number(value ?? 0);
 const mapSale = (sale: SaleApi): SaleReceipt => ({
+  cashReceived: sale.cashReceived == null ? undefined : number(sale.cashReceived),
   id: sale.id,
   number: sale.number,
   customerName: sale.customer?.name ?? "Cliente contado",

@@ -3,8 +3,10 @@ dist
 **/bin/
 **/obj/
 tools/clienty-pos-bridge/publish/
+tools/clienty-pos-bridge/publish-framework/
 .env
 .env.local
+.local/
 !.env.example
 *.tsbuildinfo
 api-*.log
