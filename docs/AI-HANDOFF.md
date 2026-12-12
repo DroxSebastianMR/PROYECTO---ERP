@@ -16,4 +16,3 @@ Antes de intervenir Clienty:
 - Backend: `server/modules/<modulo>` con responsabilidades separadas.
 - Permisos: provenientes de base de datos, no por condiciones de rol dispersas.
 - Flujo Git: ramas desde `develop`; solo `main` llega a Render.
-- POS: `tools/clienty-pos-bridge` es local y nunca se despliega ni expone fuera de `127.0.0.1`.

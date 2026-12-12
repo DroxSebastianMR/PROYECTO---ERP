@@ -7,6 +7,7 @@ import {
   type UserRole,
   type Prisma,
 } from "@prisma/client";
+import { canSeeAllSales } from "./sales-history-access.js";
 import { prisma } from "../../lib/prisma.js";
 import { inventoryService } from "../inventory/inventory.service.js";
 
@@ -38,13 +39,26 @@ const includeSale = {
   dispatches: true,
   returns: { include: { lines: true } },
 } satisfies Prisma.SaleInclude;
+const selectSaleForHistory = {
+  id: true, number: true, status: true, paymentMethod: true, documentType: true,
+  createdById: true, warehouse: { select: { name: true } },
+  warehouseId: true, total: true, subtotal: true, taxAmount: true, createdAt: true,
+  customer: { select: { name: true, document: true } },
+  createdBy: { select: { fullName: true } },
+  payments: { select: { method: true, amount: true } },
+  items: { select: {
+    id: true, productId: true, quantity: true, unitPrice: true, unitCost: true,
+    discount: true, subtotal: true, product: { select: { sku: true, name: true, unit: true } },
+  } },
+} satisfies Prisma.SaleSelect;
+
 const toMoney = (value: number) => Math.round(value * 100) / 100;
 const DNI_REQUIRED_FROM = 700;
 const BANK_TRANSFER_REQUIRED_ABOVE = 2000;
 const hasValidDni = (document?: string | null) => /^\d{8}$/.test(document?.trim() ?? "");
-const saleScope = (companyId: string, userId?: string, _role?: UserRole, permissions?: readonly string[]) => ({
+const saleScope = (companyId: string, userId?: string, role?: UserRole, permissions?: readonly string[]) => ({
   companyId,
-  ...(permissions?.includes("sales.history.view_own") && !permissions.includes("sales.history.view_all") ? userId ? { createdById: userId } : {} : {}),
+  ...(permissions && !canSeeAllSales(role, permissions) && userId ? { createdById: userId } : {}),
 });
 
 const calculate = (items: SaleInput["items"]) =>
@@ -118,12 +132,12 @@ export const salesService = {
   list(companyId: string, userId?: string, _role?: UserRole, permissions?: readonly string[]) {
     return prisma.sale.findMany({
       where: saleScope(companyId, userId, _role, permissions),
-      include: includeSale,
+      select: selectSaleForHistory,
       orderBy: { createdAt: "desc" },
     });
   },
   get(companyId: string, id: string, userId?: string, _role?: UserRole, permissions?: readonly string[]) {
-    return prisma.sale.findFirst({ where: { id, ...saleScope(companyId, userId, _role, permissions) }, include: includeSale });
+    return prisma.sale.findFirst({ where: { id, ...saleScope(companyId, userId, _role, permissions) }, select: selectSaleForHistory });
   },
   listCustomers(companyId: string) {
     return prisma.customer.findMany({

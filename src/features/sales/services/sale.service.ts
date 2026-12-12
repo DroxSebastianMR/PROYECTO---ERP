@@ -1,10 +1,8 @@
 import { httpClient } from "@/lib/api/http-client";
 import type {
-  CreateSaleInput,
-  CustomerOption,
+  SaleFilterOptions,
   SaleMetrics,
   SaleReceipt,
-  WarehouseOption,
 } from "@/features/sales/types/sale.types";
 
 type Numeric = string | number;
@@ -15,6 +13,8 @@ type SaleApi = {
   paymentMethod: SaleReceipt["paymentMethod"];
   documentType: SaleReceipt["documentType"];
   warehouseId: string | null;
+  warehouse?: { name: string } | null;
+  createdById?: string;
   total: Numeric;
   subtotal: Numeric;
   taxAmount: Numeric;
@@ -40,6 +40,8 @@ const mapSale = (sale: SaleApi): SaleReceipt => ({
   customerName: sale.customer?.name ?? "Cliente contado",
   customerDocument: sale.customer?.document ?? undefined,
   warehouseId: sale.warehouseId,
+  warehouseName: sale.warehouse?.name,
+  createdById: sale.createdById,
   status: sale.status,
   paymentMethod: sale.paymentMethod,
   documentType: sale.documentType,
@@ -67,54 +69,16 @@ export const saleService = {
   async getSales() {
     return (await httpClient<SaleApi[]>("/sales")).map(mapSale);
   },
-  async getCustomers(): Promise<CustomerOption[]> {
-    const data =
-      await httpClient<
-        Array<{
-          id: string;
-          name: string;
-          document?: string | null;
-          creditLimit: Numeric;
-          creditDays: number;
-        }>
-      >("/sales/customers");
-    return data.map((customer) => ({ ...customer, creditLimit: number(customer.creditLimit) }));
-  },
-  async getWarehouses(): Promise<WarehouseOption[]> {
-    return httpClient<WarehouseOption[]>("/inventory/warehouses");
-  },
-  async createCustomer(input: { name: string; document?: string; phone?: string; email?: string }) {
-    return httpClient<CustomerOption>("/sales/customers", {
-      method: "POST",
-      body: JSON.stringify(input),
-    });
-  },
-  async createSale(input: CreateSaleInput) {
-    return mapSale(
-      await httpClient<SaleApi>("/sales", { method: "POST", body: JSON.stringify(input) }),
-    );
-  },
-  async confirmSale(id: string) {
-    return mapSale(await httpClient<SaleApi>(`/sales/${id}/confirm`, { method: "POST" }));
-  },
-  async dispatchSale(id: string) {
-    return mapSale(
-      await httpClient<SaleApi>(`/sales/${id}/dispatch`, {
-        method: "POST",
-        body: JSON.stringify({}),
-      }),
-    );
-  },
+  getFilterOptions: () => httpClient<SaleFilterOptions>("/sales/filter-options"),
   calculateMetrics(sales: SaleReceipt[]): SaleMetrics {
-    const completed = sales.filter((sale) =>
-      ["PAID", "PARTIALLY_PAID", "DISPATCHED"].includes(sale.status),
-    );
-    const total = completed.reduce((sum, sale) => sum + sale.total, 0);
+    const issued = sales.filter(({ status }) => status !== "DRAFT" && status !== "CANCELLED");
+    const total = issued.reduce((sum, sale) => sum + sale.total, 0);
+    const paid = issued.filter(({ status }) => status === "PAID" || status === "DISPATCHED").length;
     return {
       todayTotalSales: total,
-      vouchersIssuedCount: completed.length,
-      averageTicket: completed.length ? total / completed.length : 0,
-      paidPercentage: sales.length ? Math.round((completed.length / sales.length) * 100) : 0,
+      vouchersIssuedCount: issued.length,
+      averageTicket: issued.length ? total / issued.length : 0,
+      paidPercentage: issued.length ? Math.round((paid / issued.length) * 100) : 0,
     };
   },
 };

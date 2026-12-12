@@ -37,6 +37,8 @@ export interface SaleReceipt {
   igvAmount: number;
   createdAt: string;
   createdBy: string;
+  createdById?: string;
+  warehouseName?: string;
   payments: SalePayment[];
   items: SaleItem[];
 }
@@ -67,4 +69,9 @@ export interface SaleMetrics {
   vouchersIssuedCount: number;
   averageTicket: number;
   paidPercentage: number;
+}
+
+export interface SaleFilterOptions {
+  sellers: { id: string; name: string }[];
+  warehouses: { id: string; name: string }[];
 }

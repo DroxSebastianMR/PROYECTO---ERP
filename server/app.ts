@@ -15,6 +15,7 @@ import { requireAuthentication } from "./modules/auth/auth.middleware.js";
 import { cashRouter } from "./modules/cash/cash.routes.js";
 import { reportsRouter } from "./modules/reports/reports.routes.js";
 import { requirePermission, type Permission } from "./modules/auth/permissions.js";
+import { syncEventRouter } from "./modules/sync/sync.routes.js";
 
 export function createApp() {
   const app = express();
@@ -32,6 +33,7 @@ export function createApp() {
     }),
   );
 
+  app.use("/api/sync_event", syncEventRouter);
   app.use(express.json());
 
   app.get("/api/health", (_req, res) => {
@@ -56,7 +58,7 @@ export function createApp() {
   protectedRoutes.use("/barcodes", authorizeModule("products.access", "products.barcodes.manage"), barcodesRouter);
   protectedRoutes.use("/inventory", authorizeModule("inventory.access", "inventory.adjustments.manage"), inventoryRouter);
   protectedRoutes.use("/purchases", authorizeModule("purchases.access", "purchases.orders.manage"), purchasesRouter);
-  protectedRoutes.use("/sales", authorizeModule(["sales.access", "sales.history.access"], "sales.new_sale.create"), salesRouter);
+  protectedRoutes.use("/sales", authorizeModule(["sales.access", "sales.history.access"]), salesRouter);
   protectedRoutes.use("/customers", authorizeModule("customers.access", "customers.manage"), customersRouter);
   protectedRoutes.use("/users", requirePermission("users.manage"), usersRouter);
   protectedRoutes.use("/notifications", notificationsRouter);

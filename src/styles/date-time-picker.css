@@ -1,0 +1,35 @@
+.clienty-date-time-dialog::backdrop {
+  background: rgb(15 23 42 / 35%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .clienty-date-time-dialog[open] {
+    transition: opacity 160ms ease-out, transform 180ms ease-out;
+  }
+
+  .clienty-date-time-dialog[open]::backdrop {
+    transition: opacity 160ms ease-out;
+  }
+
+  @starting-style {
+    .clienty-date-time-dialog[open] {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .clienty-date-time-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .clienty-date-range-popover:popover-open {
+    animation: clienty-date-filter-enter 150ms ease-out;
+  }
+
+  @keyframes clienty-date-filter-enter {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}

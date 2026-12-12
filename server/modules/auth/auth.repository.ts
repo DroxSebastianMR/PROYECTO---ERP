@@ -1,8 +1,7 @@
 import { prisma } from "../../lib/prisma.js";
 
 export const authRepository = {
-  findUserByEmail: (email: string) =>
-    prisma.user.findUnique({ where: { email } }),
+  findUserByEmail: (email: string) => prisma.user.findUnique({ where: { email } }),
   findUserByRecoveryIdentifier: (identifier: string) =>
     prisma.user.findFirst({
       where: {
@@ -58,6 +57,27 @@ export const authRepository = {
     prisma.authSession.findFirst({
       where: { refreshHash, revokedAt: null, expiresAt: { gt: new Date() } },
       include: { user: true },
+    }),
+  rotateSession: (
+    id: string,
+    userId: string,
+    refreshHash: string,
+    expiresAt: Date,
+    ipAddress?: string,
+    userAgent?: string,
+  ) =>
+    prisma.$transaction(async (tx) => {
+      const now = new Date();
+      if (expiresAt <= now) return false;
+      const { count } = await tx.authSession.updateMany({
+        where: { id, revokedAt: null, expiresAt: { gt: now } },
+        data: { revokedAt: now },
+      });
+      if (!count) return false;
+      await tx.authSession.create({
+        data: { userId, refreshHash, expiresAt, ipAddress, userAgent },
+      });
+      return true;
     }),
   revokeSession: (refreshHash: string, userId?: string) =>
     prisma.authSession.updateMany({

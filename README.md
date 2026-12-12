@@ -1,32 +1,23 @@
-# Clienty · Sistema de Ventas
+# Clienty ERP Cloud
 
-ERP web para productos, inventario, compras, ventas POS, caja, clientes,
-proveedores, usuarios, permisos, reportes, códigos de barras e impresión térmica.
+ERP web para productos, inventario, compras, ventas, caja, clientes,
+proveedores, usuarios, permisos, reportes, códigos de barras e impresión desde el navegador.
 
 Esta guía permite preparar otra computadora sin copiar secretos ni datos de producción.
-
-## Tipos de computadora
-
-| Equipo | Uso | Instalación |
-| --- | --- | --- |
-| Desarrollo | Modificar el sistema con Codex o VS Code | Git, Node.js, pnpm, Supabase y .NET SDK si modifica POS |
-| Caja / POS | Vender, imprimir y abrir gaveta | Navegador, driver de impresora y Clienty POS Bridge |
-
-La PC de caja no necesita Node.js ni Codex si solo utilizará el sistema publicado en Render.
 
 ## Instalar Codex en otra PC
 
 1. Instala la aplicación de escritorio de ChatGPT/Codex para Windows desde la descarga oficial de OpenAI.
 2. Inicia sesión con la cuenta autorizada.
 3. Clona este repositorio y en Codex selecciona **Open folder**.
-4. Elige la carpeta raíz `PROYECTO - ERP`.
+4. Elige la carpeta raíz `Clienty - ERP (cloud)`.
 5. Pide a Codex que lea este archivo antes de modificar código.
 
 Prompt recomendado para iniciar una sesión:
 
 ```text
 Lee README.md, docs/AI-HANDOFF.md, .env.example y package.json.
-Este es Clienty, un ERP/POS. Conserva la arquitectura modular existente,
+Este es Clienty ERP Cloud. Conserva la arquitectura modular existente,
 no expongas secretos ni modifiques la base de datos sin migración Prisma.
 Antes de editar, revisa el flujo afectado y valida con lint o build.
 ```
@@ -36,7 +27,6 @@ Antes de editar, revisa el flujo afectado y valida con lint o build.
 - Windows 10/11, Git y Node.js 22 LTS.
 - pnpm mediante Corepack.
 - Acceso autorizado a Supabase y Render si se modificará infraestructura.
-- .NET 8 SDK solo para desarrollar el puente de impresora/gaveta.
 
 Comprueba las herramientas:
 
@@ -44,14 +34,13 @@ Comprueba las herramientas:
 git --version
 node --version
 corepack --version
-dotnet --version
 ```
 
 ## Preparar el repositorio
 
 ```powershell
-git clone https://github.com/DroxSebastianMR/PROYECTO---ERP.git
-Set-Location "PROYECTO---ERP"
+git clone https://github.com/DroxSebastianMR/PROYECTO---ERP.git "Clienty - ERP (cloud)"
+Set-Location "Clienty - ERP (cloud)"
 corepack enable
 pnpm install --frozen-lockfile
 Copy-Item .env.example .env
@@ -86,12 +75,7 @@ No ejecutes scripts de limpieza contra producción sin respaldo y autorización.
 pnpm dev
 ```
 
-Inicia web (`http://localhost:5173`), API (`http://localhost:3001/api`) y el puente POS. Para trabajar sin impresora, usa dos terminales:
-
-```powershell
-pnpm dev:web
-pnpm dev:api
-```
+Inicia el frontend y la API. En el entorno CLOUD de desarrollo, la web usa `http://localhost:5174` y la API usa `http://localhost:3002/api`. Los detalles de venta se imprimen desde el diálogo del navegador.
 
 Antes de publicar cambios:
 
@@ -100,25 +84,13 @@ pnpm lint
 pnpm build
 ```
 
-## PC de caja: impresora y gaveta
+## Recibir aperturas de caja
 
-1. Instala el driver y confirma el nombre de impresora en Windows. Actualmente: `POS-80-Series`.
-2. Copia `tools/clienty-pos-bridge/publish/` e `install.ps1` a la PC, o clona el repositorio.
-3. Ejecuta desde PowerShell:
+Configura `CLOUD_SYNC_API_KEY` y `CLOUD_SYNC_COMPANY_ID` en el backend. La clave corresponde al UUID de una empresa. La empresa, el usuario y la caja deben existir con los mismos UUID que en LOCAL.
 
-```powershell
-.\tools\clienty-pos-bridge\install.ps1 -PrinterName "POS-80-Series"
-```
+LOCAL envía un evento `local_open_cash` de versión 1 a `POST /api/sync_event` con la clave en el encabezado Authorization. CLOUD conserva el UUID del turno en `CloudCashOpening`. El reenvío idéntico confirma el mismo evento, y los datos distintos con el mismo identificador devuelven un conflicto.
 
-El instalador crea la tarea de Windows **Clienty POS Bridge**. Se inicia al abrir sesión, permanece invisible, se reinicia si falla y solo escucha en esa PC (`127.0.0.1`). No es necesario mantener una consola abierta.
-
-Comprobación:
-
-```powershell
-Invoke-RestMethod http://127.0.0.1:9415/health
-```
-
-Debe responder `status: ok` y el nombre de impresora.
+En la interfaz, abre **Caja → Aperturas recibidas**. La tabla muestra la hora de apertura registrada en LOCAL y el último estado sincronizado. Cuando llega `local_close_cash`, el turno pasa a **Cerrada**.
 
 ## Despliegue y ramas
 
@@ -137,7 +109,6 @@ server/modules/              API Express por módulos
 server/modules/<modulo>/     routes, controllers, services, repositories,
                              schemas, errors y types
 prisma/                      Schema, migraciones y seeds
-tools/clienty-pos-bridge/    Impresión térmica y apertura de gaveta local
 ```
 
 Reglas: reutilizar componentes y servicios, mantener permisos desde BD, crear migración Prisma para cambios de modelo y revisar el flujo completo antes de tocar ventas, compras, stock o kardex.
@@ -147,6 +118,5 @@ Reglas: reutilizar componentes y servicios, mantener permisos desde BD, crear mi
 | Síntoma | Revisión |
 | --- | --- |
 | Web no conecta API | `VITE_API_URL`, API, CORS y `CLIENT_URL` |
-| No imprime o abre gaveta | `Invoke-RestMethod http://127.0.0.1:9415/health` |
 | No carga imagen | Variables Supabase, bucket y políticas Storage |
 | No llega recuperación | Variables `SMTP_*` en backend/Render |

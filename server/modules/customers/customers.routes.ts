@@ -1,3 +1,4 @@
+import { customerInput } from "./customer-input.schema.js";
 import { Router } from "express";
 import type { NextFunction, Response } from "express";
 import { z } from "zod";
@@ -5,20 +6,6 @@ import type { AuthenticatedRequest } from "../auth/auth.middleware.js";
 import { CustomerError, customersService } from "./customers.service.js";
 
 const uuid = z.string().uuid();
-const customerInput = z.object({
-  customerType: z.enum(["PERSONA_NATURAL", "EMPRESA"]),
-  documentType: z.enum(["DNI", "RUC", "CE", "PASAPORTE", "OTRO"]),
-  documentNumber: z.string().trim().min(1).max(20),
-  firstName: z.string().trim().max(100).optional(), lastName: z.string().trim().max(100).optional(),
-  birthDate: z.coerce.date().optional(), gender: z.enum(["M", "F", "OTRO"]).optional(),
-  civilStatus: z.enum(["SOLTERO", "CASADO", "DIVORCIADO", "VIUDO"]).optional(),
-  phone: z.string().trim().max(50).optional(), mobilePhone: z.string().trim().max(50).optional(), email: z.string().email().optional(),
-  companyName: z.string().trim().max(180).optional(), tradeName: z.string().trim().max(180).optional(),
-  legalRepresentative: z.string().trim().max(180).optional(), representativeRole: z.string().trim().max(100).optional(),
-  companyPhone: z.string().trim().max(50).optional(), companyEmail: z.string().email().optional(),
-  address: z.string().trim().max(300).optional(), ubigeo: z.string().trim().max(12).optional(),
-  category: z.enum(["REGULAR", "VIP", "MAYORISTA", "MINORISTA", "CORPORATIVO"]), notes: z.string().trim().max(2000).optional(),
-});
 const companyId = (request: AuthenticatedRequest) => request.auth!.companyId;
 const fail = (error: unknown, response: Response, next: NextFunction) => {
   if (error instanceof z.ZodError) return response.status(400).json({ message: "Datos de cliente inválidos.", details: error.flatten() });

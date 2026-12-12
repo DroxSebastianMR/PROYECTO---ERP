@@ -1,5 +1,6 @@
 import { authRepository } from "./auth.repository.js";
 import { passwordService } from "./password.service.js";
+import { sessionDeadline } from "./session-policy.js";
 import { tokenService } from "./token.service.js";
 import { env } from "../../config/env.js";
 import type { AuthenticatedUser, LoginInput } from "./auth.types.js";
@@ -47,13 +48,14 @@ export const authService = {
       );
     }
     const safeUser = await toAuthenticatedUser(user);
-    const tokens = tokenService.createTokens(safeUser);
+    const expiresAt = sessionDeadline(new Date());
+    const tokens = tokenService.createTokens(safeUser, expiresAt);
     await Promise.all([
       authRepository.registerSuccess(user.id, email, input.ipAddress, input.userAgent),
       authRepository.createSession(
         user.id,
         tokenService.hashRefreshToken(tokens.refreshToken),
-        new Date(Date.now() + env.REFRESH_TOKEN_DAYS * 86400000),
+        expiresAt,
         input.ipAddress,
         input.userAgent,
       ),
@@ -68,16 +70,20 @@ export const authService = {
     const session = await authRepository.findActiveSessionByRefreshHash(refreshHash);
     if (!session || !session.user.isActive) throw new AuthError("Sesión inválida o expirada.", 401);
 
+    const expiresAt = sessionDeadline(session.createdAt, session.expiresAt);
+    if (expiresAt.getTime() <= Date.now()) throw new AuthError("Sesión inválida o expirada.", 401);
+
     const user = await toAuthenticatedUser(session.user);
-    const tokens = tokenService.createTokens(user);
-    await authRepository.revokeSession(refreshHash);
-    await authRepository.createSession(
+    const tokens = tokenService.createTokens(user, expiresAt);
+    const rotated = await authRepository.rotateSession(
+      session.id,
       user.id,
       tokenService.hashRefreshToken(tokens.refreshToken),
-      new Date(Date.now() + env.REFRESH_TOKEN_DAYS * 86400000),
+      expiresAt,
       ipAddress,
       userAgent,
     );
+    if (!rotated) throw new AuthError("Sesión inválida o expirada.", 401);
     return { user, tokens };
   },
   async requestPasswordRecovery(input: PasswordRecoveryInput) {
@@ -111,7 +117,8 @@ export const authService = {
       console.error("Password recovery email could not be sent", {
         name: cause instanceof Error ? cause.name : "UnknownError",
         message: cause instanceof Error ? cause.message : String(cause),
-        code: cause && typeof cause === "object" && "code" in cause ? String(cause.code) : undefined,
+        code:
+          cause && typeof cause === "object" && "code" in cause ? String(cause.code) : undefined,
       });
     }
   },

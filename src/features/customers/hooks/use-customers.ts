@@ -49,6 +49,7 @@ export const useCustomers = () => {
   const customersQuery = useQuery({
     queryKey: CUSTOMERS_KEY,
     queryFn: customerService.getCustomers,
+    refetchInterval: 60_000,
   });
 
   const invalidate = async () => {

@@ -1,58 +1,132 @@
 import { useState } from "react";
-import { Bell, CheckCheck, Mail, Menu, Search } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Bell, CheckCheck, ChevronRight, Mail, Menu } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { PATHS } from "@/app/router/constants/paths";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useNotifications } from "@/features/notifications/hooks/use-notifications";
 
+import { Button } from "@/components/ui/button";
+import { InitialsAvatar } from "@/components/ui/initials-avatar";
+import { SearchInput } from "@/components/ui/search-input";
+import { getProductNavigation } from "@/features/products/pages/product-navigation";
+import { canAccessPath } from "@/lib/access-control";
+import { appNavigation } from "@/layouts/app/app-navigation";
+
+const modules = [
+  ...appNavigation.flatMap(({ label, items }) => items.map((item) => ({ ...item, group: label }))),
+  { label: "Perfil", path: PATHS.APP.PROFILE, group: "Cuenta" },
+  { label: "Códigos de barras", path: PATHS.APP.BARCODES, group: "Catálogo y stock" },
+];
+
 interface AppHeaderProps {
+  isMenuOpen: boolean;
   onMenuClick: () => void;
 }
 
-export const AppHeader = ({ onMenuClick }: AppHeaderProps) => {
+export const AppHeader = ({ isMenuOpen, onMenuClick }: AppHeaderProps) => {
   const { user } = useAuth();
+  const { pathname, search: query } = useLocation();
+  const navigate = useNavigate();
+  const [search, setSearch] = useState("");
+  const accessibleModules = modules.filter(({ path }) => canAccessPath(user ?? undefined, path));
+  const currentModule =
+    modules.find(({ path }) => path === pathname) ??
+    modules.find(({ path }) => pathname.startsWith(path + "/"));
+  const productSection =
+    pathname === PATHS.APP.PRODUCTS
+      ? getProductNavigation(user ?? undefined, new URLSearchParams(query).get("seccion")).current
+      : undefined;
   const { notifications, unreadCount, markRead, markAllRead } = useNotifications();
   const [open, setOpen] = useState(false);
-  const initials =
-    user?.fullName
-      .split(" ")
-      .slice(0, 2)
-      .map((part) => part[0])
-      .join("")
-      .toUpperCase() ?? "US";
   return (
-    <header className="fixed inset-x-0 top-0 z-30 flex h-[60px] items-center justify-between border-b border-slate-200 bg-white/90 px-3 backdrop-blur sm:px-5 lg:left-[256px] lg:px-8">
-      <button
+    <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-gradient-to-r from-white via-white to-primary-soft px-3 sm:px-5 lg:left-[var(--cloud-sidebar-width)] lg:gap-4 lg:px-[var(--cloud-page-gutter)]">
+      <Button
+        variant="ghost"
         type="button"
         onClick={onMenuClick}
         aria-label="Abrir menú de navegación"
-        className="mr-3 rounded-lg p-1.5 text-slate-600 transition hover:bg-slate-100 lg:hidden"
+        aria-controls="app-sidebar"
+        aria-expanded={isMenuOpen}
+        className="size-9 shrink-0 p-0 text-muted lg:hidden"
       >
-        <Menu />
-      </button>
-      <div className="relative hidden w-[260px] sm:block">
-        <Search className="absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
-        <input
-          placeholder="Buscar..."
-          className="h-9 w-full rounded-full bg-slate-100 pl-10 pr-4 text-[13px] outline-none placeholder:text-slate-500 focus:ring-2 focus:ring-blue-100"
+        <Menu className="size-5" />
+      </Button>
+      {currentModule && (
+        <nav aria-label="Ruta de navegación" className="min-w-0">
+          <ol className="flex items-center gap-2 text-sm">
+            <li className="hidden whitespace-nowrap text-muted xl:block">{currentModule.group}</li>
+            <li aria-hidden="true" className="hidden xl:block">
+              <ChevronRight className="size-3.5" />
+            </li>
+            <li
+              aria-current={productSection ? undefined : "page"}
+              className="truncate font-semibold"
+            >
+              {currentModule.label}
+            </li>
+            {productSection && (
+              <>
+                <li aria-hidden="true" className="hidden lg:block">
+                  <ChevronRight className="size-3.5" />
+                </li>
+                <li aria-current="page" className="hidden truncate font-semibold lg:block">
+                  {productSection.breadcrumb}
+                </li>
+              </>
+            )}
+          </ol>
+        </nav>
+      )}
+      <form
+        role="search"
+        className="relative ml-auto hidden w-64 min-w-0 shrink sm:block"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const target = accessibleModules.find(
+            ({ label }) => label.toLocaleLowerCase("es") === search.trim().toLocaleLowerCase("es"),
+          );
+          if (!target) return;
+          navigate(target.path);
+          setSearch("");
+          setOpen(false);
+        }}
+      >
+        <SearchInput
+          aria-label="Buscar un módulo del ERP"
+          placeholder="Buscar en el ERP..."
+          list="cloud-modules"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          className="bg-surface-muted"
         />
-      </div>
-      <div className="ml-auto flex items-center gap-3.5 text-slate-700">
-        <button
+        <datalist id="cloud-modules">
+          {accessibleModules.map(({ path, label }) => (
+            <option key={path} value={label} />
+          ))}
+        </datalist>
+      </form>
+      <div className="ml-auto flex shrink-0 items-center gap-2 text-muted sm:ml-0">
+        <Button
+          variant="ghost"
           type="button"
           onClick={() => setOpen((value) => !value)}
-          className="relative rounded-lg p-1.5 hover:bg-slate-100"
+          className="relative size-9 p-0"
           aria-label="Ver notificaciones"
+          aria-expanded={open}
+          aria-controls={open ? "cloud-notifications" : undefined}
         >
-          <Bell className="h-[18px] w-[18px]" />
+          <Bell className="size-4" />
           {unreadCount > 0 && (
-            <i className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-rose-600 px-1 text-[9px] font-bold text-white">
+            <span className="absolute right-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-red-700 px-1 text-[10px] font-semibold text-white">
               {unreadCount > 9 ? "9+" : unreadCount}
-            </i>
+            </span>
           )}
-        </button>
+        </Button>
         {open && (
-          <div className="fixed left-3 right-3 top-[68px] z-50 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:absolute sm:left-auto sm:right-8 sm:top-[54px] sm:w-[360px]">
+          <div
+            id="cloud-notifications"
+            className="fixed left-3 right-3 top-14 z-50 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:absolute sm:left-auto sm:right-8 sm:top-[54px] sm:w-[360px]"
+          >
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
               <div>
                 <p className="font-semibold text-slate-900">Notificaciones</p>
@@ -63,7 +137,7 @@ export const AppHeader = ({ onMenuClick }: AppHeaderProps) => {
               <button
                 onClick={() => markAllRead()}
                 disabled={!unreadCount}
-                className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 disabled:text-slate-400"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary disabled:text-slate-400"
               >
                 <CheckCheck className="h-4 w-4" />
                 Marcar leídas
@@ -79,11 +153,11 @@ export const AppHeader = ({ onMenuClick }: AppHeaderProps) => {
                       markRead(item.id);
                       setOpen(false);
                     }}
-                    className={`block border-b border-slate-100 px-4 py-3 transition hover:bg-blue-50 ${item.isRead ? "bg-white" : "bg-blue-50/50"}`}
+                    className={`block border-b border-slate-100 px-4 py-3 transition hover:bg-primary-soft ${item.isRead ? "bg-white" : "bg-canvas"}`}
                   >
                     <div className="flex gap-3">
                       <span
-                        className={`mt-1 h-2 w-2 shrink-0 rounded-full ${item.isRead ? "bg-slate-300" : "bg-blue-600"}`}
+                        className={`mt-1 h-2 w-2 shrink-0 rounded-full ${item.isRead ? "bg-slate-300" : "bg-primary"}`}
                       />
                       <div>
                         <p className="text-sm font-semibold text-slate-800">{item.title}</p>
@@ -100,15 +174,22 @@ export const AppHeader = ({ onMenuClick }: AppHeaderProps) => {
             </div>
           </div>
         )}
-        <button className="hidden sm:block">
+        <button
+          type="button"
+          disabled
+          aria-label="Mensajes"
+          className="hidden size-9 place-items-center opacity-50 md:grid"
+        >
           <Mail className="h-[18px] w-[18px]" />
         </button>
         <span className="mx-2 hidden h-7 w-px bg-slate-200 sm:block" />
-        <Link to={PATHS.APP.PROFILE} className="flex items-center gap-2.5 rounded-lg p-1 transition hover:bg-slate-100">
-          <div className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-slate-200 to-slate-400 text-[11px] font-bold text-slate-700">
-            {initials}
-          </div>
-          <span className="hidden text-[13px] font-semibold md:block">
+        <Link
+          to={PATHS.APP.PROFILE}
+          aria-label="Mi perfil"
+          className="flex items-center gap-2.5 rounded-lg p-1 transition hover:bg-slate-100"
+        >
+          <InitialsAvatar name={user?.fullName} />
+          <span className="hidden max-w-40 truncate text-[13px] font-semibold md:block">
             {user?.fullName ?? "Usuario"}
           </span>
         </Link>

@@ -256,6 +256,38 @@ model CashSession {
   @@index([openedById, status])
 }
 
+model CloudSale {
+  saleId      String   @id @db.Uuid
+  eventId     String   @unique @db.Uuid
+  companyId   String   @db.Uuid
+  createdById String   @db.Uuid
+  createdAt   DateTime
+  receivedAt  DateTime @default(now())
+  payloadHash String
+  snapshot    Json
+
+  @@index([companyId, createdAt])
+  @@index([companyId, createdById, createdAt])
+}
+
+model CloudCashOpening {
+  eventId          String   @id @db.Uuid
+  cashSessionId    String   @unique @db.Uuid
+  companyId        String   @db.Uuid
+  cashRegisterId   String   @db.Uuid
+  cashRegisterName String
+  openedById       String   @db.Uuid
+  openedByName     String
+  openedAt         DateTime
+  openingAmount    Decimal  @db.Decimal(12, 2)
+  openingNotes     String?
+  receivedAt       DateTime @default(now())
+  closedAt         DateTime?
+  closeEventId     String?  @unique @db.Uuid
+
+  @@index([companyId, openedAt])
+}
+
 model CashMovement {
   id            String      @id @default(uuid()) @db.Uuid
   companyId     String      @db.Uuid
@@ -925,4 +957,12 @@ model SupplierPayment {
   paidAt      DateTime @default(now())
   reference   String?
   payable     AccountsPayable @relation(fields: [payableId], references: [id], onDelete: Cascade)
+}
+
+model CustomerSyncChange {
+  sequence   BigInt @id @default(autoincrement())
+  companyId  String @db.Uuid
+  payload    Json
+
+  @@index([companyId, sequence])
 }

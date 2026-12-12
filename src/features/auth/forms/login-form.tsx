@@ -49,14 +49,14 @@ export const LoginForm = () => {
   };
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-6">
-      <div className="space-y-5">
+    <form onSubmit={onSubmit} noValidate className="space-y-4">
+      <div className="space-y-4">
         <AuthInput
           id="email"
           label="Usuario o correo electrónico"
           type="email"
           autoComplete="username"
-          placeholder="ejemplo@districorp.com"
+          placeholder="usuario@empresa.pe"
           Icon={UserRound}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
@@ -68,7 +68,7 @@ export const LoginForm = () => {
           label="Contraseña"
           type={showPassword ? "text" : "password"}
           autoComplete="current-password"
-          placeholder="••••••••"
+          placeholder="Ingresa tu contraseña"
           Icon={LockKeyhole}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
@@ -79,21 +79,22 @@ export const LoginForm = () => {
               type="button"
               disabled={isSubmitting}
               onClick={() => setShowPassword((visible) => !visible)}
-              className="text-slate-400 transition hover:text-slate-600"
+              className="grid size-8 place-items-center rounded-md text-muted hover:bg-surface-muted focus-visible:outline-primary"
               aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
             >
-              {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+              {showPassword ? <EyeOff className="size-[18px]" aria-hidden="true" /> : <Eye className="size-[18px]" aria-hidden="true" />}
             </button>
           }
         />
       </div>
-      <div className="flex items-center justify-between gap-3 pt-0.5">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <label
           htmlFor="remember"
-          className="flex cursor-pointer items-center gap-2.5 text-[15px] font-light text-slate-600"
+          className="flex cursor-pointer items-center gap-2 text-sm text-muted"
         >
           <Checkbox
             id="remember"
+            className="size-4 rounded border-line shadow-none focus-visible:ring-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary"
             checked={rememberMe}
             onCheckedChange={(checked) => setRememberMe(checked === true)}
             disabled={isSubmitting}
@@ -102,23 +103,23 @@ export const LoginForm = () => {
         </label>
         <Link
           to={PATHS.AUTH.FORGOT_PASSWORD}
-          className="whitespace-nowrap text-[15px] font-medium text-blue-600 transition hover:text-blue-700"
+          className="text-sm font-medium text-primary hover:underline"
         >
           ¿Olvidaste tu contraseña?
         </Link>
       </div>
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-danger">
           {error}
         </p>
       )}
       <Button
         type="submit"
         disabled={isSubmitting}
-        className="mt-2 h-12 w-full rounded-xl text-[15px] font-medium shadow-sm hover:shadow-md"
+        className="h-10 w-full gap-2 rounded-lg bg-gradient-to-r from-primary to-primary-deep shadow-sm hover:brightness-110 focus-visible:ring-primary"
       >
         {isSubmitting ? "Iniciando sesión..." : "Iniciar sesión"}
-        <ArrowRight className="ml-2.5 h-[18px] w-[18px]" />
+        <ArrowRight className="size-[18px]" aria-hidden="true" />
       </Button>
     </form>
   );

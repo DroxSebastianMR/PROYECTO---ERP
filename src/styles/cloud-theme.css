@@ -1,0 +1,53 @@
+:root {
+  --color-primary: #1e40af;
+  --color-primary-deep: #002584;
+  --color-primary-soft: #efefff;
+  --color-ink: #0d1c2e;
+  --color-muted: #3a485b;
+  --color-canvas: #f4f7fc;
+  --color-surface: #fff;
+  --color-surface-muted: #edf2fa;
+  --color-line: #d9e2f2;
+  --color-outline: #6a788d;
+  --color-surface-hover: #e5ecf8;
+  --color-error: #dc2626;
+  --color-error-surface: #fef2f2;
+  --color-success: #15803d;
+  --color-success-surface: #ecfdf5;
+  --color-success-line: #a7f3d0;
+  --color-success-ink: #065f46;
+  --color-sidebar-accent: #242e56;
+  --color-sidebar-surface: #16263a;
+  --color-sidebar-border: #233144;
+  --color-sidebar-ink: #d5e3fc;
+  --color-sidebar-muted: #b9c7df;
+  --color-sidebar-icon: #92a6ff;
+  --color-danger: #b91c1c;
+  --font-primary: "IBM Plex Sans", system-ui, sans-serif;
+  --font-heading: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-numeric: "IBM Plex Mono", monospace;
+  --cloud-page-gutter: 24px;
+  --cloud-scale: 1;
+}
+
+.cloud-backdrop {
+  min-height: 100dvh;
+  background: linear-gradient(to bottom right, var(--color-primary-soft), var(--color-canvas), var(--color-surface-muted));
+}
+
+.cloud-shell {
+  min-height: calc(100dvh / var(--cloud-scale));
+  zoom: var(--cloud-scale);
+  font-family: var(--font-primary);
+}
+
+.cloud-shell-title,
+.cloud-shell h1 {
+  font-family: var(--font-heading);
+}
+
+@media (1024px <= width < 1600px) and (pointer: fine) {
+  :root {
+    --cloud-scale: 0.8;
+  }
+}

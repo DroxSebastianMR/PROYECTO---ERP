@@ -132,6 +132,9 @@ export const productService = {
       totalProducts: products.length,
       totalCategories: new Set(products.map((product) => product.category)).size,
       activeProducts: products.filter((product) => product.isActive).length,
+      lowStockProducts: products.filter(
+        (product) => product.isActive && product.totalStock <= product.minStock,
+      ).length,
       inactiveProducts: products.filter((product) => !product.isActive).length,
     };
   },

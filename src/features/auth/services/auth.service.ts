@@ -23,6 +23,7 @@ export const authService = {
     const data = await apiClient.post<AuthApiResponse, { refreshToken: string }>(
       API_ENDPOINTS.AUTH.REFRESH,
       { refreshToken },
+      { timeout: 5_000 },
     );
     return mapRefreshResponse(data);
   },

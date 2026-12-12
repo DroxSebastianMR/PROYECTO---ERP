@@ -1,183 +1,71 @@
 import { Router } from "express";
-import type { NextFunction, Response } from "express";
 import { z } from "zod";
-import { UserRole } from "@prisma/client";
 import type { AuthenticatedRequest } from "../auth/auth.middleware.js";
-import { InventoryError } from "../inventory/inventory.service.js";
-import { SaleError, salesService } from "./sales.service.js";
-
-const uuid = z.string().uuid();
-const companyId = (request: AuthenticatedRequest) => request.auth!.companyId;
-const userId = (request: AuthenticatedRequest) => request.auth!.sub;
-const role = (request: AuthenticatedRequest) => request.auth!.role as UserRole;
-const fail = (cause: unknown, response: Response, next: NextFunction) => {
-  if (cause instanceof z.ZodError)
-    return response
-      .status(400)
-      .json({ message: "Datos de venta inválidos.", details: cause.flatten() });
-  if (cause instanceof SaleError || cause instanceof InventoryError)
-    return response.status(cause.status).json({ message: cause.message });
-  next(cause);
-};
-const saleSchema = z.object({
-  customerId: uuid.optional(),
-  warehouseId: uuid,
-  paymentMethod: z.enum(["CASH", "BANK_TRANSFER", "CARD", "YAPE_PLIN", "CREDIT"]),
-  payments: z.array(z.object({ method: z.enum(["CASH", "BANK_TRANSFER", "CARD", "YAPE_PLIN"]), amount: z.coerce.number().positive() })).min(1).optional(),
-  documentType: z.literal("RECEIPT"),
-  idempotencyKey: z.string().uuid(),
-  dueAt: z.coerce.date().optional(),
-  items: z
-    .array(
-      z.object({
-        productId: uuid,
-        quantity: z.coerce.number().positive(),
-        unitPrice: z.coerce.number().nonnegative(),
-        discount: z.coerce.number().nonnegative().optional(),
-      }),
-    )
-    .min(1),
-});
+import { prisma } from "../../lib/prisma.js";
+import { saleCreatedEvent } from "../sync/sale-created-event.js";
+import { canFilterSalesByTeam, canSeeAllSales } from "./sales-history-access.js";
+import { salesService } from "./sales.service.js";
 
 export const salesRouter = Router();
-salesRouter.get("/customers", async (req, res, next) => {
-  try {
-    res.json(await salesService.listCustomers(companyId(req as AuthenticatedRequest)));
-  } catch (error) {
-    fail(error, res, next);
+
+salesRouter.use((req, res, next) => {
+  if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+    return res.status(405).json({ message: "La venta se registra y gestiona desde Ventas Locales." });
   }
+  next();
 });
-salesRouter.post("/customers", async (req, res, next) => {
-  try {
-    const body = z
-      .object({
-        name: z.string().trim().min(2),
-        document: z.string().trim().max(20).optional(),
-        email: z.string().email().optional(),
-        phone: z.string().max(50).optional(),
-        creditLimit: z.coerce.number().nonnegative().optional(),
-        creditDays: z.coerce.number().int().min(0).max(365).optional(),
-      })
-      .parse(req.body);
-    res
-      .status(201)
-      .json(await salesService.createCustomer(companyId(req as AuthenticatedRequest), body));
-  } catch (error) {
-    fail(error, res, next);
-  }
+
+const scope = (req: AuthenticatedRequest) => {
+  const { companyId, sub, role, permissions } = req.auth!;
+  const onlyOwn = !canSeeAllSales(role, permissions);
+  return { companyId, ...(onlyOwn ? { createdById: sub } : {}) };
+};
+
+salesRouter.get("/customers", async (req, res) => {
+  res.json(await salesService.listCustomers(scope(req as AuthenticatedRequest).companyId));
 });
-salesRouter.get("/", async (req, res, next) => {
-  try {
-    const auth = req as AuthenticatedRequest;
-    res.json(await salesService.list(companyId(auth), userId(auth), role(auth), auth.auth!.permissions));
-  } catch (error) {
-    fail(error, res, next);
-  }
+
+salesRouter.get("/filter-options", async (req, res) => {
+  const { companyId, role, permissions } = (req as AuthenticatedRequest).auth!;
+  if (!canFilterSalesByTeam(role, permissions)) return res.sendStatus(403);
+
+  const [sellers, warehouses] = await Promise.all([
+    prisma.user.findMany({
+      where: { companyId, isActive: true, role: "SALES_PURCHASING" },
+      select: { id: true, fullName: true },
+    }),
+    prisma.warehouse.findMany({
+      where: { companyId, isActive: true },
+      select: { id: true, name: true },
+    }),
+  ]);
+
+  res.json({ sellers: sellers.map(({ id, fullName }) => ({ id, name: fullName })), warehouses });
 });
-salesRouter.post("/", async (req, res, next) => {
-  try {
-    res
-      .status(201)
-      .json(
-        await salesService.create(
-          companyId(req as AuthenticatedRequest),
-          userId(req as AuthenticatedRequest),
-          saleSchema.parse(req.body),
-          role(req as AuthenticatedRequest),
-        ),
-      );
-  } catch (error) {
-    fail(error, res, next);
-  }
+
+salesRouter.get("/", async (req, res) => {
+  const auth = (req as AuthenticatedRequest).auth!;
+  const [native, synced] = await Promise.all([
+    salesService.list(auth.companyId, auth.sub, auth.role, auth.permissions),
+    prisma.cloudSale.findMany({ where: scope(req as AuthenticatedRequest), orderBy: { createdAt: "desc" } }),
+  ]);
+  const syncedIds = new Set(synced.map(({ saleId }) => saleId));
+  const entries = [
+    ...native.filter(({ id }) => !syncedIds.has(id)).map((sale) => ({ createdAt: sale.createdAt, sale })),
+    ...synced.map(({ createdAt, createdById, snapshot }) => ({ createdAt, sale: { ...(snapshot as z.infer<typeof saleCreatedEvent>["payload"]["sale"]), createdById } })),
+  ];
+  entries.sort((left, right) => right.createdAt.getTime() - left.createdAt.getTime());
+  res.json(entries.map(({ sale }) => sale));
 });
-salesRouter.get("/:id", async (req, res, next) => {
-  try {
-    const sale = await salesService.get(
-      companyId(req as AuthenticatedRequest), uuid.parse(req.params.id), userId(req as AuthenticatedRequest), role(req as AuthenticatedRequest), (req as AuthenticatedRequest).auth!.permissions,
-    );
-    if (!sale) return res.status(404).json({ message: "Venta no encontrada." });
-    res.json(sale);
-  } catch (error) {
-    fail(error, res, next);
-  }
-});
-salesRouter.post("/:id/confirm", async (req, res, next) => {
-  try {
-    res.json(
-      await salesService.confirm(
-        companyId(req as AuthenticatedRequest),
-        userId(req as AuthenticatedRequest),
-        uuid.parse(req.params.id),
-        role(req as AuthenticatedRequest),
-      ),
-    );
-  } catch (error) {
-    fail(error, res, next);
-  }
-});
-salesRouter.post("/:id/payments", async (req, res, next) => {
-  try {
-    const body = z
-      .object({
-        amount: z.coerce.number().positive(),
-        method: z.enum(["CASH", "BANK_TRANSFER", "CARD", "YAPE_PLIN", "CREDIT"]),
-        reference: z.string().max(100).optional(),
-      })
-      .parse(req.body);
-    res
-      .status(201)
-      .json(
-        await salesService.addPayment(
-          companyId(req as AuthenticatedRequest),
-          uuid.parse(req.params.id),
-          body,
-          userId(req as AuthenticatedRequest),
-          role(req as AuthenticatedRequest),
-        ),
-      );
-  } catch (error) {
-    fail(error, res, next);
-  }
-});
-salesRouter.post("/:id/dispatch", async (req, res, next) => {
-  try {
-    const body = z.object({ notes: z.string().max(500).optional() }).parse(req.body);
-    res.json(
-      await salesService.dispatch(
-        companyId(req as AuthenticatedRequest),
-        userId(req as AuthenticatedRequest),
-        uuid.parse(req.params.id),
-        body.notes,
-        role(req as AuthenticatedRequest),
-      ),
-    );
-  } catch (error) {
-    fail(error, res, next);
-  }
-});
-salesRouter.post("/:id/returns", async (req, res, next) => {
-  try {
-    const body = z
-      .object({
-        warehouseId: uuid,
-        reason: z.string().trim().min(3).max(500),
-        lines: z
-          .array(z.object({ saleItemId: uuid, quantity: z.coerce.number().positive() }))
-          .min(1),
-      })
-      .parse(req.body);
-    res
-      .status(201)
-      .json(
-        await salesService.registerReturn(
-          companyId(req as AuthenticatedRequest),
-          userId(req as AuthenticatedRequest),
-          uuid.parse(req.params.id),
-          body,
-          role(req as AuthenticatedRequest),
-        ),
-      );
-  } catch (error) {
-    fail(error, res, next);
-  }
+
+salesRouter.get("/:id", async (req, res) => {
+  const id = z.uuid().safeParse(req.params.id);
+  if (!id.success) return res.status(400).json({ message: "Identificador de venta inválido." });
+  const auth = (req as AuthenticatedRequest).auth!;
+  const synced = await prisma.cloudSale.findFirst({ where: { saleId: id.data, ...scope(req as AuthenticatedRequest) } });
+  const sale = synced
+    ? { ...(synced.snapshot as z.infer<typeof saleCreatedEvent>["payload"]["sale"]), createdById: synced.createdById }
+    : await salesService.get(auth.companyId, id.data, auth.sub, auth.role, auth.permissions);
+  if (!sale) return res.status(404).json({ message: "Venta no encontrada." });
+  res.json(sale);
 });

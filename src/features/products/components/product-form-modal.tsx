@@ -1,26 +1,20 @@
-import { useCallback, useEffect, useState, type DragEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useState, type DragEvent, type FormEvent } from "react";
 import {
-  ChevronLeft,
-  ChevronRight,
   FileText,
   Image as ImageIcon,
   LoaderCircle,
-  Package,
   Plus,
   Save,
   ScanBarcode,
   Sparkles,
-  Tag,
   Trash2,
   UploadCloud,
-  Warehouse,
 } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toast";
-import { ProductFormStepper } from "@/features/products/components/product-form-stepper";
 import { useBarcodeAvailability } from "@/features/products/hooks/use-barcode-availability";
 import { useProductBarcodeScanner } from "@/features/products/hooks/use-product-barcode-scanner";
 import { productImageStorage } from "@/features/products/services/product-image-storage.service";
@@ -53,9 +47,8 @@ export const ProductFormModal = ({
   isSubmitting,
 }: ProductFormModalProps) => {
   const toast = useToast();
+  const formId = useId();
   const isEditing = Boolean(product);
-  const [activeStep, setActiveStep] = useState<1 | 2 | 3>(1);
-  const [submitRequested, setSubmitRequested] = useState(false);
 
   const [formData, setFormData] = useState({
     sku: "",
@@ -97,7 +90,7 @@ export const ProductFormModal = ({
     [toast],
   );
   const barcodeInputRef = useProductBarcodeScanner({
-    enabled: isOpen && activeStep === 1 && !isSaving,
+    enabled: isOpen && !isSaving,
     onScan: handleBarcodeScan,
   });
   const barcodeAvailability = useBarcodeAvailability(formData.barcode, product?.id);
@@ -159,13 +152,12 @@ export const ProductFormModal = ({
       setImageFileName(null);
       setImageFileSize(null);
     }
-    setActiveStep(1);
     setShowUrlInput(false);
-  // React Query puede actualizar el catálogo de categorías mientras el modal
-  // permanece abierto. No se debe reiniciar el flujo ni descartar los valores
-  // que el usuario ya ingresó por una actualización de datos de fondo.
-  // La inicialización corresponde únicamente a una nueva apertura o a cambiar
-  // el producto que se está editando.
+    // React Query puede actualizar el catálogo de categorías mientras el modal
+    // permanece abierto. No se debe reiniciar el flujo ni descartar los valores
+    // que el usuario ya ingresó por una actualización de datos de fondo.
+    // La inicialización corresponde únicamente a una nueva apertura o a cambiar
+    // el producto que se está editando.
   }, [isOpen, product?.id]);
 
   // Image Drag & Drop Handlers
@@ -211,32 +203,25 @@ export const ProductFormModal = ({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    // Evita que Enter en un campo del paso 3 registre accidentalmente el producto.
-    if (!submitRequested) return;
-    setSubmitRequested(false);
     const finalCategory = useCustomCategory ? customCategory.trim() : formData.category;
 
     if (!formData.name.trim() || !finalCategory) {
       toast.warning("Completa los campos obligatorios: nombre y categoría.");
-      setActiveStep(1);
       return;
     }
 
     if (!formData.barcode.trim()) {
       toast.warning("Lee o registra el código de barras de fábrica del producto.");
-      setActiveStep(1);
       return;
     }
     if (barcodeAvailability.isAvailable === false) {
       toast.error(barcodeAvailability.message ?? "El código de barras ya está registrado.");
-      setActiveStep(1);
       return;
     }
 
     const salePriceNum = parseFloat(formData.salePrice);
     if (isNaN(salePriceNum) || salePriceNum < 0) {
       toast.warning("El precio de venta debe ser un número positivo.");
-      setActiveStep(2);
       return;
     }
 
@@ -245,28 +230,29 @@ export const ProductFormModal = ({
     try {
       if (pendingImage) uploadedImage = await productImageStorage.upload(pendingImage.file);
       const payload: CreateProductInput | UpdateProductInput = {
-      ...(product ? { id: product.id } : {}),
-      ...(product ? { sku: formData.sku } : {}),
-      barcode: formData.barcode.trim() || undefined,
-      name: formData.name.trim(),
-      category: finalCategory,
-      brand: formData.brand.trim() || undefined,
-      unit: formData.unit,
-      presentation: formData.presentation.trim() || undefined,
-      salePrice: salePriceNum,
-      costPrice: parseFloat(formData.costPrice) || 0,
-      wholesalePrice: parseFloat(formData.wholesalePrice) || undefined,
-      wholesaleMinQuantity: parseFloat(formData.wholesaleMinQuantity) || undefined,
-      imageUrl: uploadedImage?.publicUrl ?? (formData.imageUrl.trim() || undefined),
-      taxTreatment: formData.taxTreatment,
-      initialStock: parseFloat(formData.initialStock) || 0,
-      minStock: parseFloat(formData.minStock) || 0,
-      description: formData.description.trim(),
+        ...(product ? { id: product.id } : {}),
+        ...(product ? { sku: formData.sku } : {}),
+        barcode: formData.barcode.trim() || undefined,
+        name: formData.name.trim(),
+        category: finalCategory,
+        brand: formData.brand.trim() || undefined,
+        unit: formData.unit,
+        presentation: formData.presentation.trim() || undefined,
+        salePrice: salePriceNum,
+        costPrice: parseFloat(formData.costPrice) || 0,
+        wholesalePrice: parseFloat(formData.wholesalePrice) || undefined,
+        wholesaleMinQuantity: parseFloat(formData.wholesaleMinQuantity) || undefined,
+        imageUrl: uploadedImage?.publicUrl ?? (formData.imageUrl.trim() || undefined),
+        taxTreatment: formData.taxTreatment,
+        initialStock: parseFloat(formData.initialStock) || 0,
+        minStock: parseFloat(formData.minStock) || 0,
+        description: formData.description.trim(),
       };
       await onSubmit(payload);
       if (pendingImage) clearPendingImage();
     } catch (error) {
-      if (uploadedImage) await productImageStorage.remove(uploadedImage.path).catch(() => undefined);
+      if (uploadedImage)
+        await productImageStorage.remove(uploadedImage.path).catch(() => undefined);
       toast.error(error instanceof Error ? error.message : "No se pudo registrar el producto.");
     } finally {
       setIsUploadingImage(false);
@@ -277,53 +263,81 @@ export const ProductFormModal = ({
     <Dialog
       isOpen={isOpen}
       onClose={onClose}
-      title={isEditing ? "Editar Producto" : "Nuevo Producto"}
+      title={isEditing ? "Editar producto" : "Nuevo producto"}
       description={
         isEditing
           ? "Modifica las especificaciones del producto seleccionado en el catálogo."
-          : "Flujo paso a paso para el registro profesional de productos ERP."
+          : "Completa la identificación, precio de venta y stock inicial para habilitarlo en tienda."
       }
-      maxWidth="2xl"
-      headerClassName="relative overflow-hidden border-b-0 bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 px-6 py-5"
-      titleClassName="text-white"
-      descriptionClassName="text-blue-100"
-      headerIcon={
-        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/10 text-blue-100">
-          <Package className="h-5 w-5" />
+      maxWidth="4xl"
+      titleBadge={
+        <span className="rounded border border-line bg-surface-muted px-2 py-1 font-numeric text-xs text-muted">
+          {formData.sku || "SKU Auto"}
+        </span>
+      }
+      footer={
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[13px] leading-[18px] text-muted">
+            Campos marcados con * son obligatorios.
+          </p>
+          <div className="ml-auto flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="border-line bg-surface px-4 text-ink hover:bg-[var(--color-surface-hover)] focus-visible:ring-primary"
+              onClick={onClose}
+              disabled={isSaving}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              form={formId}
+              disabled={isSaving}
+              className="h-10 gap-2 bg-primary px-6 text-white hover:bg-[var(--color-primary-deep)] focus-visible:ring-primary"
+            >
+              <Save className="h-4 w-4" />
+              {isSaving
+                ? isUploadingImage
+                  ? "Guardando imagen..."
+                  : "Guardando..."
+                : isEditing
+                  ? "Guardar Cambios"
+                  : "Registrar Producto"}
+            </Button>
+          </div>
         </div>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {isSaving && <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/45 px-4 backdrop-blur-sm"><div className="flex w-full max-w-sm items-center gap-4 rounded-2xl border border-blue-100 bg-white p-5 shadow-2xl"><span className="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-blue-600"><LoaderCircle className="h-6 w-6 animate-spin" /></span><div><p className="font-bold text-slate-900">Guardando producto</p><p className="mt-1 text-sm text-slate-500">Actualizando catálogo e inventario...</p></div></div></div>}
-        <ProductFormStepper activeStep={activeStep} onStepChange={setActiveStep} />
-
-        {/* PASO 1: INFORMACIÓN GENERAL & MULTIMEDIA */}
-        {activeStep === 1 && (
-          <div className="space-y-4 animate-in fade-in-0 duration-200">
-            <div className="flex items-center justify-between rounded-xl border border-blue-100 bg-gradient-to-r from-blue-50/90 to-indigo-50/40 p-3.5 shadow-sm">
-              <div className="flex items-center gap-2.5">
-                <div className="grid h-8 w-8 place-items-center rounded-lg bg-blue-600 text-white">
-                  <Package className="h-4 w-4" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-blue-900">
-                    Paso 1: Identificación y Multimedia
-                  </h4>
-                  <p className="text-[11px] text-slate-600">
-                    Ingresa el nombre, código de barras, categoría y fotografía del producto.
-                  </p>
-                </div>
-              </div>
-              <span className="rounded-full bg-blue-100 px-2.5 py-0.5 font-mono text-[11px] font-bold text-blue-800 border border-blue-200">
-                {formData.sku || "SKU Auto"}
+      <form
+        id={formId}
+        onSubmit={handleSubmit}
+        className="grid items-start gap-6 md:grid-cols-[7fr_5fr] [&_input:not([type=file]):focus-visible]:border-primary [&_input:not([type=file]):focus-visible]:ring-primary [&_input:not([type=file])]:h-11 [&_input:not([type=file])]:border-line [&_input:not([type=file])]:text-ink [&_input:not([type=file])]:placeholder:text-[var(--color-outline)] [&_select:focus-visible]:border-primary [&_select:focus-visible]:ring-primary [&_select]:h-11 [&_select]:border-line [&_select]:bg-surface [&_select]:bg-none [&_select]:text-ink"
+      >
+        {isSaving && (
+          <div className="fixed inset-0 z-[60] grid place-items-center bg-[color-mix(in_srgb,var(--color-ink)_45%,transparent)] px-4 backdrop-blur-sm">
+            <div className="flex w-full max-w-sm items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-2xl">
+              <span className="grid h-11 w-11 place-items-center rounded-xl bg-surface-muted text-primary">
+                <LoaderCircle className="h-6 w-6 animate-spin" />
               </span>
+              <div>
+                <p className="font-bold text-ink">Guardando producto</p>
+                <p className="mt-1 text-sm text-muted">Actualizando catálogo e inventario...</p>
+              </div>
             </div>
+          </div>
+        )}
 
+        <div className="min-w-0 space-y-5">
+          <section className="space-y-3">
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">
+              Identificación del producto
+            </h4>{" "}
             <div className="grid gap-4 sm:grid-cols-2">
               {/* Nombre del Producto */}
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Nombre del Producto <span className="text-rose-500">*</span>
+                <label className="mb-1 block text-[13px] font-medium leading-[18px] text-ink">
+                  Nombre del Producto <span className="text-[var(--color-error)]">*</span>
                 </label>
                 <Input
                   required
@@ -336,13 +350,13 @@ export const ProductFormModal = ({
               {/* Categoría */}
               <div>
                 <div className="mb-1 flex items-center justify-between">
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Categoría <span className="text-rose-500">*</span>
+                  <label className="block text-[13px] font-medium leading-[18px] text-ink">
+                    Categoría <span className="text-[var(--color-error)]">*</span>
                   </label>
                   <button
                     type="button"
                     onClick={() => setUseCustomCategory(!useCustomCategory)}
-                    className="text-xs font-medium text-blue-600 hover:underline"
+                    className="text-xs font-medium text-primary hover:underline"
                   >
                     {useCustomCategory ? "Elegir existente" : "+ Nueva categoría"}
                   </button>
@@ -374,7 +388,7 @@ export const ProductFormModal = ({
 
               {/* Marca */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="mb-1 block text-[13px] font-medium leading-[18px] text-ink">
                   Marca (Opcional)
                 </label>
                 <Input
@@ -387,19 +401,23 @@ export const ProductFormModal = ({
               {/* Código de barras de fábrica */}
               <div>
                 <div className="mb-1 flex items-center justify-between gap-2">
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Código de barras de fábrica <span className="text-rose-500">*</span>
+                  <label className="block text-[13px] font-medium leading-[18px] text-ink">
+                    Código de barras de fábrica <span className="text-[var(--color-error)]">*</span>
                   </label>
                   {barcodeAvailability.isChecking ? (
-                    <span className="text-[11px] font-medium text-slate-500">Verificando…</span>
+                    <span className="text-[11px] font-medium text-muted">Verificando…</span>
                   ) : barcodeAvailability.isAvailable === true ? (
-                    <span className="text-[11px] font-semibold text-emerald-600">Disponible</span>
+                    <span className="text-[11px] font-semibold text-[var(--color-success)]">
+                      Disponible
+                    </span>
                   ) : barcodeAvailability.isAvailable === false ? (
-                    <span className="text-[11px] font-semibold text-rose-600">Ya registrado</span>
+                    <span className="text-[11px] font-semibold text-[var(--color-error)]">
+                      Ya registrado
+                    </span>
                   ) : null}
                 </div>
                 <div className="relative">
-                  <ScanBarcode className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-blue-600" />
+                  <ScanBarcode className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
                   <Input
                     ref={barcodeInputRef}
                     required
@@ -409,14 +427,16 @@ export const ProductFormModal = ({
                     onKeyDown={(event) => {
                       if (event.key === "Enter") event.preventDefault();
                     }}
-                    className="pl-9 font-mono text-xs"
+                    className="pl-9 font-numeric text-xs"
                     aria-describedby="product-barcode-help"
                   />
                 </div>
                 <p
                   id="product-barcode-help"
                   className={`mt-1 text-[11px] ${
-                    barcodeAvailability.isAvailable === false ? "text-rose-600" : "text-slate-500"
+                    barcodeAvailability.isAvailable === false
+                      ? "text-[var(--color-error)]"
+                      : "text-muted"
                   }`}
                 >
                   {barcodeAvailability.isAvailable === false
@@ -427,160 +447,31 @@ export const ProductFormModal = ({
 
               {/* SKU (Solo lectura) */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="mb-1 block text-[13px] font-medium leading-[18px] text-ink">
                   Código SKU Interno
                 </label>
                 <Input
                   placeholder="Se generará automáticamente"
                   value={formData.sku}
-                  disabled
-                  className="bg-slate-100 font-mono text-xs text-slate-500"
+                  readOnly
+                  className="bg-surface-muted font-numeric tabular-nums text-muted"
                 />
               </div>
             </div>
-
-            {/* DRAG & DROP AREA PARA IMAGEN CON STORAGE PERSONALIZADO */}
-            <div className="space-y-2 pt-2">
-              <div className="flex items-center justify-between">
-                <label className="block text-xs font-semibold text-slate-700">
-                  Fotografía del Producto (Storage Personalizado)
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setShowUrlInput(!showUrlInput)}
-                  className="text-xs text-slate-500 hover:text-blue-600 underline"
-                >
-                  {showUrlInput ? "Usar arrastrar archivo" : "Ingresar por URL"}
-                </button>
-              </div>
-
-              {showUrlInput ? (
-                <div className="space-y-2">
-                  <Input
-                    type="url"
-                    placeholder="https://servidor-storage.com/imagenes/producto.jpg"
-                    value={formData.imageUrl}
-                    onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                  />
-                  {formData.imageUrl && (
-                    <div className="flex items-center gap-3 rounded-lg border border-slate-200 p-2 bg-slate-50">
-                      <img
-                        src={formData.imageUrl}
-                        alt="Preview"
-                        className="h-14 w-14 rounded-lg object-cover border border-slate-200"
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none";
-                        }}
-                      />
-                      <div className="text-xs">
-                        <p className="font-semibold text-slate-800">Vista previa URL</p>
-                        <button
-                          type="button"
-                          onClick={handleRemoveImage}
-                          className="mt-1 text-rose-600 hover:underline"
-                        >
-                          Remover imagen
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ) : imagePreviewUrl ? (
-                /* Vista previa cuando ya hay imagen seleccionada / cargada */
-                <div className="relative flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm">
-                  <div className="flex items-center gap-3">
-                    <img
-                      src={imagePreviewUrl}
-                      alt="Producto"
-                      className="h-16 w-16 rounded-lg border border-slate-200 object-cover shadow-sm bg-white"
-                    />
-                    <div>
-                      <p className="text-xs font-bold text-slate-900 truncate max-w-[280px]">
-                        {imageFileName || "Imagen guardada del producto"}
-                      </p>
-                      {imageFileSize && (
-                        <p className="text-[11px] text-slate-500">{imageFileSize}</p>
-                      )}
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 mt-1">
-                        <Sparkles className="h-3 w-3 text-emerald-600" />
-                        {pendingImage ? "Se guardará al registrar" : "Imagen guardada"}
-                      </span>
-                    </div>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={handleRemoveImage}
-                    className="text-rose-600 hover:bg-rose-50 h-9 w-9 p-0 rounded-lg"
-                    title="Remover imagen"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              ) : (
-                /* ZONA DE ARRASTRAR ARCHIVO (DRAG & DROP) */
-                <div
-                  onDragOver={handleDragOver}
-                  onDragLeave={handleDragLeave}
-                  onDrop={handleDrop}
-                  className={`relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition cursor-pointer ${
-                    isDragging
-                      ? "border-blue-600 bg-blue-50/80 scale-[0.99]"
-                      : "border-slate-300 bg-slate-50/50 hover:border-blue-400 hover:bg-slate-50"
-                  }`}
-                >
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => {
-                      if (e.target.files && e.target.files[0]) {
-                        handleFile(e.target.files[0]);
-                      }
-                    }}
-                    className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                  />
-                  <div className="grid h-12 w-12 place-items-center rounded-full bg-blue-100/70 text-blue-700 mb-2">
-                    <UploadCloud className="h-6 w-6" />
-                  </div>
-                  <p className="text-xs font-semibold text-slate-900">
-                    <span className="text-blue-700">Haz clic para seleccionar</span> o arrastra la imagen aquí
-                  </p>
-                  <p className="mt-1 text-[11px] text-slate-500">
-                    JPG, PNG o WEBP · máximo 5 MB · se sube solo al registrar el producto
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* PASO 2: PRECIOS */}
-        {activeStep === 2 && (
-          <div className="space-y-4 animate-in fade-in-0 duration-200">
-            <div className="flex items-center justify-between rounded-xl border border-blue-100 bg-gradient-to-r from-blue-50/90 to-indigo-50/40 p-3.5 shadow-sm">
-              <div className="flex items-center gap-2.5">
-                <div className="grid h-8 w-8 place-items-center rounded-lg bg-blue-600 text-white">
-                  <Tag className="h-4 w-4" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-blue-900">
-                    Paso 2: Precios de Venta
-                  </h4>
-                  <p className="text-[11px] text-slate-600">
-                    Configura las tarifas al público y los precios por volumen.
-                  </p>
-                </div>
-              </div>
-            </div>
-
+          </section>
+          <section className="space-y-3 border-t border-line pt-4">
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">
+              Precio de venta e inventario
+            </h4>
             <div className="grid gap-4 sm:grid-cols-2">
               {/* Precio de Venta (Público) */}
-              <div className="sm:col-span-2 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
-                <label className="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1">
-                  Precio de Venta al Público (S/) <span className="text-rose-500">*</span>
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-[13px] font-medium leading-[18px] text-ink">
+                  Precio de Venta al Público (S/){" "}
+                  <span className="text-[var(--color-error)]">*</span>
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-slate-400">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-[var(--color-outline)]">
                     S/
                   </span>
                   <Input
@@ -591,17 +482,14 @@ export const ProductFormModal = ({
                     value={formData.salePrice}
                     onChange={(e) => setFormData({ ...formData, salePrice: e.target.value })}
                     required
-                    className="pl-9 text-lg font-bold text-slate-900 bg-white"
+                    className="pl-9 text-right font-numeric tabular-nums"
                   />
                 </div>
-                <p className="mt-1 text-[11px] text-emerald-700">
-                  Precio base de venta final en el Punto de Venta (POS) y catálogo.
-                </p>
               </div>
 
               {/* Precio Mayorista */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="mb-1 block text-[13px] font-medium leading-[18px] text-ink">
                   Precio Mayorista (S/)
                 </label>
                 <Input
@@ -616,7 +504,7 @@ export const ProductFormModal = ({
 
               {/* Mínimo unidades mayorista */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="mb-1 block text-[13px] font-medium leading-[18px] text-ink">
                   Mínimo Unidades para Mayorista
                 </label>
                 <Input
@@ -629,45 +517,22 @@ export const ProductFormModal = ({
                     setFormData({ ...formData, wholesaleMinQuantity: e.target.value })
                   }
                 />
-                <p className="mt-1 text-[11px] text-slate-500">
+                <p className="mt-1 text-[11px] text-muted">
                   Aplica tarifa especial al superar este volumen de compra.
                 </p>
               </div>
-
             </div>
-          </div>
-        )}
-
-        {/* PASO 3: INVENTARIO, UNIDADES & NOTAS */}
-        {activeStep === 3 && (
-          <div className="space-y-4 animate-in fade-in-0 duration-200">
-            <div className="flex items-center justify-between rounded-xl border border-blue-100 bg-gradient-to-r from-blue-50/90 to-indigo-50/40 p-3.5 shadow-sm">
-              <div className="flex items-center gap-2.5">
-                <div className="grid h-8 w-8 place-items-center rounded-lg bg-blue-600 text-white">
-                  <Warehouse className="h-4 w-4" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-blue-900">
-                    Paso 3: Unidades de Medida & Almacén
-                  </h4>
-                  <p className="text-[11px] text-slate-600">
-                    Establece el stock inicial, límites de alerta y especificaciones adicionales.
-                  </p>
-                </div>
-              </div>
-            </div>
-
             <div className="grid gap-4 sm:grid-cols-2">
               {/* Unidad de Medida */}
               <div>
                 <div className="mb-1 flex items-center justify-between">
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Unidad de Medida <span className="text-rose-500">*</span>
+                  <label className="block text-[13px] font-medium leading-[18px] text-ink">
+                    Unidad de Medida <span className="text-[var(--color-error)]">*</span>
                   </label>
                   <button
                     type="button"
                     onClick={() => setShowNewUnit(!showNewUnit)}
-                    className="text-xs font-medium text-blue-600 hover:underline"
+                    className="text-xs font-medium text-primary hover:underline"
                   >
                     {showNewUnit ? "Cancelar" : "+ Crear Unidad"}
                   </button>
@@ -680,7 +545,7 @@ export const ProductFormModal = ({
                       onChange={(e) =>
                         setNewUnit({ ...newUnit, code: e.target.value.toUpperCase() })
                       }
-                      className="font-mono text-xs"
+                      className="font-numeric text-xs"
                     />
                     <Input
                       placeholder="Nombre (Caja x 12)"
@@ -696,7 +561,7 @@ export const ProductFormModal = ({
                         setNewUnit({ code: "", name: "" });
                         setShowNewUnit(false);
                       }}
-                      className="shrink-0 bg-blue-600 text-white hover:bg-blue-700 h-10 px-3 text-xs"
+                      className="h-10 shrink-0 bg-primary px-3 text-xs text-white hover:bg-[var(--color-primary-deep)]"
                     >
                       <Plus className="h-4 w-4" />
                     </Button>
@@ -724,7 +589,7 @@ export const ProductFormModal = ({
 
               {/* Presentación / Empaque */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="mb-1 block text-[13px] font-medium leading-[18px] text-ink">
                   Presentación de Empaque
                 </label>
                 <Input
@@ -736,7 +601,7 @@ export const ProductFormModal = ({
 
               {/* Stock Inicial / Actual */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="mb-1 block text-[13px] font-medium leading-[18px] text-ink">
                   {isEditing ? "Stock Total Actual" : "Stock Inicial en Almacén Principal"}
                 </label>
                 <Input
@@ -751,7 +616,7 @@ export const ProductFormModal = ({
 
               {/* Stock Mínimo */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="mb-1 block text-[13px] font-medium leading-[18px] text-ink">
                   Stock Mínimo (Alerta Reabastecimiento)
                 </label>
                 <Input
@@ -763,71 +628,133 @@ export const ProductFormModal = ({
                   onChange={(e) => setFormData({ ...formData, minStock: e.target.value })}
                 />
               </div>
-
-              {/* Descripción / Notas */}
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Descripción / Ficha Técnica (Opcional)
-                </label>
-                <textarea
-                  rows={3}
-                  className="flex w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus-visible:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20"
-                  placeholder="Detalles de composición, especificaciones de fábrica o notas de uso..."
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                />
-              </div>
             </div>
-          </div>
-        )}
-
-        {/* Footer Navigation Actions */}
-        <div className="flex items-center justify-between border-t border-slate-200 pt-4">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            disabled={isSaving}
-            className="text-xs text-slate-500 hover:text-slate-800"
-          >
-            Cancelar
-          </Button>
-
-          <div className="flex items-center gap-2">
-            {activeStep > 1 && (
-              <Button
+          </section>
+        </div>
+        <div className="min-w-0 space-y-4 border-t border-line pt-4 md:border-l md:border-t-0 md:pl-5 md:pt-0">
+          {/* DRAG & DROP AREA PARA IMAGEN CON STORAGE PERSONALIZADO */}
+          <div className="space-y-2 pt-2">
+            <div className="flex items-center justify-between">
+              <label className="block text-[13px] font-medium leading-[18px] text-ink">
+                Fotografía del producto
+              </label>
+              <button
                 type="button"
-                onClick={() => setActiveStep((prev) => (prev - 1) as 1 | 2 | 3)}
-                disabled={isSaving}
-                className="border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs h-9 px-3 font-medium"
+                onClick={() => setShowUrlInput(!showUrlInput)}
+                className="text-xs font-medium text-primary hover:underline"
               >
-                <ChevronLeft className="mr-1 h-4 w-4" /> Anterior
-              </Button>
-            )}
+                {showUrlInput ? "Usar arrastrar archivo" : "Ingresar por URL"}
+              </button>
+            </div>
 
-            {activeStep < 3 ? (
-              <Button
-                type="button"
-                onClick={() => setActiveStep((prev) => (prev + 1) as 1 | 2 | 3)}
-                className="bg-blue-600 text-white hover:bg-blue-700 text-xs h-9 px-4 font-medium"
-              >
-                Siguiente <ChevronRight className="ml-1 h-4 w-4" />
-              </Button>
+            {showUrlInput ? (
+              <div className="space-y-2">
+                <Input
+                  type="url"
+                  placeholder="https://servidor-storage.com/imagenes/producto.jpg"
+                  value={formData.imageUrl}
+                  onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                />
+                {formData.imageUrl && (
+                  <div className="flex items-center gap-3 rounded-lg border border-line bg-surface-muted p-2">
+                    <img
+                      src={formData.imageUrl}
+                      alt="Preview"
+                      className="h-14 w-14 rounded-lg border border-line object-cover"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                    />
+                    <div className="text-xs">
+                      <p className="font-semibold text-ink">Vista previa URL</p>
+                      <button
+                        type="button"
+                        onClick={handleRemoveImage}
+                        className="mt-1 text-[var(--color-error)] hover:underline"
+                      >
+                        Remover imagen
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : imagePreviewUrl ? (
+              /* Vista previa cuando ya hay imagen seleccionada / cargada */
+              <div className="relative flex items-center justify-between rounded-xl border border-line bg-surface-muted p-3 shadow-sm">
+                <div className="flex items-center gap-3">
+                  <img
+                    src={imagePreviewUrl}
+                    alt="Producto"
+                    className="h-16 w-16 rounded-lg border border-line bg-surface object-cover shadow-sm"
+                  />
+                  <div>
+                    <p className="max-w-[280px] truncate text-xs font-bold text-ink">
+                      {imageFileName || "Imagen guardada del producto"}
+                    </p>
+                    {imageFileSize && <p className="text-[11px] text-muted">{imageFileSize}</p>}
+                    <span className="mt-1 inline-flex items-center gap-1 rounded border border-[var(--color-success-line)] bg-[var(--color-success-surface)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-success-ink)]">
+                      <Sparkles className="h-3 w-3 text-[var(--color-success)]" />
+                      {pendingImage ? "Se guardará al registrar" : "Imagen guardada"}
+                    </span>
+                  </div>
+                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={handleRemoveImage}
+                  className="h-9 w-9 rounded-lg p-0 text-[var(--color-error)] hover:bg-[var(--color-error-surface)]"
+                  title="Remover imagen"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
             ) : (
-              <Button
-                type="submit"
-                onClick={() => setSubmitRequested(true)}
-                disabled={isSaving}
-                className="bg-emerald-600 text-white hover:bg-emerald-700 text-xs h-9 px-4 font-medium shadow-sm"
+              /* ZONA DE ARRASTRAR ARCHIVO (DRAG & DROP) */
+              <div
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                className={`relative flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed p-6 text-center transition ${
+                  isDragging
+                    ? "scale-[0.99] border-primary bg-surface-muted"
+                    : "border-[var(--color-outline)] bg-surface-muted hover:bg-[var(--color-surface-hover)]"
+                }`}
               >
-                <Save className="mr-1.5 h-4 w-4" />
-                {isSaving
-                  ? isUploadingImage ? "Guardando imagen..." : "Guardando..."
-                  : isEditing
-                  ? "Guardar Cambios"
-                  : "Registrar Producto"}
-              </Button>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    if (e.target.files && e.target.files[0]) {
+                      handleFile(e.target.files[0]);
+                    }
+                  }}
+                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                />
+                <div className="mb-2 grid h-10 w-10 place-items-center rounded-full border border-line bg-surface text-primary">
+                  <UploadCloud className="h-6 w-6" />
+                </div>
+                <p className="text-[13px] font-medium leading-[18px] text-ink">
+                  <span className="text-primary">Haz clic para seleccionar</span> o arrastra la
+                  imagen aquí
+                </p>
+                <p className="mt-1 text-[11px] text-muted">
+                  JPG, PNG o WEBP · máximo 5 MB · se sube solo al registrar el producto
+                </p>
+              </div>
             )}
+          </div>
+          {/* Descripción / Notas */}
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-[13px] font-medium leading-[18px] text-ink">
+              Descripción / ficha técnica
+            </label>
+            <textarea
+              rows={6}
+              className="focus-visible:ring-primary/20 flex w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-[var(--color-outline)] focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2"
+              placeholder="Detalles de composición, especificaciones de fábrica o notas de uso..."
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+            />
           </div>
         </div>
       </form>

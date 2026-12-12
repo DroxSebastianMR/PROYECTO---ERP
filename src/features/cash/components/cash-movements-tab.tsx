@@ -1,7 +1,10 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowDownRight, ArrowUpRight, Download, Plus, Search, WalletCards } from "lucide-react";
+import { useMemo, useState, type FormEvent } from "react";
+import { ArrowDownRight, ArrowUpRight, ChevronDown, Download, Plus, WalletCards } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DataTable } from "@/components/ui/data-table";
+import { MetricCard, Panel, PanelHeader } from "@/components/ui/panel";
+import { SearchInput } from "@/components/ui/search-input";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -23,7 +26,6 @@ export const CashMovementsTab = ({ current, movements, isSaving, onCreate }: { c
   const visibleMovements = useMemo(() => movements.filter((movement) => (filter === "ALL" || movement.type === filter) && (!search || movement.description.toLowerCase().includes(search.toLowerCase()) || movement.user.toLowerCase().includes(search.toLowerCase()))), [filter, movements, search]);
   const income = movements.filter((movement) => movement.type === "INCOME").reduce((total, movement) => total + movement.amount, 0);
   const expense = movements.filter((movement) => movement.type === "EXPENSE").reduce((total, movement) => total + movement.amount, 0);
-  const digitalIncome = movements.filter((movement) => movement.type === "INCOME" && isDigital(movement.paymentMethod)).reduce((total, movement) => total + movement.amount, 0);
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     try {
@@ -31,28 +33,64 @@ export const CashMovementsTab = ({ current, movements, isSaving, onCreate }: { c
       setDescription(""); setAmount(""); setPaymentMethod("CASH"); setIsModalOpen(false);
     } catch (error) { toast.error(error instanceof Error ? error.message : "No se pudo registrar el movimiento."); }
   };
-  return <>
-    <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <Metric label="Saldo actual" value={money(current?.summary.expectedAmount ?? 0)} icon={<WalletCards className="h-5 w-5" />} tone="blue" detail="Disponible en caja" />
-      <Metric label="Caja inicial" value={money(current?.summary.openingAmount ?? 0)} icon={<WalletCards className="h-5 w-5" />} tone="blue" detail={current ? `Aperturada ${time(current.session.openedAt)}` : "Sin caja aperturada"} />
-      <Metric label="Ingresos del día" value={money(income)} icon={<ArrowUpRight className="h-5 w-5" />} tone="green" detail="Ventas y otros ingresos" />
-      <Metric label="Egresos del día" value={money(expense)} icon={<ArrowDownRight className="h-5 w-5" />} tone="red" detail="Pagos y salidas de dinero" />
-    </section>
-    <section className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_8px_20px_rgba(37,99,235,.03)]">
-      <div className="flex flex-col gap-3 border-b border-slate-100 p-4 lg:flex-row lg:items-center">
-        <div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por descripción o usuario..." className="pl-9" /></div>
-        <Select value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)} className="lg:w-44"><option value="ALL">Todos los tipos</option><option value="INCOME">Ingresos</option><option value="EXPENSE">Egresos</option></Select>
-        <Button type="button" variant="ghost" onClick={() => window.print()} className="gap-2 border border-slate-200 text-slate-700"><Download className="h-4 w-4" />Exportar</Button>
-        <Button type="button" disabled={!current} onClick={() => setIsModalOpen(true)} className="gap-2"><Plus className="h-4 w-4" />Nuevo movimiento</Button>
-      </div>
-      <div className="overflow-x-auto"><table className="w-full min-w-[790px] text-left text-sm"><thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wide text-slate-500"><tr><th className="px-5 py-3">N° movimiento</th><th className="px-5 py-3">Fecha y hora</th><th className="px-5 py-3">Tipo</th><th className="px-5 py-3">Descripción</th><th className="px-5 py-3">Método de pago</th><th className="px-5 py-3">Usuario</th><th className="px-5 py-3 text-right">Monto</th></tr></thead><tbody>{visibleMovements.map((movement, index) => <tr key={movement.id} className="border-t border-slate-100"><td className="px-5 py-4"><span className="rounded bg-blue-50 px-2 py-1 font-mono text-xs font-medium text-blue-700">MOV-{String(index + 1).padStart(6, "0")}</span></td><td className="px-5 py-4 text-slate-600">{time(movement.createdAt)}</td><td className="px-5 py-4"><Badge variant={movement.type === "INCOME" ? "success" : "destructive"}>{movement.type === "INCOME" ? "Ingreso" : "Egreso"}</Badge></td><td className="px-5 py-4 font-medium text-slate-800">{movement.description}</td><td className="px-5 py-4 text-slate-600">{paymentLabel(movement.paymentMethod)}</td><td className="px-5 py-4 text-slate-600">{movement.user}</td><td className={`px-5 py-4 text-right font-semibold ${movement.type === "INCOME" ? "text-emerald-700" : "text-rose-700"}`}>{movement.type === "INCOME" ? "+ " : "- "}{money(movement.amount)}</td></tr>)}{!visibleMovements.length && <tr><td colSpan={7} className="px-5 py-12 text-center text-slate-500">{current ? "No hay movimientos para los filtros seleccionados." : "No existe una caja abierta."}</td></tr>}</tbody></table></div>
-    </section>
+  return <div className="mt-4 space-y-4">
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <MetricCard title="Saldo actual" value={<span className="font-numeric">{money(current?.summary.expectedAmount ?? 0)}</span>} icon={<WalletCards className="size-5" />} detail="Disponible en caja" />
+      <MetricCard title="Caja inicial" value={<span className="font-numeric">{money(current?.summary.openingAmount ?? 0)}</span>} icon={<WalletCards className="size-5" />} detail={current ? `Abierta el ${time(current.session.openedAt)}` : "Sin caja abierta"} />
+      <MetricCard title="Ingresos del día" value={<span className="font-numeric">{money(income)}</span>} icon={<ArrowUpRight className="size-5" />} detail="Ventas y otros ingresos" />
+      <MetricCard title="Egresos del día" value={<span className="font-numeric">{money(expense)}</span>} icon={<ArrowDownRight className="size-5" />} detail="Pagos y salidas de dinero" />
+    </div>
+    <Panel>
+      <PanelHeader className="border-b-0">
+        <div className="w-full sm:w-64">
+          <SearchInput aria-label="Buscar movimientos por descripción o usuario" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por descripción o usuario..." />
+        </div>
+        <div className="relative">
+          <Select aria-label="Tipo de movimiento" value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)} className="h-9 border-line pr-8">
+            <option value="ALL">Todos los tipos</option>
+            <option value="INCOME">Ingresos</option>
+            <option value="EXPENSE">Egresos</option>
+          </Select>
+          <ChevronDown className="pointer-events-none absolute right-2.5 top-2.5 size-4 text-muted" aria-hidden="true" />
+        </div>
+        <div className="flex flex-wrap gap-2 lg:ml-auto">
+          <Button type="button" variant="outline" onClick={() => window.print()} className="h-9 gap-2 border-line text-muted">
+            <Download className="size-4" aria-hidden="true" />Exportar
+          </Button>
+          <Button type="button" disabled={!current} onClick={() => setIsModalOpen(true)} className="h-9 gap-2 bg-primary hover:bg-primary hover:brightness-90">
+            <Plus className="size-4" aria-hidden="true" />Nuevo movimiento
+          </Button>
+        </div>
+      </PanelHeader>
+      <DataTable
+        label="Movimientos de caja"
+        rows={visibleMovements.map((movement, index) => ({ ...movement, number: "MOV-" + String(index + 1).padStart(6, "0") }))}
+        rowKey={(movement) => movement.id}
+        className="min-w-[790px]"
+        emptyMessage={current ? "No hay movimientos para los filtros seleccionados." : "No existe una caja abierta."}
+        columns={[
+          { label: "N.º movimiento", className: "whitespace-nowrap font-numeric text-xs text-primary", render: (movement) => movement.number },
+          { label: "Fecha y hora", className: "whitespace-nowrap font-numeric text-xs", render: (movement) => time(movement.createdAt) },
+          { label: "Tipo", render: (movement) => (
+            <Badge variant={movement.type === "INCOME" ? "success" : "destructive"}>
+              {movement.type === "INCOME" ? "Ingreso" : "Egreso"}
+            </Badge>
+          ) },
+          { label: "Descripción", className: "font-medium", render: (movement) => movement.description },
+          { label: "Método de pago", render: (movement) => paymentLabel(movement.paymentMethod) },
+          { label: "Usuario", render: (movement) => movement.user },
+          { label: "Monto", align: "right", className: "whitespace-nowrap font-numeric font-medium", render: (movement) => (
+            <span className={movement.type === "INCOME" ? "text-emerald-700" : "text-danger"}>
+              {movement.type === "INCOME" ? "+ " : "- "}{money(movement.amount)}
+            </span>
+          ) },
+        ]}
+      />
+    </Panel>
     <Dialog isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Nuevo movimiento" description="Registra un ingreso o egreso asociado a la caja abierta." maxWidth="md">
-      <form onSubmit={submit} className="space-y-4"><div className="grid gap-4 sm:grid-cols-2"><label className="text-sm font-medium text-slate-700">Tipo<Select className="mt-1.5" value={type} onChange={(event) => setType(event.target.value as typeof type)}><option value="INCOME">Ingreso</option><option value="EXPENSE">Egreso</option></Select></label><label className="text-sm font-medium text-slate-700">Método de pago<Select className="mt-1.5" value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value as typeof paymentMethod)}><option value="CASH">Efectivo</option><option value="BANK_TRANSFER">Transferencia</option><option value="CARD">Tarjeta</option><option value="YAPE_PLIN">Yape / Plin</option></Select></label></div><label className="block text-sm font-medium text-slate-700">Descripción<Input className="mt-1.5" value={description} onChange={(event) => setDescription(event.target.value)} minLength={3} required placeholder="Ej. Pago de movilidad" /></label><label className="block text-sm font-medium text-slate-700">Monto<Input className="mt-1.5" type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} required placeholder="S/ 0.00" /></label><div className="flex justify-end gap-3 border-t border-slate-100 pt-4"><Button type="button" variant="ghost" onClick={() => setIsModalOpen(false)}>Cancelar</Button><Button disabled={isSaving} type="submit">{isSaving ? "Guardando..." : "Guardar movimiento"}</Button></div></form>
+      <form onSubmit={submit} className="space-y-4"><div className="grid gap-4 sm:grid-cols-2"><label className="text-sm font-medium text-muted">Tipo<Select className="mt-1.5" value={type} onChange={(event) => setType(event.target.value as typeof type)}><option value="INCOME">Ingreso</option><option value="EXPENSE">Egreso</option></Select></label><label className="text-sm font-medium text-muted">Método de pago<Select className="mt-1.5" value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value as typeof paymentMethod)}><option value="CASH">Efectivo</option><option value="BANK_TRANSFER">Transferencia</option><option value="CARD">Tarjeta</option><option value="YAPE_PLIN">Yape / Plin</option></Select></label></div><label className="block text-sm font-medium text-muted">Descripción<Input className="mt-1.5" value={description} onChange={(event) => setDescription(event.target.value)} minLength={3} required placeholder="Ej. Pago de movilidad" /></label><label className="block text-sm font-medium text-muted">Monto<Input className="mt-1.5" type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} required placeholder="S/ 0.00" /></label><div className="flex justify-end gap-3 border-t border-line pt-4"><Button type="button" variant="ghost" onClick={() => setIsModalOpen(false)}>Cancelar</Button><Button disabled={isSaving} type="submit">{isSaving ? "Guardando..." : "Guardar movimiento"}</Button></div></form>
     </Dialog>
-  </>;
+  </div>;
 };
 
-const Metric = ({ label, value, detail, icon, tone }: { label: string; value: string; detail: string; icon: ReactNode; tone: "blue" | "green" | "red" }) => <div className="flex min-h-[146px] items-start justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-[0_8px_20px_rgba(37,99,235,.03)]"><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p><p className={`mt-3 truncate text-2xl font-bold ${label === "Estado de caja" && value === "Caja abierta" ? "text-emerald-700" : "text-slate-900"}`}>{value}</p><p className="mt-2 text-xs text-slate-500">{detail}</p></div><div className={`grid h-14 w-14 shrink-0 place-items-center rounded-xl ${tone === "green" ? "bg-emerald-50 text-emerald-600" : tone === "red" ? "bg-rose-50 text-rose-600" : "bg-blue-50 text-blue-600"}`}>{icon}</div></div>;
 const paymentLabel = (value: string) => ({ CASH: "Efectivo", BANK_TRANSFER: "Transferencia", CARD: "Tarjeta", YAPE_PLIN: "Yape / Plin" }[value] ?? value);
-const isDigital = (method: string) => method !== "CASH";

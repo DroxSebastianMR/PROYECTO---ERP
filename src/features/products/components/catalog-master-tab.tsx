@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Edit3, Layers3, Plus, Power, Ruler } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { DataTable } from "@/components/ui/data-table";
+import { Panel, PanelHeader } from "@/components/ui/panel";
+import { RowActions } from "@/components/ui/row-actions";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -57,7 +61,12 @@ export const CatalogMasterTab = ({ type }: { type: MasterType }) => {
   };
 
   const save = useMutation({
-    mutationFn: (input: { id?: string; name: string; abbreviation?: string; isActive?: boolean }) => {
+    mutationFn: (input: {
+      id?: string;
+      name: string;
+      abbreviation?: string;
+      isActive?: boolean;
+    }) => {
       if (input.id) {
         return httpClient(`${base}/${input.id}`, {
           method: "PATCH",
@@ -120,64 +129,152 @@ export const CatalogMasterTab = ({ type }: { type: MasterType }) => {
 
   return (
     <>
-      <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          <div className="flex gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600"><Icon className="h-5 w-5" /></span>
+      <div className="mt-4">
+        <Panel>
+          <PanelHeader className="justify-between border-b-0">
             <div>
-              <h2 className="font-bold text-slate-900">{meta.title}</h2>
-              <p className="mt-1 max-w-2xl text-sm text-slate-500">{meta.description}</p>
+              <h2 className="font-heading text-base font-semibold">{meta.title}</h2>
+              <p className="mt-1 text-sm text-muted">{meta.description}</p>
             </div>
-          </div>
-          <Button onClick={openCreate} className="gap-2 self-start sm:self-auto"><Plus className="h-4 w-4" /> Nueva {meta.singular}</Button>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="min-w-[720px] w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
-              <tr>
-                <th className="px-5 py-3.5">{meta.codeLabel}</th>
-                <th className="px-5 py-3.5">Nombre</th>
-                {type === "measurement-units" && <th className="px-5 py-3.5">Abreviatura</th>}
-                <th className="px-5 py-3.5">Estado</th>
-                <th className="px-5 py-3.5">Fecha de creación</th>
-                <th className="px-5 py-3.5 text-right">Acciones</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {(query.data ?? []).map((item) => (
-                <tr key={item.id} className="transition-colors hover:bg-slate-50/70">
-                  <td className="px-5 py-4"><span className="rounded-md bg-slate-100 px-2 py-1 font-mono text-xs font-semibold text-slate-600">{item.code ?? "—"}</span></td>
-                  <td className="px-5 py-4 font-semibold text-slate-800">{item.name}</td>
-                  {type === "measurement-units" && <td className="px-5 py-4 font-medium text-slate-600">{item.abbreviation ?? "—"}</td>}
-                  <td className="px-5 py-4"><span className={item.isActive ? "inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700" : "inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-500"}>{item.isActive ? "Activo" : "Inactivo"}</span></td>
-                  <td className="px-5 py-4 text-slate-500">{new Date(item.createdAt).toLocaleDateString("es-PE")}</td>
-                  <td className="px-5 py-4"><div className="flex justify-end gap-1"><button type="button" onClick={() => openEdit(item)} aria-label={`Editar ${item.name}`} className="grid h-9 w-9 place-items-center rounded-lg text-slate-400 transition hover:bg-blue-50 hover:text-blue-600"><Edit3 className="h-4 w-4" /></button><button type="button" onClick={() => toggleStatus(item)} aria-label={`${item.isActive ? "Desactivar" : "Activar"} ${item.name}`} className="grid h-9 w-9 place-items-center rounded-lg text-slate-400 transition hover:bg-amber-50 hover:text-amber-600"><Power className="h-4 w-4" /></button></div></td>
-                </tr>
-              ))}
-              {!query.isLoading && !query.data?.length && <tr><td colSpan={type === "measurement-units" ? 6 : 5} className="px-5 py-12 text-center text-slate-500">Aún no hay registros. Crea el primero para empezar.</td></tr>}
-            </tbody>
-          </table>
-        </div>
-      </section>
+            <Button
+              onClick={openCreate}
+              className="h-9 gap-2 bg-primary hover:bg-primary hover:brightness-90"
+            >
+              <Plus className="size-4" aria-hidden="true" />
+              Nueva {meta.singular}
+            </Button>
+          </PanelHeader>
+          {query.isError && (
+            <p role="alert" className="border-t border-line px-4 py-3 text-sm text-danger">
+              No se pudieron cargar los registros.
+            </p>
+          )}
+          <DataTable
+            label={meta.title}
+            rows={query.data ?? []}
+            rowKey={(item) => item.id}
+            className="min-w-[600px]"
+            emptyMessage={query.isLoading ? "Cargando registros…" : "Aún no hay registros."}
+            columns={[
+              {
+                label: meta.codeLabel,
+                className: "font-numeric text-xs",
+                render: (item) => item.code ?? "—",
+              },
+              { label: "Nombre", className: "font-semibold", render: (item) => item.name },
+              ...(type === "measurement-units"
+                ? [{ label: "Abreviatura", render: (item: RecordItem) => item.abbreviation ?? "—" }]
+                : []),
+              {
+                label: "Estado",
+                render: (item) => (
+                  <Badge variant={item.isActive ? "success" : "secondary"}>
+                    {item.isActive ? "Activo" : "Inactivo"}
+                  </Badge>
+                ),
+              },
+              {
+                label: "Fecha de creación",
+                render: (item) => new Date(item.createdAt).toLocaleDateString("es-PE"),
+              },
+              {
+                label: "Acciones",
+                align: "right",
+                className: "py-2",
+                render: (item) => (
+                  <RowActions
+                    label={`Acciones de ${item.name}`}
+                    actions={[
+                      { label: "Editar", icon: Edit3, onSelect: () => openEdit(item) },
+                      {
+                        label: item.isActive ? "Desactivar" : "Activar",
+                        icon: Power,
+                        onSelect: () => toggleStatus(item),
+                      },
+                    ]}
+                  />
+                ),
+              },
+            ]}
+          />
+        </Panel>
+      </div>
 
       <Dialog
         isOpen={isFormOpen}
         onClose={closeForm}
         title={editingItem ? `Editar ${meta.singular}` : `Nueva ${meta.singular}`}
-        description={editingItem ? "Actualiza la información manteniendo la trazabilidad del catálogo." : "Registra la información. El código interno se asignará automáticamente."}
+        description={
+          editingItem
+            ? "Actualiza la información manteniendo la trazabilidad del catálogo."
+            : "Registra la información. El código interno se asignará automáticamente."
+        }
         maxWidth="md"
         headerClassName="bg-gradient-to-r from-blue-700 to-indigo-700"
         titleClassName="text-white"
         descriptionClassName="text-blue-100"
-        headerIcon={<span className="grid h-10 w-10 place-items-center rounded-xl border border-white/20 bg-white/10 text-white"><Icon className="h-5 w-5" /></span>}
+        headerIcon={
+          <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/20 bg-white/10 text-white">
+            <Icon className="h-5 w-5" />
+          </span>
+        }
       >
         <form onSubmit={submit} className="space-y-5">
           <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-4">
-            <div className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" /><p className="text-sm leading-6 text-slate-600">{editingItem ? "Los productos ya relacionados conservarán su vínculo al actualizar este dato maestro." : `El sistema generará automáticamente el ${meta.codeLabel.toLowerCase()} al guardar.`}</p></div>
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" />
+              <p className="text-sm leading-6 text-slate-600">
+                {editingItem
+                  ? "Los productos ya relacionados conservarán su vínculo al actualizar este dato maestro."
+                  : `El sistema generará automáticamente el ${meta.codeLabel.toLowerCase()} al guardar.`}
+              </p>
+            </div>
           </div>
-          <label className="block space-y-2"><span className="text-sm font-semibold text-slate-700">Nombre <span className="text-red-500">*</span></span><Input autoFocus value={name} onChange={(event) => setName(event.target.value)} placeholder={type === "categories" ? "Ej. Bebidas" : "Ej. Unidad"} disabled={save.isPending} /></label>
-          {type === "measurement-units" && <label className="block space-y-2"><span className="text-sm font-semibold text-slate-700">Abreviatura <span className="text-red-500">*</span></span><Input value={abbreviation} onChange={(event) => setAbbreviation(event.target.value.toUpperCase())} placeholder="Ej. UND, KG, CAJ" maxLength={12} disabled={save.isPending} /></label>}
-          <div className="flex justify-end gap-3 border-t border-slate-100 pt-5"><Button type="button" variant="ghost" onClick={closeForm} disabled={save.isPending}>Cancelar</Button><Button type="submit" disabled={save.isPending || !name.trim() || (type === "measurement-units" && !abbreviation.trim())}>{save.isPending ? "Guardando..." : editingItem ? "Guardar cambios" : `Crear ${meta.singular}`}</Button></div>
+          <label className="block space-y-2">
+            <span className="text-sm font-semibold text-slate-700">
+              Nombre <span className="text-red-500">*</span>
+            </span>
+            <Input
+              autoFocus
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder={type === "categories" ? "Ej. Bebidas" : "Ej. Unidad"}
+              disabled={save.isPending}
+            />
+          </label>
+          {type === "measurement-units" && (
+            <label className="block space-y-2">
+              <span className="text-sm font-semibold text-slate-700">
+                Abreviatura <span className="text-red-500">*</span>
+              </span>
+              <Input
+                value={abbreviation}
+                onChange={(event) => setAbbreviation(event.target.value.toUpperCase())}
+                placeholder="Ej. UND, KG, CAJ"
+                maxLength={12}
+                disabled={save.isPending}
+              />
+            </label>
+          )}
+          <div className="flex justify-end gap-3 border-t border-slate-100 pt-5">
+            <Button type="button" variant="ghost" onClick={closeForm} disabled={save.isPending}>
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              disabled={
+                save.isPending ||
+                !name.trim() ||
+                (type === "measurement-units" && !abbreviation.trim())
+              }
+            >
+              {save.isPending
+                ? "Guardando..."
+                : editingItem
+                  ? "Guardar cambios"
+                  : `Crear ${meta.singular}`}
+            </Button>
+          </div>
         </form>
       </Dialog>
     </>

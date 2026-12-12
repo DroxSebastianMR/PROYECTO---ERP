@@ -69,12 +69,18 @@ export const useProducts = () => {
       allProducts.filter((product) => {
         const matchSearch =
           !filters.search ||
-          [product.name, product.sku, product.category, product.barcode ?? ""].some((value) =>
-            value.toLowerCase().includes(filters.search.toLowerCase()),
-          );
+          [
+            product.name,
+            product.sku,
+            product.category,
+            product.barcode ?? "",
+            ...(product.barcodes ?? []).map(({ code }) => code),
+          ].some((value) => value.toLowerCase().includes(filters.search.toLowerCase()));
         const matchCategory =
           filters.categories.length === 0 || filters.categories.includes(product.category);
-        const matchStatus = filters.status === "ALL" || (filters.status === "ACTIVE" ? product.isActive : !product.isActive);
+        const matchStatus =
+          filters.status === "ALL" ||
+          (filters.status === "ACTIVE" ? product.isActive : !product.isActive);
         return matchSearch && matchCategory && matchStatus;
       }),
     [allProducts, filters],
@@ -97,7 +103,7 @@ export const useProducts = () => {
     },
     categories: [...new Set(allProducts.map((product) => product.category))].sort(),
     measurementUnits: measurementUnitsQuery.data ?? [],
-    metrics: productService.calculateMetrics(filteredProducts),
+    metrics: productService.calculateMetrics(allProducts),
     pagination: { page: currentPage, pageCount, total: filteredProducts.length, setPage },
     isFormOpen,
     setIsFormOpen,

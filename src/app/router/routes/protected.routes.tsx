@@ -1,3 +1,4 @@
+import { NewCustomerPage } from "@/features/customers/pages/new-customer-page";
 import type { RouteObject } from "react-router-dom";
 import { Navigate } from "react-router-dom";
 import { ProtectedRoute } from "@/app/router/guards/protected-route";
@@ -8,7 +9,7 @@ import { DashboardPage } from "@/features/dashboard/pages";
 import { ProductsPage } from "@/features/products/pages";
 import { InventoryPage } from "@/features/inventory/pages";
 import { PurchasesPage } from "@/features/purchases/pages";
-import { NewSalePage, SalesPage } from "@/features/sales/pages";
+import { SalesPage } from "@/features/sales/pages";
 import { CustomersPage } from "@/features/customers/pages";
 import { UsersPage } from "@/features/users/pages";
 import { CashPage } from "@/features/cash/pages";
@@ -29,8 +30,8 @@ export const protectedRoutes: RouteObject[] = [
           { path: PATHS.APP.INVENTORY, element: <InventoryPage /> },
           { path: PATHS.APP.PURCHASES, element: <PurchasesPage /> },
           { path: PATHS.APP.SALES, element: <SalesPage /> },
-          { path: PATHS.APP.NEW_SALE, element: <NewSalePage /> },
           { path: PATHS.APP.CUSTOMERS, element: <CustomersPage /> },
+          { path: PATHS.APP.NEW_CUSTOMER, element: <NewCustomerPage /> },
           { path: PATHS.APP.USERS, element: <UsersPage /> },
           { path: PATHS.APP.CASH, element: <CashPage /> },
           { path: PATHS.APP.PROFILE, element: <ProfilePage /> },

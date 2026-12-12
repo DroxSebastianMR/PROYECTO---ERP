@@ -79,6 +79,7 @@ export interface ProductMetrics {
   totalCategories: number;
   activeProducts: number;
   inactiveProducts: number;
+  lowStockProducts: number;
 }
 
 export interface MeasurementUnit {

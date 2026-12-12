@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { customerData as dataFromInput, customerName } from "../sync/customer-creation.js";
 import { SaleStatus, type Customer } from "@prisma/client";
 import { prisma } from "../../lib/prisma.js";
 
@@ -48,11 +50,6 @@ type CustomerWithSales = Customer & {
 };
 
 const money = (value: { toString(): string } | null | undefined) => Number(value?.toString() ?? 0);
-const customerName = (input: CustomerInput) =>
-  input.customerType === "EMPRESA"
-    ? input.companyName?.trim() ?? ""
-    : [input.firstName, input.lastName].filter(Boolean).join(" ").trim();
-
 const toDto = (customer: CustomerWithSales) => {
   const totalSpent = customer.sales
     .filter((sale) => sale.status !== SaleStatus.CANCELLED)
@@ -115,12 +112,6 @@ const toDto = (customer: CustomerWithSales) => {
   };
 };
 
-const dataFromInput = ({ documentNumber, ...input }: CustomerInput) => ({
-  ...input,
-  document: documentNumber.trim(),
-  name: customerName({ ...input, documentNumber }),
-});
-
 export const customersService = {
   async list(companyId: string) {
     const customers = await prisma.customer.findMany({
@@ -139,16 +130,24 @@ export const customersService = {
   async create(companyId: string, input: CustomerInput) {
     const name = customerName(input);
     if (!name) throw new CustomerError("Indica el nombre o razón social del cliente.");
-    const count = await prisma.customer.count({ where: { companyId } });
-    const customer = await prisma.customer.create({
-      data: {
+    const id = randomUUID();
+    const code = `CLI-C-${id.replaceAll("-", "").slice(0, 16).toUpperCase()}`;
+    const customer = await prisma.$transaction(async (tx) => {
+      // Serialize sequence allocation per company so a later commit cannot skip a pending change.
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${companyId}::text, 0))::text`;
+      const created = await tx.customer.create({
+        data: { id, companyId, code, ...dataFromInput(input), isActive: true, status: "ACTIVO" },
+        include: customerInclude,
+      });
+      const payload = {
+        customerId: created.id,
         companyId,
-        code: `CLI-${String(count + 1).padStart(6, "0")}`,
-        ...dataFromInput(input),
-        isActive: true,
-        status: "ACTIVO",
-      },
-      include: customerInclude,
+        code,
+        createdAt: created.createdAt.toISOString(),
+        input: { ...input, birthDate: input.birthDate?.toISOString() },
+      };
+      await tx.customerSyncChange.create({ data: { companyId, payload } });
+      return created;
     });
     return toDto(customer as CustomerWithSales);
   },

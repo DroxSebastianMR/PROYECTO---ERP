@@ -1,16 +1,11 @@
-import {
-  Building2,
-  ChevronLeft,
-  ChevronRight,
-  Filter,
-  Plus,
-  RefreshCw,
-  RotateCcw,
-  Search,
-  User,
-  Users,
-  X,
-} from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { PATHS } from "@/app/router/constants/paths";
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { canAccessPath } from "@/lib/access-control";
+import { Panel, PanelHeader } from "@/components/ui/panel";
+import { SearchInput } from "@/components/ui/search-input";
+import { TablePagination } from "@/components/ui/table-pagination";
+import { Filter, Plus, RefreshCw, RotateCcw, X } from "lucide-react";
 import { CustomerDeleteModal } from "@/features/customers/components/customer-delete-modal";
 import { CustomerDetailModal } from "@/features/customers/components/customer-detail-modal";
 import { CustomerFormModal } from "@/features/customers/components/customer-form-modal";
@@ -18,7 +13,6 @@ import { CustomerMetricsView } from "@/features/customers/components/customer-me
 import { CustomerTable } from "@/features/customers/components/customer-table";
 import { useCustomers } from "@/features/customers/hooks/use-customers";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import type {
   CommercialCategory,
@@ -27,6 +21,8 @@ import type {
 } from "@/features/customers/types/customer.types";
 
 export const CustomersPage = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const {
     customers,
     pagination,
@@ -57,7 +53,6 @@ export const CustomersPage = () => {
     isSubmitting,
 
     // Handlers
-    handleOpenCreateModal,
     handleOpenEditModal,
     handleOpenDetailModal,
     handleOpenDeleteModal,
@@ -70,9 +65,9 @@ export const CustomersPage = () => {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-[1480px] p-4 sm:p-6 lg:p-7">
+      <div className="space-y-4 p-4 sm:p-[var(--cloud-page-gutter)]">
         <div className="flex h-64 items-center justify-center text-sm text-slate-500">
-          <RefreshCw className="mr-2 h-4 w-4 animate-spin text-blue-600" />
+          <RefreshCw className="mr-2 h-4 w-4 animate-spin text-primary" />
           Cargando catálogo de clientes...
         </div>
       </div>
@@ -86,22 +81,23 @@ export const CustomersPage = () => {
     categoryFilter !== "ALL";
 
   return (
-    <div className="mx-auto max-w-[1480px] p-4 sm:p-6 lg:p-7 space-y-6">
+    <div className="space-y-4 p-4 sm:p-[var(--cloud-page-gutter)]">
       {/* Toast Notification Banner */}
       {notification && (
         <div
-          className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium shadow-sm transition animate-in fade-in-0 duration-200 ${
+          className={`animate-in fade-in-0 flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium shadow-sm transition duration-200 ${
             notification.type === "success"
               ? "bg-emerald-600 text-white"
               : notification.type === "error"
-              ? "bg-rose-600 text-white"
-              : "bg-blue-600 text-white"
+                ? "bg-rose-600 text-white"
+                : "bg-blue-600 text-white"
           }`}
         >
           <span>{notification.message}</span>
           <button
             onClick={clearNotification}
-            className="ml-4 rounded-lg p-1 hover:bg-white/20 transition"
+            aria-label="Cerrar notificación"
+            className="ml-4 rounded-lg p-1 transition hover:bg-white/20"
           >
             <X className="h-4 w-4" />
           </button>
@@ -109,25 +105,25 @@ export const CustomersPage = () => {
       )}
 
       {/* Header Module */}
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="flex items-center gap-2.5 text-2xl font-bold tracking-[-.045em] text-slate-900 sm:gap-3 sm:text-[30px]">
-            <Users className="h-8 w-8 text-blue-600" />
-            Clientes
-          </h1>
-          <p className="mt-1 text-[15px] text-slate-600">
-            Administración del catálogo de clientes, clasificación comercial y trazabilidad de operaciones.
+          <h1 className="text-2xl font-bold tracking-tight">Clientes</h1>
+          <p className="mt-1 text-sm text-muted">
+            Administración del catálogo de clientes, clasificación comercial y trazabilidad de
+            operaciones.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            onClick={handleOpenCreateModal}
-            className="gap-2 bg-blue-600 font-medium text-white shadow-sm hover:bg-blue-700"
-          >
-            <Plus className="h-4 w-4" />
-            Nuevo Cliente
-          </Button>
+          {canAccessPath(user ?? undefined, PATHS.APP.NEW_CUSTOMER) && (
+            <Button
+              onClick={() => navigate(PATHS.APP.NEW_CUSTOMER)}
+              className="gap-2 bg-primary hover:bg-primary hover:brightness-90"
+            >
+              <Plus className="h-4 w-4" />
+              Nuevo Cliente
+            </Button>
+          )}
         </div>
       </header>
 
@@ -137,78 +133,87 @@ export const CustomersPage = () => {
       </section>
 
       {/* Filters and Actions Bar */}
-      <section className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-[0_8px_20px_rgba(37,99,235,.03)]">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          {/* Búsqueda rápida */}
-          <div className="relative sm:col-span-2">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <Input
-              placeholder="Buscar por código, RUC/DNI, cliente, teléfono..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9"
-            />
+      <Panel>
+        <PanelHeader className="block border-b-0">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {/* Búsqueda rápida */}
+            <div className="sm:col-span-2">
+              <SearchInput
+                aria-label="Buscar clientes"
+                placeholder="Buscar por código, RUC/DNI, cliente, teléfono..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+
+            {/* Filtro por Estado */}
+            <div>
+              <Select
+                className="h-9 border-line bg-surface"
+                aria-label="Estado"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as "ALL" | CustomerStatus)}
+              >
+                <option value="ALL">Todos los Estados</option>
+                <option value="ACTIVO">Activo</option>
+                <option value="INACTIVO">Inactivo</option>
+                <option value="BLOQUEADO">Bloqueado</option>
+              </Select>
+            </div>
+
+            {/* Filtro por Tipo de Cliente */}
+            <div>
+              <Select
+                className="h-9 border-line bg-surface"
+                aria-label="Tipo de cliente"
+                value={typeFilter}
+                onChange={(e) => setTypeFilter(e.target.value as "ALL" | CustomerType)}
+              >
+                <option value="ALL">Todos los Tipos</option>
+                <option value="PERSONA_NATURAL">Persona Natural</option>
+                <option value="EMPRESA">Empresa</option>
+              </Select>
+            </div>
+
+            {/* Filtro por Categoría Comercial */}
+            <div>
+              <Select
+                className="h-9 border-line bg-surface"
+                aria-label="Categoría comercial"
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value as "ALL" | CommercialCategory)}
+              >
+                <option value="ALL">Todas las Categorías</option>
+                <option value="REGULAR">Regular</option>
+                <option value="VIP">VIP</option>
+                <option value="MAYORISTA">Mayorista</option>
+                <option value="MINORISTA">Minorista</option>
+                <option value="CORPORATIVO">Corporativo</option>
+              </Select>
+            </div>
           </div>
 
-          {/* Filtro por Estado */}
-          <div>
-            <Select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as "ALL" | CustomerStatus)}
-            >
-              <option value="ALL">Todos los Estados</option>
-              <option value="ACTIVO">Activo</option>
-              <option value="INACTIVO">Inactivo</option>
-              <option value="BLOQUEADO">Bloqueado</option>
-            </Select>
-          </div>
-
-          {/* Filtro por Tipo de Cliente */}
-          <div>
-            <Select
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value as "ALL" | CustomerType)}
-            >
-              <option value="ALL">Todos los Tipos</option>
-              <option value="PERSONA_NATURAL">Persona Natural</option>
-              <option value="EMPRESA">Empresa</option>
-            </Select>
-          </div>
-
-          {/* Filtro por Categoría Comercial */}
-          <div>
-            <Select
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value as "ALL" | CommercialCategory)}
-            >
-              <option value="ALL">Todas las Categorías</option>
-              <option value="REGULAR">Regular</option>
-              <option value="VIP">VIP</option>
-              <option value="MAYORISTA">Mayorista</option>
-              <option value="MINORISTA">Minorista</option>
-              <option value="CORPORATIVO">Corporativo</option>
-            </Select>
-          </div>
-        </div>
-
-        {hasActiveFilters && (
-          <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-600">
-            <span className="flex items-center gap-1">
-              <Filter className="h-3.5 w-3.5 text-blue-600" /> Filtros activos aplicados
-            </span>
-            <Button
-              variant="ghost"
-              onClick={resetFilters}
-              className="h-8 px-2 text-xs text-slate-600 hover:text-slate-900"
-            >
-              <RotateCcw className="mr-1 h-3.5 w-3.5" /> Limpiar Filtros
-            </Button>
-          </div>
-        )}
-      </section>
-
-      {/* Main Table */}
-      <section className="space-y-4">
+          {hasActiveFilters && (
+            <div className="flex items-center justify-between border-t border-slate-100 pt-2 text-xs text-slate-600">
+              <span className="flex items-center gap-1">
+                <Filter className="h-3.5 w-3.5 text-primary" /> Filtros activos aplicados
+              </span>
+              <Button
+                variant="ghost"
+                onClick={resetFilters}
+                className="h-8 px-2 text-xs text-slate-600 hover:text-slate-900"
+              >
+                <RotateCcw className="mr-1 h-3.5 w-3.5" /> Limpiar Filtros
+              </Button>
+            </div>
+          )}
+        </PanelHeader>
+        <p
+          role="status"
+          className="border-b border-line bg-surface-muted px-4 pb-3 text-sm text-muted"
+        >
+          Mostrando {customers.length} de {pagination.total} clientes
+        </p>
         <CustomerTable
           customers={customers}
           onView={handleOpenDetailModal}
@@ -217,32 +222,8 @@ export const CustomersPage = () => {
           onDelete={handleOpenDeleteModal}
         />
 
-        {/* Paginación */}
-        <div className="flex flex-col gap-3 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
-          <span>
-            Mostrando <strong>{customers.length}</strong> de <strong>{pagination.total}</strong> clientes
-          </span>
-          <div className="flex items-center gap-1.5 self-end sm:gap-2 sm:self-auto">
-            <Button
-              variant="ghost"
-              disabled={pagination.page === 1}
-              onClick={() => pagination.setPage(pagination.page - 1)}
-            >
-              <ChevronLeft className="h-4 w-4 mr-1" /> Anterior
-            </Button>
-            <span className="whitespace-nowrap font-medium text-slate-700 px-2 py-1 bg-slate-100 rounded text-xs">
-              Página {pagination.page} de {pagination.pageCount}
-            </span>
-            <Button
-              variant="ghost"
-              disabled={pagination.page === pagination.pageCount}
-              onClick={() => pagination.setPage(pagination.page + 1)}
-            >
-              Siguiente <ChevronRight className="h-4 w-4 ml-1" />
-            </Button>
-          </div>
-        </div>
-      </section>
+        <TablePagination {...pagination} />
+      </Panel>
 
       {/* Formulario Modal (Registro / Edición) */}
       <CustomerFormModal
