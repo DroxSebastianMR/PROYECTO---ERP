@@ -143,6 +143,8 @@ model Company {
   cashSessions CashSession[]
   cashMovements CashMovement[]
   accessRoles AccessRole[]
+  posCatalogChanges PosCatalogChange[]
+  cloudCashMovements CloudCashMovement[]
 }
 
 model User {
@@ -174,6 +176,7 @@ model User {
   cashCounts        CashCount[]
   cashMovements     CashMovement[]
   directPermissions UserPermission[]
+  accessRoleAssignment UserAccessRole?
   passwordResetTokens PasswordResetToken[]
   @@index([companyId, isActive])
 }
@@ -284,6 +287,7 @@ model CloudCashOpening {
   receivedAt       DateTime @default(now())
   closedAt         DateTime?
   closeEventId     String?  @unique @db.Uuid
+  movements        CloudCashMovement[]
 
   @@index([companyId, openedAt])
 }
@@ -863,6 +867,7 @@ model AccessRole {
   updatedAt   DateTime     @updatedAt
   company     Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
   permissions AccessRolePermission[]
+  users UserAccessRole[]
   @@unique([companyId, code])
   @@unique([companyId, name])
   @@index([companyId, isActive])
@@ -965,4 +970,34 @@ model CustomerSyncChange {
   payload    Json
 
   @@index([companyId, sequence])
+}
+
+model UserAccessRole {
+  userId       String @id @db.Uuid
+  accessRoleId String @db.Uuid
+  user         User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessRole   AccessRole @relation(fields: [accessRoleId], references: [id], onDelete: Restrict)
+
+  @@index([accessRoleId])
+}
+
+model PosCatalogChange {
+  sequence  BigInt @id @default(autoincrement())
+  companyId String @db.Uuid
+  payload   Json
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, sequence])
+}
+
+model CloudCashMovement {
+  id String @id @db.Uuid
+  companyId String @db.Uuid
+  cashSessionId String @db.Uuid
+  createdAt DateTime
+  snapshot Json
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  opening CloudCashOpening @relation(fields: [cashSessionId], references: [cashSessionId], onDelete: Cascade)
+
+  @@index([companyId, createdAt])
 }

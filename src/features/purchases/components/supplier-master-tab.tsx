@@ -1,11 +1,16 @@
+import { Select } from "@/components/ui/select";
+import { TablePagination } from "@/components/ui/table-pagination";
+import { TABLE_PAGE_SIZE } from "@/lib/table-pagination";
+import { ModuleHeader } from "@/components/ui/module-header";
 import { DataTable } from "@/components/ui/data-table";
 import { RowActions } from "@/components/ui/row-actions";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { SearchInput } from "@/components/ui/search-input";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Building2, Edit3, Plus, Power, Trash2 } from "lucide-react";
+import { Edit3, Plus, Power, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DetailSheet } from "@/components/ui/detail-sheet";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { purchaseService } from "@/features/purchases/services/purchase.service";
@@ -17,6 +22,8 @@ const emptyForm: SupplierInput = { businessName: "", paymentTermsDays: 30 };
 export const SupplierMasterTab = () => {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("ALL");
+  const [page, setPage] = useState(1);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Supplier | null>(null);
   const [deleting, setDeleting] = useState<Supplier | null>(null);
@@ -56,6 +63,7 @@ export const SupplierMasterTab = () => {
   const suppliers = useMemo(
     () =>
       (query.data ?? []).filter((supplier) => {
+        if (status !== "ALL" && supplier.isActive !== (status === "ACTIVE")) return false;
         const value = search.trim().toLowerCase();
         return (
           !value ||
@@ -70,8 +78,11 @@ export const SupplierMasterTab = () => {
             .some((field) => field!.toLowerCase().includes(value))
         );
       }),
-    [query.data, search],
+    [query.data, search, status],
   );
+  const pageCount = Math.max(1, Math.ceil(suppliers.length / TABLE_PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const rows = suppliers.slice((currentPage - 1) * TABLE_PAGE_SIZE, currentPage * TABLE_PAGE_SIZE);
   const closeForm = () => {
     setFormOpen(false);
     setEditing(null);
@@ -120,39 +131,47 @@ export const SupplierMasterTab = () => {
 
   return (
     <>
-      <Panel className="mt-4">
-        <div className="flex flex-col gap-4 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-          <div className="flex gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-blue-600">
-              <Building2 className="h-5 w-5" />
-            </span>
-            <div>
-              <h2 className="font-bold text-slate-900">Proveedores</h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Administra los proveedores disponibles para registrar compras.
-              </p>
-            </div>
-          </div>
-          <Button onClick={openCreate} className="gap-2 self-start sm:self-auto">
-            <Plus className="h-4 w-4" /> Nuevo proveedor
-          </Button>
-        </div>
+      <ModuleHeader
+        title="Proveedores"
+        description="Administra los proveedores disponibles para registrar compras."
+      >
+        <Button onClick={openCreate} className="h-9 gap-2 bg-primary hover:bg-primary-deep">
+          <Plus className="size-4" aria-hidden="true" /> Nuevo proveedor
+        </Button>
+      </ModuleHeader>
+      <Panel>
         <PanelHeader className="justify-between border-b-0">
           <div className="w-full sm:w-80">
             <SearchInput
               aria-label="Buscar proveedores"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
               placeholder="Buscar por código, RUC o proveedor…"
             />
           </div>
-          <p className="text-sm text-muted">
+          <Select
+            aria-label="Estado del proveedor"
+            value={status}
+            className="h-9 border-line bg-surface sm:w-48"
+            onChange={(event) => {
+              setStatus(event.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="ALL">Todos los estados</option>
+            <option value="ACTIVE">Activos</option>
+            <option value="INACTIVE">Inactivos</option>
+          </Select>
+          <p className="text-sm text-muted sm:ml-auto">
             {activeCount} activos de {query.data?.length ?? 0}
           </p>
         </PanelHeader>
         <DataTable
           label="Proveedores"
-          rows={suppliers}
+          rows={rows}
           rowKey={(supplier) => supplier.id}
           emptyMessage={
             query.isLoading ? "Cargando proveedores…" : "No se encontraron proveedores."
@@ -220,7 +239,12 @@ export const SupplierMasterTab = () => {
                 <RowActions
                   label={`Acciones de ${supplier.businessName}`}
                   actions={[
-                    { label: "Editar proveedor", icon: Edit3, onSelect: () => openEdit(supplier) },
+                    {
+                      label: "Editar proveedor",
+                      inline: true,
+                      icon: Edit3,
+                      onSelect: () => openEdit(supplier),
+                    },
                     {
                       label: supplier.isActive ? "Desactivar" : "Activar",
                       icon: Power,
@@ -238,25 +262,18 @@ export const SupplierMasterTab = () => {
             },
           ]}
         />
+        <TablePagination
+          page={currentPage}
+          pageCount={pageCount}
+
+          setPage={setPage}
+        />
       </Panel>
-      <Dialog
-        isOpen={formOpen}
+      <DetailSheet
+        open={formOpen}
         onClose={closeForm}
+        dismissible={!save.isPending}
         title={editing ? "Editar proveedor" : "Nuevo proveedor"}
-        description={
-          editing
-            ? "Actualiza los datos comerciales manteniendo su historial de compras."
-            : "Registra un proveedor. El código interno se generará automáticamente."
-        }
-        maxWidth="2xl"
-        headerClassName="bg-gradient-to-r from-blue-700 to-indigo-700"
-        titleClassName="text-white"
-        descriptionClassName="text-blue-100"
-        headerIcon={
-          <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/20 bg-white/10 text-white">
-            <Building2 className="h-5 w-5" />
-          </span>
-        }
       >
         <form onSubmit={submit} className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -332,7 +349,7 @@ export const SupplierMasterTab = () => {
             </Button>
           </div>
         </form>
-      </Dialog>
+      </DetailSheet>
       <Dialog
         isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}

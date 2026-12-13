@@ -9,6 +9,7 @@ export const DetailSheet = ({
   onClose,
   title,
   titleAside,
+  dismissible = true,
   footer,
   children,
 }: {
@@ -16,6 +17,7 @@ export const DetailSheet = ({
   onClose: () => void;
   title: string;
   titleAside?: ReactNode;
+  dismissible?: boolean;
   footer?: ReactNode;
   children: ReactNode;
 }) => {
@@ -32,6 +34,9 @@ export const DetailSheet = ({
     <dialog
       ref={dialog}
       onClose={onClose}
+      onCancel={(event) => {
+        if (!dismissible) event.preventDefault();
+      }}
       aria-labelledby={titleId}
       className="detail-sheet overflow-hidden border-l border-line bg-surface-muted p-0 text-ink shadow-xl"
     >
@@ -46,6 +51,7 @@ export const DetailSheet = ({
           <form method="dialog">
             <Button
               type="submit"
+              disabled={!dismissible}
               variant="ghost"
               aria-label="Cerrar detalle"
               className="size-9 p-0"

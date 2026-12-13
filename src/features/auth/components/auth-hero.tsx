@@ -1,4 +1,3 @@
-import { Package, ReceiptText, WalletCards } from "lucide-react";
 import { ClientyMark } from "@/components/ui/clienty-mark";
 
 export const AuthHero = () => (
@@ -9,14 +8,9 @@ export const AuthHero = () => (
         <ClientyMark className="size-7 shrink-0 text-sidebar-icon" />
         <span className="font-heading text-lg font-semibold tracking-tight">Clienty <span className="font-primary text-sm font-medium text-sidebar-muted">S.A.C.</span></span>
       </div>
-      <div className="hidden max-w-sm space-y-5 lg:block">
-        <h2 className="text-balance font-heading text-2xl font-bold tracking-tight">Control operativo para ventas, caja e inventario.</h2>
-        <ul className="space-y-3 border-t border-sidebar-border pt-5 text-sm text-sidebar-ink">
-          <li className="flex items-center gap-3"><WalletCards className="size-[18px] shrink-0 text-sidebar-icon" aria-hidden="true" />Consulta de ventas y turnos de caja</li>
-          <li className="flex items-center gap-3"><Package className="size-[18px] shrink-0 text-sidebar-icon" aria-hidden="true" />Catálogo unificado y control de stock</li>
-          <li className="flex items-center gap-3"><ReceiptText className="size-[18px] shrink-0 text-sidebar-icon" aria-hidden="true" />Consulta de comprobantes y reportes</li>
-        </ul>
-      </div>
+      <h2 className="hidden max-w-sm text-balance font-heading text-2xl font-bold tracking-tight lg:block">
+        Control operativo para ventas, caja e inventario.
+      </h2>
       <p className="hidden text-xs text-sidebar-ink lg:block">© {new Date().getFullYear()} Clienty S.A.C.</p>
     </div>
   </aside>

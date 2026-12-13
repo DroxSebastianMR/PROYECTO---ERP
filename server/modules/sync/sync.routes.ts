@@ -63,11 +63,28 @@ const customerCreatedEvent = z.strictObject({
   version: z.literal(1),
   payload: customerCreationPayload,
 });
+const cashMovementEvent = z.strictObject({
+  id: uuid,
+  type: z.literal("local_cash_movement"),
+  version: z.literal(1),
+  payload: z.strictObject({
+    companyId: uuid,
+    cashSessionId: uuid,
+    movementId: uuid,
+    type: z.enum(["INCOME", "EXPENSE"]),
+    description: z.string().min(3).max(250),
+    amount: z.string().regex(/^\d{1,10}\.\d{2}$/).refine((amount) => Number(amount) > 0),
+    paymentMethod: z.enum(["CASH", "BANK_TRANSFER", "CARD", "YAPE_PLIN"]),
+    createdAt: z.iso.datetime(),
+    user: z.string().min(1).max(120),
+  }),
+});
 const syncEvent = z.discriminatedUnion("type", [
   openingEvent,
   closingEvent,
   saleCreatedEvent,
   customerCreatedEvent,
+  cashMovementEvent,
 ]);
 
 const syncBatch = z
@@ -75,6 +92,7 @@ const syncBatch = z
     version: z.literal(1),
     events: z.array(z.unknown()).max(100),
     customerCursor: customerCursor.optional(),
+    catalogCursor: customerCursor.optional(),
     includeUserDirectory: z.boolean().optional(),
   })
   .refine(({ events, customerCursor }) => events.length > 0 || customerCursor !== undefined);
@@ -143,6 +161,31 @@ async function processEvent(
       select: { closeEventId: true },
     });
     if (!known) throw new SyncError(Code.SYNC_EVENT_CONFLICT);
+    return { status: Status.OK };
+  }
+
+  if (event.type === "local_cash_movement") {
+    const { companyId, cashSessionId, movementId, createdAt } = event.payload;
+    const opening = await prisma.cloudCashOpening.findFirst({
+      where: { companyId, cashSessionId },
+      select: { openedAt: true, closedAt: true },
+    });
+    if (!opening) throw new SyncError(Code.SYNC_OPENING_PENDING);
+    const occurredAt = new Date(createdAt);
+    if (occurredAt < opening.openedAt || (opening.closedAt && occurredAt > opening.closedAt))
+      throw new SyncError(Code.SYNC_INVALID_EVENT);
+    const snapshot = JSON.stringify(event.payload);
+    const inserted = await prisma.$executeRaw`
+      INSERT INTO "CloudCashMovement" ("id", "companyId", "cashSessionId", "createdAt", "snapshot")
+      VALUES (${movementId}::uuid, ${companyId}::uuid, ${cashSessionId}::uuid, ${occurredAt}, ${snapshot}::jsonb)
+      ON CONFLICT ("id") DO NOTHING
+    `;
+    if (inserted) return { status: Status.CREATED };
+    const [known] = await prisma.$queryRaw<{ matches: boolean }[]>`
+      SELECT "snapshot" = ${snapshot}::jsonb AS "matches"
+      FROM "CloudCashMovement" WHERE "id" = ${movementId}::uuid AND "companyId" = ${companyId}::uuid
+    `;
+    if (!known?.matches) throw new SyncError(Code.SYNC_EVENT_CONFLICT);
     return { status: Status.OK };
   }
 
@@ -249,11 +292,14 @@ syncEventRouter.post(
         orderBy: { sequence: "asc" },
         take: 100,
       });
-      const directory = batch.data.includeUserDirectory ? await listDeviceUsers(config.companyId) : undefined;
+      const directory = batch.data.includeUserDirectory ? await listDeviceUsers(config.companyId, request.get("X-Clienty-User-Directory") === "2") : undefined;
+      const catalogChanges = batch.data.catalogCursor === undefined ? undefined :
+        await prisma.$queryRaw<{ sequence: string; payload: unknown }[]>`SELECT "sequence"::text, "payload" FROM "PosCatalogChange" WHERE "companyId" = ${config.companyId}::uuid AND "sequence" > ${BigInt(batch.data.catalogCursor)} ORDER BY "sequence" LIMIT 100`;
       if (directory) response.set("Cache-Control", "no-store");
       return response.json({
         results,
         ...(directory ? { userDirectory: directory } : {}),
+        ...(catalogChanges ? { catalog: { companyId: config.companyId, changes: catalogChanges } } : {}),
         customerChanges: changes.map(({ sequence, payload }) => ({
           sequence: sequence.toString(),
           payload,
