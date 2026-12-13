@@ -61,14 +61,17 @@ const toPayload = (input: CreateProductInput | UpdateProductInput) => ({
   presentation: input.presentation || null,
   purchasePrice: input.costPrice || null,
   salePrice: input.salePrice,
-  wholesalePrice: input.wholesalePrice || null,
-  wholesaleMinQuantity: input.wholesaleMinQuantity || null,
+  ...(input.wholesalePrice !== undefined ? { wholesalePrice: input.wholesalePrice } : {}),
+  ...(input.wholesaleMinQuantity !== undefined
+    ? { wholesaleMinQuantity: input.wholesaleMinQuantity }
+    : {}),
   taxTreatment: input.taxTreatment ?? "TAXED",
   imageUrl: input.imageUrl || null,
   description: input.description || null,
   initialStock: input.initialStock,
   minStock: input.minStock,
-  presentations: input.presentations ?? [],
+  // An omitted field leaves previously recorded presentations intact.
+  ...(input.presentations !== undefined ? { presentations: input.presentations } : {}),
 });
 
 export interface BarcodeAvailability {
@@ -136,7 +139,9 @@ export const productService = {
       totalProducts: products.length,
       totalCategories: new Set(products.map((product) => product.category)).size,
       activeProducts: products.filter((product) => product.isActive).length,
-      lowStockProducts: products.filter((product) => product.isActive && product.totalStock <= product.minStock).length,
+      lowStockProducts: products.filter(
+        (product) => product.isActive && product.totalStock <= product.minStock,
+      ).length,
       inactiveProducts: products.filter((product) => !product.isActive).length,
     };
   },

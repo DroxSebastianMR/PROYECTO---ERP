@@ -1,7 +1,8 @@
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Download, Eye } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { RowActionButton } from "@/components/ui/row-actions";
 import { DataTable } from "@/components/ui/data-table";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { CashSessionAudit } from "@/features/cash/components/cash-session-audit";
@@ -92,15 +93,12 @@ export const CashSessionHistory = ({ history }: { history: CashSession[] }) => {
             label: "Acciones",
             align: "right",
             render: (turn) => (
-              <Button
-                type="button"
-                variant="ghost"
-                aria-label={`Ver detalle del turno de ${dateTime(turn.openedAt)}`}
-                onClick={() => setSelectedSession(turn.id)}
-                className="size-8 p-0 text-muted hover:bg-surface-muted hover:text-primary"
-              >
-                <Eye className="size-4" aria-hidden="true" />
-              </Button>
+              <RowActionButton
+                primary
+                icon={Eye}
+                label={"Ver detalle del turno de " + dateTime(turn.openedAt)}
+                onSelect={() => setSelectedSession(turn.id)}
+              />
             ),
           },
         ]}

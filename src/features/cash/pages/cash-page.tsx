@@ -1,3 +1,4 @@
+import { useUrlSection } from "@/app/router/hooks/use-url-section";
 import { useState } from "react";
 import { ArrowLeftRight, DoorOpen, LockKeyholeOpen } from "lucide-react";
 import { CashMovementsTab } from "@/features/cash/components/cash-movements-tab";
@@ -18,7 +19,10 @@ const tabs: Array<{ id: CashTab; label: string; icon: typeof LockKeyholeOpen }> 
 
 export const CashPage = () => {
   const toast = useToast();
-  const [activeTab, setActiveTab] = useState<CashTab>("session");
+  const [activeTab, setActiveTab] = useUrlSection<CashTab>(
+    tabs[0].id,
+    tabs.map(({ id }) => id),
+  );
   const [isOpeningDrawer, setIsOpeningDrawer] = useState(false);
   const cash = useCash();
 

@@ -45,7 +45,8 @@ cashRouter.get("/current", async (req, res, next) => {
 });
 cashRouter.get("/history", async (req, res, next) => {
   try {
-    res.json(await cashService.history(companyId(req as AuthenticatedRequest)));
+    const day = z.iso.date().optional().parse(req.query.date);
+    res.json(await cashService.history(companyId(req as AuthenticatedRequest), day));
   } catch (e) {
     fail(e, res, next);
   }

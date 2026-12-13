@@ -16,22 +16,18 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import type { Customer, CustomerStatus } from "@/features/customers/types/customer.types";
+import type { Customer } from "@/features/customers/types/customer.types";
 
 interface CustomerDetailModalProps {
   isOpen: boolean;
   customer: Customer | null;
   onClose: () => void;
-  onChangeStatus: (customer: Customer, newStatus: CustomerStatus) => void;
-  onEdit: (customer: Customer) => void;
 }
 
 export const CustomerDetailModal = ({
   isOpen,
   customer,
   onClose,
-  onChangeStatus,
-  onEdit,
 }: CustomerDetailModalProps) => {
   const [activeTab, setActiveTab] = useState<"generales" | "resumen" | "historial">("generales");
 
@@ -87,31 +83,6 @@ export const CustomerDetailModal = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-end sm:self-center">
-            <Button
-              onClick={() => onEdit(customer)}
-              className="border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs h-8 px-3"
-            >
-              Editar Ficha
-            </Button>
-            {customer.status === "ACTIVO" ? (
-              <Button
-                variant="ghost"
-                onClick={() => onChangeStatus(customer, "INACTIVO")}
-                className="text-slate-600 hover:text-slate-900 text-xs h-8 px-3"
-              >
-                Inactivar
-              </Button>
-            ) : (
-              <Button
-                variant="ghost"
-                onClick={() => onChangeStatus(customer, "ACTIVO")}
-                className="text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50 text-xs h-8 px-3"
-              >
-                Activar
-              </Button>
-            )}
-          </div>
         </div>
 
         {/* Navigation Tabs */}

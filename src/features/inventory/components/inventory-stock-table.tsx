@@ -1,19 +1,21 @@
 import { DataTable } from "@/components/ui/data-table";
 import { SlidersHorizontal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { RowActionButton } from "@/components/ui/row-actions";
 import type { WarehouseStockItem } from "@/features/inventory/types/inventory.types";
 
 interface InventoryStockTableProps {
   stocks: WarehouseStockItem[];
   onAdjust: (item: WarehouseStockItem) => void;
   canAdjust?: boolean;
+  showWarehouse?: boolean;
 }
 
 export const InventoryStockTable = ({
   stocks,
   onAdjust,
   canAdjust = true,
+  showWarehouse = false,
 }: InventoryStockTableProps) => {
   return (
     <DataTable
@@ -37,8 +39,11 @@ export const InventoryStockTable = ({
           className: "font-semibold text-ink",
           render: (item) => item.productName,
         },
+        ...(showWarehouse
+          ? [{ label: "Almacén", render: (item: WarehouseStockItem) => item.warehouseName }]
+          : []),
         {
-          label: "Almacén principal",
+          label: "Existencia",
           align: "right",
           className: "whitespace-nowrap font-bold text-ink",
           render: (item) => (
@@ -98,19 +103,16 @@ export const InventoryStockTable = ({
         ...(canAdjust
           ? [
               {
-                label: "Acción",
+                label: "Acciones",
                 align: "right" as const,
                 className: "whitespace-nowrap",
                 render: (item: WarehouseStockItem) => (
-                  <Button
-                    onClick={() => onAdjust(item)}
-                    variant="ghost"
-                    size="default"
-                    className="h-8 border border-blue-100 px-2.5 text-xs text-blue-600 hover:bg-blue-50"
-                  >
-                    <SlidersHorizontal className="mr-1 h-3.5 w-3.5" />
-                    Ajustar
-                  </Button>
+                  <RowActionButton
+                    primary
+                    icon={SlidersHorizontal}
+                    label={"Ajustar " + item.productName}
+                    onSelect={() => onAdjust(item)}
+                  />
                 ),
               },
             ]

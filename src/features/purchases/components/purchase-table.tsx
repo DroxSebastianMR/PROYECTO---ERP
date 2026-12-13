@@ -73,15 +73,26 @@ export const PurchaseTable = ({ purchases, onView, onEdit }: PurchaseTableProps)
           render: (purchase) => new Date(purchase.createdAt).toLocaleDateString("es-PE"),
         },
         {
-          label: "Acción",
+          label: "Acciones",
           align: "right",
           className: "whitespace-nowrap",
           render: (purchase) => (
             <RowActions
               label={`Acciones de ${purchase.number}`}
               actions={[
-                { label: "Ver detalle", icon: Eye, onSelect: () => onView(purchase) },
-                { label: "Editar compra", icon: FilePenLine, onSelect: () => onEdit(purchase) },
+                {
+                  label: "Ver detalle",
+                  inline: true,
+                  primary: true,
+                  icon: Eye,
+                  onSelect: () => onView(purchase),
+                },
+                {
+                  label: "Editar compra",
+                  inline: true,
+                  icon: FilePenLine,
+                  onSelect: () => onEdit(purchase),
+                },
               ]}
             />
           ),

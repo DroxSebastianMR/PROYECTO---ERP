@@ -238,9 +238,24 @@ export const cashService = {
   ) {
     const session = await this.current(companyId);
     if (!session) throw new CashError("Debe abrir una caja antes de registrar movimientos.", 409);
-    return prisma.cashMovement.create({
-      data: { companyId, cashSessionId: session.id, userId, ...input },
-      include: { user: { select: { fullName: true } } },
+    return prisma.$transaction(async (tx) => {
+      const movement = await tx.cashMovement.create({
+        data: { companyId, cashSessionId: session.id, userId, ...input },
+        include: { user: { select: { fullName: true } } },
+      });
+      await tx.syncOutboxEvent.create({
+        data: {
+          type: "local_cash_movement",
+          aggregateId: movement.id,
+          payload: {
+            companyId, cashSessionId: session.id, movementId: movement.id,
+            type: input.type, description: movement.description, amount: movement.amount.toFixed(2),
+            paymentMethod: movement.paymentMethod, createdAt: movement.createdAt.toISOString(),
+            user: movement.user.fullName,
+          },
+        },
+      });
+      return movement;
     });
   },
   async open(
@@ -349,12 +364,19 @@ export const cashService = {
       throw error;
     }
   },
-  history(companyId: string) {
+  history(companyId: string, day?: string) {
+    const start = day ? new Date(day + "T00:00:00-05:00") : undefined;
+    const end = start ? new Date(start.getTime() + 86_400_000) : undefined;
     return prisma.cashSession.findMany({
-      where: { companyId },
+      where: {
+        companyId,
+        ...(start && end
+          ? { openedAt: { lt: end }, OR: [{ closedAt: null }, { closedAt: { gte: start } }] }
+          : {}),
+      },
       include: sessionInclude,
       orderBy: { openedAt: "desc" },
-      take: 50,
+      ...(day ? {} : { take: 50 }),
     });
   },
 };

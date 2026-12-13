@@ -1,12 +1,23 @@
+import { useProductEditor } from "@/features/products/hooks/use-product-editor";
+import { PATHS } from "@/app/router/constants/paths";
+import { can } from "@/lib/access-control";
+import type { Product } from "@/features/products/types/product.types";
 import { ModuleHeader } from "@/components/ui/module-header";
 import { RefreshCw, Plus } from "lucide-react";
-import { useSearchParams } from "react-router-dom";
+import {
+  generatePath,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { CatalogMasterTab } from "@/features/products/components/catalog-master-tab";
 import { useProducts } from "@/features/products/hooks/use-products";
 import { ProductMetricsSummary } from "@/features/products/components/product-metrics-summary";
 import { ProductFilterBar } from "@/features/products/components/product-filter-bar";
 import { ProductTable } from "@/features/products/components/product-table";
-import { ProductFormModal } from "@/features/products/components/product-form-modal";
+import { ProductForm } from "@/features/products/components/product-form";
 import { ProductDetailModal } from "@/features/products/components/product-detail-modal";
 import { Panel } from "@/components/ui/panel";
 import { TablePagination } from "@/components/ui/table-pagination";
@@ -19,20 +30,22 @@ import { getProductNavigation } from "./product-navigation";
 export const ProductsPage = () => {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
+  const { productId } = useParams();
+  const { search } = useLocation();
+  const navigate = useNavigate();
+  const editor = useProductEditor(Boolean(productId));
+  const canManage = can(user ?? undefined, "products.catalog.manage");
   const {
     products,
+    allProducts,
     isLoading,
     error,
     filters,
     setFilters,
     categories,
-    measurementUnits,
     metrics,
     pagination,
     // Modals
-    isFormOpen,
-    setIsFormOpen,
-    editingProduct,
     isDetailOpen,
     setIsDetailOpen,
     selectedProduct,
@@ -41,25 +54,34 @@ export const ProductsPage = () => {
     deletingProduct,
     isSubmitting,
     // Actions
-    handleOpenCreateModal,
-    handleOpenEditModal,
     handleOpenDetailModal,
     handleOpenDeleteModal,
-    handleSaveProduct,
-    handleCreateMeasurementUnit,
     handleToggleStatus,
     handleDeleteProduct,
   } = useProducts();
 
-  const { tabs, current } = getProductNavigation(user ?? undefined, params.get("seccion"));
-  const currentTab = current?.id;
+  const { tabs, current } = getProductNavigation(
+    user ?? undefined,
+    params.get("section") ?? params.get("seccion"),
+  );
+  const currentTab =
+    productId && tabs.some(({ id }) => id === "products") ? "products" : current?.id;
+  const editingProduct = productId ? allProducts.find(({ id }) => id === productId) : undefined;
+  const closeEditor = () => navigate({ pathname: PATHS.APP.PRODUCTS, search }, { replace: true });
+  const openEditor = (product: Product) => {
+    setIsDetailOpen(false);
+    navigate({ pathname: generatePath(PATHS.APP.EDIT_PRODUCT, { productId: product.id }), search });
+  };
+  if (productId && !isLoading && !error && !editingProduct) {
+    return <Navigate to={{ pathname: PATHS.APP.PRODUCTS, search }} replace />;
+  }
 
   return (
     <div className="p-4 sm:p-[var(--erp-page-gutter)]">
       <ModuleHeader title="Productos" description="Catálogo y control de inventario.">
-        {currentTab === "products" && (
+        {currentTab === "products" && canManage && (
           <Button
-            onClick={handleOpenCreateModal}
+            onClick={() => navigate({ pathname: PATHS.APP.NEW_PRODUCT, search })}
             className="h-9 gap-2 bg-primary hover:bg-primary hover:brightness-90"
           >
             <Plus className="size-4" aria-hidden="true" />
@@ -75,8 +97,9 @@ export const ProductsPage = () => {
           onChange={(id) =>
             setParams((previous) => {
               const next = new URLSearchParams(previous);
-              if (id === "products") next.delete("seccion");
-              else next.set("seccion", id);
+              next.delete("seccion");
+              if (id === "products") next.delete("section");
+              else next.set("section", id);
               return next;
             })
           }
@@ -115,9 +138,9 @@ export const ProductsPage = () => {
                 <ProductTable
                   products={products}
                   onView={handleOpenDetailModal}
-                  onEdit={handleOpenEditModal}
-                  onToggleStatus={handleToggleStatus}
-                  onDelete={handleOpenDeleteModal}
+                  onEdit={canManage ? openEditor : undefined}
+                  onToggleStatus={canManage ? handleToggleStatus : undefined}
+                  onDelete={canManage ? handleOpenDeleteModal : undefined}
                 />
                 <TablePagination {...pagination} />
               </Panel>
@@ -126,24 +149,33 @@ export const ProductsPage = () => {
         </div>
       )}
 
-      {/* Modal 1: Form Modal (Create / Edit) */}
-      <ProductFormModal
-        isOpen={isFormOpen}
-        onClose={() => setIsFormOpen(false)}
-        onSubmit={handleSaveProduct}
-        product={editingProduct}
-        categories={categories}
-        measurementUnits={measurementUnits}
-        onCreateMeasurementUnit={handleCreateMeasurementUnit}
-        isSubmitting={isSubmitting}
-      />
+      {productId && editor.error && (
+        <p role="alert" className="mt-4 text-sm text-danger">
+          {editor.error.message}
+        </p>
+      )}
+      {editingProduct && !editor.isLoading && !editor.error && (
+        <ProductForm
+          key={editingProduct.id}
+          product={editingProduct}
+          onClose={closeEditor}
+          onSubmit={async (input) => {
+            await editor.handleSaveProduct(input);
+            closeEditor();
+          }}
+          categories={editor.categories}
+          measurementUnits={editor.measurementUnits}
+          onCreateMeasurementUnit={editor.handleCreateMeasurementUnit}
+          isSubmitting={editor.isSubmitting}
+        />
+      )}
 
       {/* Modal 2: Product Detail Modal */}
       <ProductDetailModal
         isOpen={isDetailOpen}
         onClose={() => setIsDetailOpen(false)}
         product={selectedProduct}
-        onEdit={handleOpenEditModal}
+        onEdit={openEditor}
       />
 
       {/* Modal 3: Delete Confirmation Modal */}

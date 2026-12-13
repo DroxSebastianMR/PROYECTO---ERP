@@ -3,9 +3,16 @@ import { createPortal } from "react-dom";
 import { Ellipsis, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-type RowAction = { label: string; icon: LucideIcon; onSelect: () => void; destructive?: boolean };
+type RowAction = {
+  label: string;
+  icon: LucideIcon;
+  onSelect: () => void;
+  destructive?: boolean;
+  inline?: boolean;
+  primary?: boolean;
+};
 
-export const RowActions = ({ label, actions }: { label: string; actions: readonly RowAction[] }) => {
+const RowActionsMenu = ({ label, actions }: { label: string; actions: readonly RowAction[] }) => {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLDivElement>(null);
@@ -41,11 +48,24 @@ export const RowActions = ({ label, actions }: { label: string; actions: readonl
 
   return (
     <>
-      <button ref={trigger} type="button" aria-label={label} aria-expanded="false" aria-controls={id} onClick={positionPopup} className="inline-grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-muted focus-visible:outline-primary">
+      <button
+        ref={trigger}
+        type="button"
+        aria-label={label}
+        aria-expanded="false"
+        aria-controls={id}
+        onClick={positionPopup}
+        className="inline-grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-muted focus-visible:outline-primary"
+      >
         <Ellipsis className="size-4" aria-hidden="true" />
       </button>
       {createPortal(
-        <div ref={popup} id={id} aria-label={label} className="fixed bottom-auto left-auto m-0 hidden w-44 rounded-lg border border-line bg-surface p-1 font-primary text-ink shadow-lg [&:popover-open]:block">
+        <div
+          ref={popup}
+          id={id}
+          aria-label={label}
+          className="fixed bottom-auto left-auto m-0 hidden w-44 rounded-lg border border-line bg-surface p-1 font-primary text-ink shadow-lg [&:popover-open]:block"
+        >
           {actions.map(({ label: actionLabel, icon: Icon, onSelect, destructive }) => (
             <Button
               key={actionLabel}
@@ -58,7 +78,8 @@ export const RowActions = ({ label, actions }: { label: string; actions: readonl
               }}
               className={`flex h-9 w-full justify-start gap-2 px-2 ${destructive ? "text-danger" : "text-ink"}`}
             >
-              <Icon className="size-4" aria-hidden="true" />{actionLabel}
+              <Icon className="size-4" aria-hidden="true" />
+              {actionLabel}
             </Button>
           ))}
         </div>,
@@ -67,3 +88,42 @@ export const RowActions = ({ label, actions }: { label: string; actions: readonl
     </>
   );
 };
+
+export function RowActionButton({
+  label,
+  icon: Icon,
+  onSelect,
+  primary = false,
+}: Pick<RowAction, "label" | "icon" | "onSelect"> & { primary?: boolean }) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      title={label}
+      aria-label={label}
+      onClick={onSelect}
+      className={`size-9 p-0 focus-visible:ring-primary ${primary ? "text-primary hover:bg-primary-soft" : "text-muted hover:bg-surface-muted hover:text-ink"}`}
+    >
+      <Icon className="size-4" aria-hidden="true" />
+    </Button>
+  );
+}
+
+export function RowActions({ label, actions }: { label: string; actions: readonly RowAction[] }) {
+  const menu = actions.filter((action) => !action.inline);
+  return (
+    <div className="flex items-center justify-end gap-1">
+      {actions
+        .filter((action) => action.inline)
+        .map((action) => (
+          <RowActionButton
+            key={action.label}
+            {...action}
+            label={`${action.label} · ${label}`}
+            primary={action.primary}
+          />
+        ))}
+      {menu.length > 0 && <RowActionsMenu label={label} actions={menu} />}
+    </div>
+  );
+}

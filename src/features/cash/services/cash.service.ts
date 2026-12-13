@@ -10,7 +10,10 @@ import type {
 export const cashService = {
   getCurrent: () => httpClient<CurrentCash>("/cash/current"),
   getRegisters: () => httpClient<CashRegister[]>("/cash/registers"),
-  getHistory: () => httpClient<CashSession[]>("/cash/history"),
+  getHistory: (day?: string) =>
+    httpClient<CashSession[]>(
+      day ? "/cash/history?" + new URLSearchParams({ date: day }) : "/cash/history",
+    ),
   getSessionActivity: (id: string) => httpClient<CashSessionActivity>(`/cash/history/${id}`),
   getMovements: () => httpClient<CashMovementsResponse>("/cash/movements"),
   createMovement: (input: {

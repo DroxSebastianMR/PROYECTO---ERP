@@ -48,7 +48,7 @@ export function createApp() {
 
   const authorizeModule = (read: Permission | readonly Permission[], manage: Permission | readonly Permission[] = read) =>
     (request: express.Request, response: express.Response, next: express.NextFunction) =>
-      requirePermission(request.method === "GET" ? read : manage)(request, response, next);
+      requirePermission(["GET", "HEAD"].includes(request.method) ? read : manage)(request, response, next);
 
   protectedRoutes.use(requireAuthentication);
   protectedRoutes.use("/dashboard", authorizeModule("dashboard.access"), dashboardRouter);
@@ -58,9 +58,9 @@ export function createApp() {
   protectedRoutes.use("/purchases", authorizeModule("purchases.access", "purchases.orders.manage"), purchasesRouter);
   protectedRoutes.use("/sales", authorizeModule(["sales.access", "sales.history.access"], "sales.new_sale.create"), salesRouter);
   protectedRoutes.use("/customers", authorizeModule("customers.access", "customers.manage"), customersRouter);
-  protectedRoutes.use("/users", requirePermission("users.manage"), usersRouter);
+  protectedRoutes.use("/users", authorizeModule("users.access", "users.manage"), usersRouter);
   protectedRoutes.use("/notifications", notificationsRouter);
-  protectedRoutes.use("/cash", authorizeModule("cash.access", "cash.sessions.manage"), cashRouter);
+  protectedRoutes.use("/cash", authorizeModule("cash.access", ["cash.sessions.manage", "cash.movements.manage"]), cashRouter);
   protectedRoutes.use("/reports", authorizeModule("reports.access", "reports.export"), reportsRouter);
   app.use("/api", protectedRoutes);
   app.use(

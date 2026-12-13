@@ -13,7 +13,10 @@ export const useCash = () => {
     queryKey: [...KEY, "registers"],
     queryFn: cashService.getRegisters,
   });
-  const history = useQuery({ queryKey: [...KEY, "history"], queryFn: cashService.getHistory });
+  const history = useQuery({
+    queryKey: [...KEY, "history"],
+    queryFn: () => cashService.getHistory(),
+  });
   const movements = useQuery({
     queryKey: [...KEY, "movements"],
     queryFn: cashService.getMovements,
