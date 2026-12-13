@@ -18,6 +18,9 @@ export const customersRouter = Router();
 customersRouter.get("/", async (req, res, next) => { try { res.json(await customersService.list(companyId(req as AuthenticatedRequest))); } catch (error) { fail(error, res, next); } });
 customersRouter.get("/:id", async (req, res, next) => { try { const customer = await customersService.get(companyId(req as AuthenticatedRequest), uuid.parse(req.params.id)); if (!customer) return res.status(404).json({ message: "Cliente no encontrado." }); res.json(customer); } catch (error) { fail(error, res, next); } });
 customersRouter.post("/", async (req, res, next) => { try { res.status(201).json(await customersService.create(companyId(req as AuthenticatedRequest), customerInput.parse(req.body))); } catch (error) { fail(error, res, next); } });
-customersRouter.put("/:id", async (req, res, next) => { try { res.json(await customersService.update(companyId(req as AuthenticatedRequest), uuid.parse(req.params.id), customerInput.partial().parse(req.body))); } catch (error) { fail(error, res, next); } });
-customersRouter.patch("/:id/status", async (req, res, next) => { try { const body = z.object({ status: z.enum(["ACTIVO", "INACTIVO", "BLOQUEADO"]) }).parse(req.body); res.json(await customersService.setStatus(companyId(req as AuthenticatedRequest), uuid.parse(req.params.id), body.status)); } catch (error) { fail(error, res, next); } });
-customersRouter.delete("/:id", async (req, res, next) => { try { await customersService.remove(companyId(req as AuthenticatedRequest), uuid.parse(req.params.id)); res.status(204).send(); } catch (error) { fail(error, res, next); } });
+customersRouter.use((req, res, next) => {
+  if (["PUT", "PATCH", "DELETE"].includes(req.method)) {
+    return res.status(405).json({ message: "Los cambios a clientes existentes se administran en Cloud." });
+  }
+  next();
+});

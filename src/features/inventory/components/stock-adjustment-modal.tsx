@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from "react";
-import { AlertTriangle, Boxes } from "lucide-react";
-import { Dialog } from "@/components/ui/dialog";
+import { useId, useState, type FormEvent } from "react";
+import { AlertTriangle } from "lucide-react";
+import { DetailSheet } from "@/components/ui/detail-sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
@@ -27,11 +27,12 @@ export const StockAdjustmentModal = ({
   isSubmitting,
 }: StockAdjustmentModalProps) => {
   const toast = useToast();
+  const formId = useId();
   const [type, setType] = useState<MovementType>("IN");
   const [quantity, setQuantity] = useState("1");
   const [reason, setReason] = useState("");
 
-  if (!stockItem) return null;
+  if (!stockItem || !isOpen) return null;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -41,29 +42,45 @@ export const StockAdjustmentModal = ({
       return;
     }
 
-    await onSubmit({
-      productId: stockItem.productId,
-      warehouseId: stockItem.warehouseId,
-      type,
-      quantity: qtyNum,
-      reason: reason.trim() || `Ajuste manual (${type}) registrado por operador`,
-    });
+    try {
+      await onSubmit({
+        productId: stockItem.productId,
+        warehouseId: stockItem.warehouseId,
+        type,
+        quantity: qtyNum,
+        reason: reason.trim() || `Ajuste manual (${type}) registrado por operador`,
+      });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se pudo guardar el ajuste.");
+    }
   };
 
   return (
-    <Dialog
-      isOpen={isOpen}
+    <DetailSheet
+      open={isOpen}
       onClose={onClose}
-      title="Ajuste de Inventario"
-      description={`Actualizar unidades de ${stockItem.productName} en ${stockItem.warehouseName}`}
-      maxWidth="md"
-      headerClassName="bg-gradient-to-r from-blue-700 to-indigo-700"
-      titleClassName="text-white"
-      descriptionClassName="text-blue-100"
-      headerIcon={<span className="grid h-10 w-10 place-items-center rounded-xl border border-white/20 bg-white/10 text-white"><Boxes className="h-5 w-5" /></span>}
+      dismissible={!isSubmitting}
+      title="Ajuste de inventario"
+      footer={
+        <div className="ml-auto flex items-center justify-end gap-2">
+          <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
+            Cancelar
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            disabled={isSubmitting}
+            className="bg-primary hover:bg-primary-deep"
+          >
+            {isSubmitting ? "Guardando..." : "Confirmar Ajuste"}
+          </Button>
+        </div>
+      }
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="rounded-lg border border-slate-200/80 bg-slate-50 p-3 text-sm">
+      <form id={formId} onSubmit={handleSubmit} className="space-y-4">
+        <div className="rounded-lg border border-line bg-surface p-3 text-sm">
+          <p className="mb-1 font-semibold">{stockItem.productName}</p>
+          <p className="mb-2 text-muted">{stockItem.warehouseName}</p>
           <div className="flex justify-between text-xs font-medium text-slate-500">
             <span>SKU: {stockItem.sku}</span>
             <span>
@@ -110,16 +127,11 @@ export const StockAdjustmentModal = ({
           />
         </div>
 
-        <div className="rounded-xl border border-amber-100 bg-amber-50 p-3 text-xs leading-5 text-amber-800"><AlertTriangle className="mr-1 inline h-4 w-4" />Cada ajuste genera un movimiento trazable en el Kardex.</div>
-        <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-5">
-          <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
-            Cancelar
-          </Button>
-          <Button type="submit" disabled={isSubmitting} className="min-w-[120px]">
-            {isSubmitting ? "Guardando..." : "Confirmar Ajuste"}
-          </Button>
+        <div className="rounded-xl border border-amber-100 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+          <AlertTriangle className="mr-1 inline h-4 w-4" />
+          Cada ajuste genera un movimiento trazable en el Kardex.
         </div>
       </form>
-    </Dialog>
+    </DetailSheet>
   );
 };

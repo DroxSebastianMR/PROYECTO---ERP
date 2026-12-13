@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Bell, CheckCheck, ChevronRight, Mail, Menu, Plus } from "lucide-react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, matchPath, useLocation, useNavigate } from "react-router-dom";
 import { PATHS } from "@/app/router/constants/paths";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useNotifications } from "@/features/notifications/hooks/use-notifications";
@@ -34,10 +34,20 @@ export const AppHeader = ({ isMenuOpen, onMenuClick }: AppHeaderProps) => {
   const currentModule =
     modules.find(({ path }) => path === pathname) ??
     modules.find(({ path }) => pathname.startsWith(path + "/"));
+  const productBreadcrumb =
+    pathname === PATHS.APP.NEW_PRODUCT
+      ? "Nuevo producto"
+      : matchPath(PATHS.APP.EDIT_PRODUCT, pathname)
+        ? "Editar producto"
+        : undefined;
   const productSection =
     pathname === PATHS.APP.PRODUCTS
-      ? getProductNavigation(user ?? undefined, new URLSearchParams(query).get("seccion")).current
+      ? getProductNavigation(
+          user ?? undefined,
+          new URLSearchParams(query).get("section") ?? new URLSearchParams(query).get("seccion"),
+        ).current
       : undefined;
+  const breadcrumb = productBreadcrumb ?? productSection?.breadcrumb;
   const { notifications, unreadCount, markRead, markAllRead } = useNotifications();
   const [open, setOpen] = useState(false);
   return (
@@ -60,19 +70,16 @@ export const AppHeader = ({ isMenuOpen, onMenuClick }: AppHeaderProps) => {
             <li aria-hidden="true" className="hidden xl:block">
               <ChevronRight className="size-3.5" />
             </li>
-            <li
-              aria-current={productSection ? undefined : "page"}
-              className="truncate font-semibold"
-            >
+            <li aria-current={breadcrumb ? undefined : "page"} className="truncate font-semibold">
               {currentModule.label}
             </li>
-            {productSection && (
+            {breadcrumb && (
               <>
                 <li aria-hidden="true" className="hidden lg:block">
                   <ChevronRight className="size-3.5" />
                 </li>
                 <li aria-current="page" className="hidden truncate font-semibold lg:block">
-                  {productSection.breadcrumb}
+                  {breadcrumb}
                 </li>
               </>
             )}

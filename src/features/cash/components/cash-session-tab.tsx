@@ -1,3 +1,4 @@
+import { downloadCashDayReport } from "@/features/cash/services/cash-day-report.service";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { ChevronDown, LockKeyhole, LockKeyholeOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ type CashSessionTabProps = {
     openingAmount: number;
     notes?: string;
   }) => Promise<unknown>;
-  onClose: (input: { countedAmount: number; notes?: string }) => Promise<unknown>;
+  onClose: (input: { countedAmount: number; notes?: string }) => Promise<CashSession>;
 };
 
 const fieldClass = "h-9 border-line bg-surface";
@@ -41,6 +42,8 @@ export const CashSessionTab = ({
   const [openingAmount, setOpeningAmount] = useState("");
   const [countedAmount, setCountedAmount] = useState("");
   const [notes, setNotes] = useState("");
+  const [closedSession, setClosedSession] = useState<CashSession | null>(null);
+  const [isDownloading, setIsDownloading] = useState(false);
   const [isCloseConfirmOpen, setIsCloseConfirmOpen] = useState(false);
   const selectedRegister = registers.find((register) => register.id === registerId) ?? registers[0];
   const lastClosed = history.reduce<CashSession | undefined>((latest, turn) => {
@@ -73,7 +76,11 @@ export const CashSessionTab = ({
   const confirmClose = async () => {
     if (!current || isSaving) return;
     try {
-      await onClose({ countedAmount: Number(countedAmount), notes: notes.trim() || undefined });
+      const closed = await onClose({
+        countedAmount: Number(countedAmount),
+        notes: notes.trim() || undefined,
+      });
+      setClosedSession(closed);
       setCountedAmount("");
       setNotes("");
       setIsCloseConfirmOpen(false);
@@ -261,6 +268,48 @@ export const CashSessionTab = ({
       </section>
 
       <CashSessionHistory history={history} />
+
+      <Dialog
+        isOpen={Boolean(closedSession)}
+        onClose={() => {
+          if (!isDownloading) setClosedSession(null);
+        }}
+        title="Caja cerrada"
+        description="¿Quieres descargar el reporte del día con ventas, productos y movimientos de caja?"
+        maxWidth="md"
+      >
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isDownloading}
+            onClick={() => setClosedSession(null)}
+          >
+            Ahora no
+          </Button>
+          <Button
+            type="button"
+            className="bg-primary hover:bg-primary-deep"
+            disabled={isDownloading}
+            onClick={async () => {
+              if (!closedSession || isDownloading) return;
+              setIsDownloading(true);
+              try {
+                await downloadCashDayReport(closedSession);
+                setClosedSession(null);
+              } catch {
+                toast.error(
+                  "La caja quedó cerrada. No se pudo descargar el reporte; puedes reintentar.",
+                );
+              } finally {
+                setIsDownloading(false);
+              }
+            }}
+          >
+            {isDownloading ? "Preparando reporte…" : "Descargar Excel"}
+          </Button>
+        </div>
+      </Dialog>
 
       {current && (
         <Dialog

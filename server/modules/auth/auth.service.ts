@@ -1,3 +1,4 @@
+import { localPermissions } from "./local-permissions.js";
 import { verifyDownloadedUser } from "../sync/user-directory.js";
 import { authRepository } from "./auth.repository.js";
 import { passwordService } from "./password.service.js";
@@ -30,7 +31,7 @@ const toAuthenticatedUser = async (user: {
   email: user.email,
   fullName: user.fullName,
   role: user.role,
-  permissions: await permissionService.resolveEffectivePermissions(user),
+  permissions: localPermissions(user.role, await permissionService.resolveEffectivePermissions(user)),
 });
 
 export const authService = {

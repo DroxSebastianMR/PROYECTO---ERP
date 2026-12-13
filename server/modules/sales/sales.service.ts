@@ -303,8 +303,17 @@ export const salesService = {
     }
     const saleId = await prisma.$transaction(
       async (tx) => {
-        const count = await tx.sale.count({ where: { companyId } });
-        const number = `V-${String(count + 1).padStart(6, "0")}`;
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${"pos-sales:" + companyId}, 0))::text`;
+        const repeated = await tx.sale.findUnique({
+          where: { companyId_idempotencyKey: { companyId, idempotencyKey: input.idempotencyKey } },
+          select: { id: true },
+        });
+        if (repeated) return repeated.id;
+        const [{ lastNumber }] = await tx.$queryRaw<{ lastNumber: bigint }[]>`
+          SELECT COALESCE(MAX(substring("number" from 3)::bigint), 0) AS "lastNumber"
+          FROM "Sale" WHERE "companyId" = ${companyId}::uuid AND "number" ~ '^V-[0-9]{1,15}$'
+        `;
+        const number = `V-${String(lastNumber + 1n).padStart(6, "0")}`;
         const paid = input.paymentMethod !== SalePaymentMethod.CREDIT;
         const sale = await tx.sale.create({
           data: {

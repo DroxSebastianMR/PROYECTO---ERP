@@ -13,6 +13,7 @@ export type SystemUser = {
   updatedAt: string;
   permissions: string[];
   additionalPermissions: string[];
+  accessRole?: Pick<AccessRoleDefinition, "id" | "name" | "permissions" | "isActive"> | null;
 };
 
 export type UserRoleDefinition = {
@@ -21,14 +22,22 @@ export type UserRoleDefinition = {
   description?: string[];
 };
 
-export type AccessRoleDefinition = { id: string; code: string; name: string; description: string | null; isActive: boolean; permissions: string[] };
+export type AccessRoleDefinition = {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  isActive: boolean;
+  permissions: string[];
+};
 
 export type CreateUserInput = {
   fullName: string;
   email: string;
-  personalEmail: string;
-  dni: string;
+  personalEmail?: string;
+  dni?: string;
   password: string;
+  accessRoleId?: string;
   role: ManagedUserRole;
   permissions: string[];
 };

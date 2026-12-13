@@ -1,22 +1,36 @@
-import { useState } from "react";
-import { Check, Plus, ShieldCheck } from "lucide-react";
+import { useId, useState } from "react";
+import { Eye, Plus } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Panel } from "@/components/ui/panel";
+import { DataTable } from "@/components/ui/data-table";
+import { DetailSheet } from "@/components/ui/detail-sheet";
 import { Input } from "@/components/ui/input";
+import { Panel, PanelHeader } from "@/components/ui/panel";
+import { RowActionButton } from "@/components/ui/row-actions";
+import { SearchInput } from "@/components/ui/search-input";
+import { TablePagination } from "@/components/ui/table-pagination";
+import { TABLE_PAGE_SIZE } from "@/lib/table-pagination";
+import { PERMISSION_LABELS, type Permission } from "@/lib/permissions";
 import {
   ROLE_LABELS,
   type AccessRoleDefinition,
-  type ManagedUserRole,
   type UserRoleDefinition,
 } from "@/features/users/types/user.types";
-import { PERMISSION_LABELS, type Permission } from "@/lib/permissions";
 
+type RoleRow = {
+  id: string;
+  name: string;
+  description?: string;
+  permissions: string[];
+  custom: boolean;
+  active: boolean;
+};
 type Props = {
   roles: UserRoleDefinition[];
   permissions: string[];
   accessRoles: AccessRoleDefinition[];
   isSaving: boolean;
-  onUpdateRole: (role: ManagedUserRole, permissions: string[]) => Promise<unknown>;
+  canManage: boolean;
   onCreateRole: (input: {
     name: string;
     description?: string;
@@ -24,162 +38,283 @@ type Props = {
   }) => Promise<unknown>;
 };
 
+const labelFor = (code: string) => PERMISSION_LABELS[code as Permission] ?? code;
+
 export const RoleManagementTab = ({
   roles,
   permissions,
   accessRoles,
   isSaving,
-  onUpdateRole,
+  canManage,
   onCreateRole,
 }: Props) => {
-  const [selectedRole, setSelectedRole] = useState<ManagedUserRole>("SALES_PURCHASING");
-  const [draft, setDraft] = useState<string[] | null>(null);
+  const formId = useId();
+  const [search, setSearch] = useState("");
+  const [permissionSearch, setPermissionSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [isCreating, setIsCreating] = useState(false);
+  const [selected, setSelected] = useState<RoleRow | null>(null);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [customPermissions, setCustomPermissions] = useState<string[]>([]);
-  const selected = roles.find((role) => role.role === selectedRole);
-  const currentPermissions = draft ?? selected?.permissions ?? [];
-  const toggle = (value: string) =>
-    setDraft((current) => {
-      const values = current ?? selected?.permissions ?? [];
-      return values.includes(value) ? values.filter((item) => item !== value) : [...values, value];
-    });
-  const selectRole = (role: ManagedUserRole) => {
-    setSelectedRole(role);
-    setDraft(null);
+  const [checked, setChecked] = useState<string[]>([]);
+  const [error, setError] = useState("");
+  const rows: RoleRow[] = [
+    ...roles.map((item) => ({
+      id: item.role,
+      name: ROLE_LABELS[item.role],
+      description: item.description?.join(" · "),
+      permissions: item.permissions,
+      custom: false,
+      active: true,
+    })),
+    ...accessRoles.map((item) => ({
+      ...item,
+      description: item.description ?? undefined,
+      custom: true,
+      active: item.isActive,
+    })),
+  ];
+  const filtered = rows.filter((row) =>
+    row.name.toLowerCase().includes(search.trim().toLowerCase()),
+  );
+  const pageCount = Math.max(1, Math.ceil(filtered.length / TABLE_PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const available = isCreating ? permissions : (selected?.permissions ?? []);
+  const groups = new Map<string, string[]>();
+  for (const permission of available) {
+    if (
+      !(labelFor(permission) + " " + permission)
+        .toLowerCase()
+        .includes(permissionSearch.trim().toLowerCase())
+    )
+      continue;
+    const module = permission.split(".")[0];
+    groups.set(module, [...(groups.get(module) ?? []), permission]);
+  }
+  const moduleLabels: Record<string, string> = {
+    dashboard: "Dashboard",
+    sales: "Ventas",
+    cash: "Caja",
+    products: "Productos",
+    purchases: "Compras",
+    inventory: "Inventario",
+    users: "Usuarios",
+    customers: "Clientes",
+    reports: "Reportes",
+    settings: "Configuración",
   };
-  const saveDefaults = async () => {
-    await onUpdateRole(selectedRole, currentPermissions);
-    setDraft(null);
+  const close = () => {
+    if (!isSaving) {
+      setIsCreating(false);
+      setSelected(null);
+    }
   };
-  const createRole = async () => {
-    await onCreateRole({
-      name,
-      description: description || undefined,
-      permissions: customPermissions,
-    });
+  const openCreate = () => {
     setName("");
     setDescription("");
-    setCustomPermissions([]);
+    setChecked([]);
+    setPermissionSearch("");
+    setError("");
+    setIsCreating(true);
   };
+
   return (
-    <div className="space-y-5">
-      <Panel className="p-4">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+    <div className="space-y-4">
+      <Panel>
+        <PanelHeader className="justify-between">
           <div>
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
-              <ShieldCheck className="h-5 w-5 text-primary" /> Roles base del sistema
-            </h2>
-            <p className="mt-1 text-sm text-muted">
-              Define los permisos predeterminados de cada rol operativo.
+            <h2 className="text-sm font-semibold">Roles disponibles</h2>
+            <p className="mt-1 text-xs text-muted">
+              Consulta los accesos del sistema o crea un perfil para tu empresa.
             </p>
           </div>
-          <Button onClick={() => void saveDefaults()} disabled={isSaving || draft === null}>
-            Guardar permisos
-          </Button>
-        </div>
-        <div className="mt-5 grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)]">
-          <div className="flex gap-1 overflow-x-auto rounded-xl bg-surface-muted p-1 lg:flex-col">
-            {roles.map((role) => (
-              <button
-                key={role.role}
-                type="button"
-                aria-pressed={selectedRole === role.role}
-                onClick={() => selectRole(role.role)}
-                className={`shrink-0 rounded-lg px-3 py-2.5 text-left text-sm font-semibold ${selectedRole === role.role ? "bg-surface text-primary shadow-sm" : "text-muted hover:text-ink"}`}
+          {canManage && (
+            <Button onClick={openCreate} className="h-9 gap-2 bg-primary hover:bg-primary-deep">
+              <Plus className="size-4" aria-hidden="true" /> Nuevo rol
+            </Button>
+          )}
+        </PanelHeader>
+        <PanelHeader className="border-b-0">
+          <div className="w-full sm:w-72">
+            <SearchInput
+              aria-label="Buscar rol"
+              placeholder="Buscar por nombre…"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+            />
+          </div>
+          <p className="text-sm text-muted sm:ml-auto">{filtered.length} roles</p>
+        </PanelHeader>
+        <DataTable
+          label="Roles y permisos"
+          rows={filtered.slice((currentPage - 1) * TABLE_PAGE_SIZE, currentPage * TABLE_PAGE_SIZE)}
+          rowKey={(row) => row.id}
+          emptyMessage="No se encontraron roles."
+          columns={[
+            {
+              label: "Rol",
+              render: (row) => (
+                <>
+                  <strong>{row.name}</strong>
+                  {row.description && <p className="text-xs text-muted">{row.description}</p>}
+                </>
+              ),
+            },
+            {
+              label: "Tipo",
+              render: (row) => (
+                <Badge variant="secondary">{row.custom ? "Personalizado" : "Del sistema"}</Badge>
+              ),
+            },
+            { label: "Permisos", render: (row) => row.permissions.length },
+            {
+              label: "Estado",
+              render: (row) => (
+                <Badge variant={row.active ? "success" : "secondary"}>
+                  {row.active ? "Activo" : "Inactivo"}
+                </Badge>
+              ),
+            },
+            {
+              label: "Acciones",
+              align: "right",
+              render: (row) => (
+                <RowActionButton
+                  primary
+                  icon={Eye}
+                  label={"Ver permisos de " + row.name}
+                  onSelect={() => {
+                    setPermissionSearch("");
+                    setSelected(row);
+                  }}
+                />
+              ),
+            },
+          ]}
+        />
+        <TablePagination page={currentPage} pageCount={pageCount} setPage={setPage} />
+      </Panel>
+      <DetailSheet
+        open={isCreating || Boolean(selected)}
+        title={isCreating ? "Nuevo rol" : (selected?.name ?? "Rol")}
+        onClose={close}
+        dismissible={!isSaving}
+        footer={
+          isCreating ? (
+            <div className="ml-auto flex gap-2">
+              <Button type="button" variant="outline" onClick={close} disabled={isSaving}>
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                form={formId}
+                disabled={isSaving || !checked.length}
+                className="bg-primary hover:bg-primary-deep"
               >
-                {ROLE_LABELS[role.role]}
-              </button>
-            ))}
-          </div>
-          <div>
-            <p className="mb-3 text-sm font-medium text-ink">
-              Permisos de {ROLE_LABELS[selectedRole]}
-            </p>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {permissions.map((permission) => (
-                <label
-                  key={permission}
-                  className="flex cursor-pointer items-center gap-3 rounded-lg border border-line px-3 py-2.5 text-sm text-ink hover:border-blue-200 hover:bg-blue-50"
-                >
-                  <input
-                    type="checkbox"
-                    checked={currentPermissions.includes(permission)}
-                    onChange={() => toggle(permission)}
-                    className="h-4 w-4 rounded border-slate-300 text-primary"
-                  />
-                  {PERMISSION_LABELS[permission as Permission] ?? permission}
-                </label>
-              ))}
+                {isSaving ? "Guardando…" : "Crear rol"}
+              </Button>
             </div>
+          ) : undefined
+        }
+      >
+        <form
+          id={formId}
+          className="space-y-4"
+          onSubmit={async (event) => {
+            event.preventDefault();
+            if (!isCreating || isSaving || !checked.length) return;
+            setError("");
+            try {
+              await onCreateRole({
+                name: name.trim(),
+                description: description.trim() || undefined,
+                permissions: checked,
+              });
+              setIsCreating(false);
+            } catch (error) {
+              setError(error instanceof Error ? error.message : "No se pudo crear el rol.");
+            }
+          }}
+        >
+          {isCreating && (
+            <Panel className="space-y-3 p-4">
+              <label className="block space-y-1 text-sm font-medium">
+                Nombre del rol
+                <Input
+                  required
+                  minLength={3}
+                  maxLength={80}
+                  placeholder="Ej. Vendedor de mostrador"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                />
+              </label>
+              <label className="block space-y-1 text-sm font-medium">
+                Descripción opcional
+                <Input
+                  maxLength={220}
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                />
+              </label>
+            </Panel>
+          )}
+          {error && (
+            <p role="alert" className="text-sm text-danger">
+              {error}
+            </p>
+          )}
+          <div className="space-y-2">
+            <p className="text-sm font-medium">
+              {isCreating
+                ? `${checked.length} permisos seleccionados`
+                : `${available.length} permisos asignados`}
+            </p>
+            <SearchInput
+              aria-label="Buscar permisos"
+              placeholder="Buscar permiso…"
+              value={permissionSearch}
+              onChange={(event) => setPermissionSearch(event.target.value)}
+            />
           </div>
-        </div>
-      </Panel>
-      <Panel className="p-4">
-        <h2 className="text-lg font-semibold text-ink">Crear rol personalizado</h2>
-        <p className="mt-1 text-sm text-muted">
-          Crea perfiles reutilizables para vincularlos a usuarios en la siguiente etapa.
-        </p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <Input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="Ej. Cajero"
-          />
-          <Input
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            placeholder="Descripción opcional"
-          />
-        </div>
-        <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          {permissions.map((permission) => (
-            <label
-              key={permission}
-              className="flex cursor-pointer items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-ink"
-            >
-              <input
-                type="checkbox"
-                checked={customPermissions.includes(permission)}
-                onChange={() =>
-                  setCustomPermissions((current) =>
-                    current.includes(permission)
-                      ? current.filter((item) => item !== permission)
-                      : [...current, permission],
-                  )
-                }
-                className="h-4 w-4 rounded border-slate-300 text-primary"
-              />
-              {PERMISSION_LABELS[permission as Permission] ?? permission}
-            </label>
+          {!groups.size && <p className="text-sm text-muted">No se encontraron permisos.</p>}
+          {[...groups].map(([module, codes]) => (
+            <Panel key={module} className="p-4">
+              <fieldset className="space-y-2">
+                <legend className="pb-2 text-sm font-semibold">
+                  {moduleLabels[module] ?? module}
+                </legend>
+                {codes.map((code) =>
+                  isCreating ? (
+                    <label key={code} className="flex items-start gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        className="mt-0.5 size-4 accent-blue-700"
+                        checked={checked.includes(code)}
+                        onChange={(event) =>
+                          setChecked(
+                            event.target.checked
+                              ? [...checked, code]
+                              : checked.filter((item) => item !== code),
+                          )
+                        }
+                      />
+                      {labelFor(code)}
+                    </label>
+                  ) : (
+                    <p key={code} className="text-sm text-muted">
+                      {labelFor(code)}
+                    </p>
+                  ),
+                )}
+              </fieldset>
+            </Panel>
           ))}
-        </div>
-        <div className="mt-4 flex justify-end">
-          <Button onClick={() => void createRole()} disabled={isSaving || name.trim().length < 3}>
-            <Plus className="mr-2 h-4 w-4" />
-            Crear rol
-          </Button>
-        </div>
-      </Panel>
-      {accessRoles.length > 0 && (
-        <Panel className="p-4">
-          <h2 className="font-semibold text-ink">Roles personalizados creados</h2>
-          <div className="mt-3 grid gap-3 md:grid-cols-2">
-            {accessRoles.map((role) => (
-              <div key={role.id} className="rounded-xl border border-line p-4">
-                <p className="font-semibold text-ink">
-                  {role.name} <span className="ml-2 font-mono text-xs text-muted">{role.code}</span>
-                </p>
-                <p className="mt-1 text-sm text-muted">{role.description || "Sin descripción"}</p>
-                <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-primary">
-                  <Check className="h-3.5 w-3.5" />
-                  {role.permissions.length} permisos configurados
-                </p>
-              </div>
-            ))}
-          </div>
-        </Panel>
-      )}
+        </form>
+      </DetailSheet>
     </div>
   );
 };

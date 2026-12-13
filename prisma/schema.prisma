@@ -174,6 +174,7 @@ model User {
   cashCounts        CashCount[]
   cashMovements     CashMovement[]
   directPermissions UserPermission[]
+  accessRoleAssignment UserAccessRole?
   passwordResetTokens PasswordResetToken[]
   @@index([companyId, isActive])
 }
@@ -728,7 +729,7 @@ model SaleDocument {
   number      String
   issuedAt    DateTime         @default(now())
   sale        Sale             @relation(fields: [saleId], references: [id], onDelete: Cascade)
-  @@unique([type, series, number])
+  @@index([type, series, number])
 }
 
 model SalePayment {
@@ -847,6 +848,7 @@ model AccessRole {
   updatedAt   DateTime     @updatedAt
   company     Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
   permissions AccessRolePermission[]
+  users UserAccessRole[]
   @@unique([companyId, code])
   @@unique([companyId, name])
   @@index([companyId, isActive])
@@ -946,4 +948,13 @@ model SupplierPayment {
 model CustomerSyncCursor {
   source String @id
   cursor BigInt @default(0)
+}
+
+model UserAccessRole {
+  userId       String @id @db.Uuid
+  accessRoleId String @db.Uuid
+  user         User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessRole   AccessRole @relation(fields: [accessRoleId], references: [id], onDelete: Restrict)
+
+  @@index([accessRoleId])
 }

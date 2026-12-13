@@ -22,10 +22,14 @@ export async function applyUserDirectory(raw: unknown) {
       });
       if (!company) throw new Error("La empresa de Cloud no existe en Local.");
 
-      const replicas = await tx.$queryRaw<Array<{ userId: string }>>`
-      SELECT "userId" FROM "CloudUserReplica" WHERE "companyId" = ${companyId}::uuid
+      const replicas = await tx.$queryRaw<
+        Array<{ userId: string; permissionCodes: string[] | null }>
+      >`
+      SELECT "userId", "permissionCodes" FROM "CloudUserReplica" WHERE "companyId" = ${companyId}::uuid
     `;
-      const managed = new Set(replicas.map(({ userId }) => userId));
+      const managed = new Map(
+        replicas.map(({ userId, permissionCodes }) => [userId, permissionCodes]),
+      );
       const received = new Set(users.map(({ id }) => id));
 
       for (const profile of users) {
@@ -47,7 +51,7 @@ export async function applyUserDirectory(raw: unknown) {
           });
           if (created.count)
             await tx.$executeRaw`
-          INSERT INTO "CloudUserReplica" ("userId", "companyId") VALUES (${id}::uuid, ${companyId}::uuid)
+          INSERT INTO "CloudUserReplica" ("userId", "companyId", "permissionCodes") VALUES (${id}::uuid, ${companyId}::uuid, ${profile.permissionCodes ?? null}::text[])
         `;
           else console.warn({ code: "SYNC_USER_IDENTITY_CONFLICT", userId: id });
           continue;
@@ -55,19 +59,27 @@ export async function applyUserDirectory(raw: unknown) {
         const existing = await tx.user.findUniqueOrThrow({ where: { id } });
         const conflictingEmail =
           existing.email === email ? undefined : await tx.user.findUnique({ where: { email } });
+        const policyChanged =
+          profile.permissionCodes !== undefined &&
+          (managed.get(id) == null ||
+            JSON.stringify([...profile.permissionCodes].sort()) !==
+              JSON.stringify([...(managed.get(id) ?? [])].sort()));
+        if (policyChanged)
+          await tx.$executeRaw`UPDATE "CloudUserReplica" SET "permissionCodes" = ${profile.permissionCodes ?? null}::text[] WHERE "userId" = ${id}::uuid`;
         const reset =
           !isActive ||
           Boolean(conflictingEmail) ||
           existing.passwordChangedAt.getTime() !== passwordChangedAt.getTime();
         if (
           !reset &&
+          !policyChanged &&
           existing.fullName === fullName &&
           existing.email === email &&
           existing.role === role &&
           existing.isActive === isActive
         )
           continue;
-        if (reset || existing.role !== role)
+        if (reset || policyChanged || existing.role !== role)
           await tx.authSession.updateMany({
             where: { userId: id, revokedAt: null },
             data: { revokedAt: new Date() },
@@ -85,7 +97,7 @@ export async function applyUserDirectory(raw: unknown) {
         });
       }
 
-      const removed = [...managed].filter((id) => !received.has(id));
+      const removed = [...managed.keys()].filter((id) => !received.has(id));
       if (removed.length) {
         await tx.authSession.updateMany({
           where: { userId: { in: removed }, revokedAt: null },

@@ -1,3 +1,4 @@
+import { applyCatalogChanges } from "./pos-catalog.js";
 import { applyUserDirectory } from "./user-directory.js";
 import { z } from "zod";
 import { customerCreationPayload, customerCursor, importCustomer } from "./customer-creation.js";
@@ -74,6 +75,8 @@ async function syncPendingEvents(target: Target) {
 
   const source = target.url.toString();
   const cursor = (await prisma.customerSyncCursor.findUnique({ where: { source } }))?.cursor ?? 0n;
+  const catalogSource = source + "#pos-catalog";
+  const catalogCursor = (await prisma.customerSyncCursor.findUnique({ where: { source: catalogSource } }))?.cursor ?? 0n;
   const events = [];
   let bytes = Buffer.byteLength('{"version":1,"events":[],"customerCursor":"0000000000000000000"}');
   for (const candidate of candidates) {
@@ -111,6 +114,7 @@ async function syncPendingEvents(target: Target) {
   const packet = events.filter(({ id }) => claimedAttempts.has(id));
   let customerChanges: unknown;
   let userDirectory: unknown;
+  let catalog: unknown;
 
   const results = new Map<string, { status: number; code?: unknown }>();
   let packetError: SyncErrorCode = Code.SYNC_INVALID_ACKNOWLEDGEMENT;
@@ -118,8 +122,8 @@ async function syncPendingEvents(target: Target) {
   try {
     const response = await fetch(target.url, {
       method: "POST",
-      headers: { Authorization: `Bearer ${target.key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ version: 1, events: packet, customerCursor: cursor.toString(), includeUserDirectory: true }),
+      headers: { Authorization: `Bearer ${target.key}`, "X-Clienty-User-Directory": "2", "Content-Type": "application/json" },
+      body: JSON.stringify({ version: 1, events: packet, customerCursor: cursor.toString(), catalogCursor: catalogCursor.toString(), includeUserDirectory: true }),
       signal,
       redirect: "error",
     });
@@ -134,6 +138,7 @@ async function syncPendingEvents(target: Target) {
     ) {
       customerChanges = "customerChanges" in body ? body.customerChanges : undefined;
       userDirectory = "userDirectory" in body ? body.userDirectory : undefined;
+      catalog = "catalog" in body ? body.catalog : undefined;
       for (const result of body.results) {
         if (result && claimedAttempts.has(result.id) && Number.isInteger(result.status)) {
           results.set(result.id, results.has(result.id) ? { status: 0 } : result);
@@ -175,6 +180,7 @@ async function syncPendingEvents(target: Target) {
   if (customerChanges !== undefined) await applyCustomerChanges(source, cursor, customerChanges);
   else if (!packet.length) throw new SyncError(packetError);
   if (userDirectory !== undefined) await applyUserDirectory(userDirectory);
+  if (catalog !== undefined) await applyCatalogChanges(catalogSource, catalogCursor, catalog);
 }
 
 const customerFeed = z

@@ -12,6 +12,7 @@ export const userDirectory = z.object({
       role: z.enum(distributedRoles),
       isActive: z.boolean(),
       passwordChangedAt: z.iso.datetime(),
+      permissionCodes: z.array(z.string()).max(250).optional(),
     }),
   ),
 });

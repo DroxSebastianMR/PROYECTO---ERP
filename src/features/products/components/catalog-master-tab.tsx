@@ -61,7 +61,12 @@ export const CatalogMasterTab = ({ type }: { type: MasterType }) => {
   };
 
   const save = useMutation({
-    mutationFn: (input: { id?: string; name: string; abbreviation?: string; isActive?: boolean }) => {
+    mutationFn: (input: {
+      id?: string;
+      name: string;
+      abbreviation?: string;
+      isActive?: boolean;
+    }) => {
       if (input.id) {
         return httpClient(`${base}/${input.id}`, {
           method: "PATCH",
@@ -131,11 +136,19 @@ export const CatalogMasterTab = ({ type }: { type: MasterType }) => {
               <h2 className="font-heading text-base font-semibold">{meta.title}</h2>
               <p className="mt-1 text-sm text-muted">{meta.description}</p>
             </div>
-            <Button onClick={openCreate} className="h-9 gap-2 bg-primary hover:bg-primary hover:brightness-90">
-              <Plus className="size-4" aria-hidden="true" />Nueva {meta.singular}
+            <Button
+              onClick={openCreate}
+              className="h-9 gap-2 bg-primary hover:bg-primary hover:brightness-90"
+            >
+              <Plus className="size-4" aria-hidden="true" />
+              Nueva {meta.singular}
             </Button>
           </PanelHeader>
-          {query.isError && <p role="alert" className="border-t border-line px-4 py-3 text-sm text-danger">No se pudieron cargar los registros.</p>}
+          {query.isError && (
+            <p role="alert" className="border-t border-line px-4 py-3 text-sm text-danger">
+              No se pudieron cargar los registros.
+            </p>
+          )}
           <DataTable
             label={meta.title}
             rows={query.data ?? []}
@@ -143,17 +156,50 @@ export const CatalogMasterTab = ({ type }: { type: MasterType }) => {
             className="min-w-[600px]"
             emptyMessage={query.isLoading ? "Cargando registros…" : "Aún no hay registros."}
             columns={[
-              { label: meta.codeLabel, className: "font-numeric text-xs", render: (item) => item.code ?? "—" },
+              {
+                label: meta.codeLabel,
+                className: "font-numeric text-xs",
+                render: (item) => item.code ?? "—",
+              },
               { label: "Nombre", className: "font-semibold", render: (item) => item.name },
-              ...(type === "measurement-units" ? [{ label: "Abreviatura", render: (item: RecordItem) => item.abbreviation ?? "—" }] : []),
-              { label: "Estado", render: (item) => <Badge variant={item.isActive ? "success" : "secondary"}>{item.isActive ? "Activo" : "Inactivo"}</Badge> },
-              { label: "Fecha de creación", render: (item) => new Date(item.createdAt).toLocaleDateString("es-PE") },
-              { label: "Acciones", align: "right", className: "py-2", render: (item) => (
-                <RowActions label={`Acciones de ${item.name}`} actions={[
-                  { label: "Editar", icon: Edit3, onSelect: () => openEdit(item) },
-                  { label: item.isActive ? "Desactivar" : "Activar", icon: Power, onSelect: () => toggleStatus(item) },
-                ]} />
-              ) },
+              ...(type === "measurement-units"
+                ? [{ label: "Abreviatura", render: (item: RecordItem) => item.abbreviation ?? "—" }]
+                : []),
+              {
+                label: "Estado",
+                render: (item) => (
+                  <Badge variant={item.isActive ? "success" : "secondary"}>
+                    {item.isActive ? "Activo" : "Inactivo"}
+                  </Badge>
+                ),
+              },
+              {
+                label: "Fecha de creación",
+                render: (item) => new Date(item.createdAt).toLocaleDateString("es-PE"),
+              },
+              {
+                label: "Acciones",
+                align: "right",
+                className: "py-2",
+                render: (item) => (
+                  <RowActions
+                    label={`Acciones de ${item.name}`}
+                    actions={[
+                      {
+                        label: "Editar",
+                        inline: true,
+                        icon: Edit3,
+                        onSelect: () => openEdit(item),
+                      },
+                      {
+                        label: item.isActive ? "Desactivar" : "Activar",
+                        icon: Power,
+                        onSelect: () => toggleStatus(item),
+                      },
+                    ]}
+                  />
+                ),
+              },
             ]}
           />
         </Panel>
@@ -163,20 +209,77 @@ export const CatalogMasterTab = ({ type }: { type: MasterType }) => {
         isOpen={isFormOpen}
         onClose={closeForm}
         title={editingItem ? `Editar ${meta.singular}` : `Nueva ${meta.singular}`}
-        description={editingItem ? "Actualiza la información manteniendo la trazabilidad del catálogo." : "Registra la información. El código interno se asignará automáticamente."}
+        description={
+          editingItem
+            ? "Actualiza la información manteniendo la trazabilidad del catálogo."
+            : "Registra la información. El código interno se asignará automáticamente."
+        }
         maxWidth="md"
         headerClassName="bg-gradient-to-r from-blue-700 to-indigo-700"
         titleClassName="text-white"
         descriptionClassName="text-blue-100"
-        headerIcon={<span className="grid h-10 w-10 place-items-center rounded-xl border border-white/20 bg-white/10 text-white"><Icon className="h-5 w-5" /></span>}
+        headerIcon={
+          <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/20 bg-white/10 text-white">
+            <Icon className="h-5 w-5" />
+          </span>
+        }
       >
         <form onSubmit={submit} className="space-y-5">
           <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-4">
-            <div className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" /><p className="text-sm leading-6 text-slate-600">{editingItem ? "Los productos ya relacionados conservarán su vínculo al actualizar este dato maestro." : `El sistema generará automáticamente el ${meta.codeLabel.toLowerCase()} al guardar.`}</p></div>
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" />
+              <p className="text-sm leading-6 text-slate-600">
+                {editingItem
+                  ? "Los productos ya relacionados conservarán su vínculo al actualizar este dato maestro."
+                  : `El sistema generará automáticamente el ${meta.codeLabel.toLowerCase()} al guardar.`}
+              </p>
+            </div>
           </div>
-          <label className="block space-y-2"><span className="text-sm font-semibold text-slate-700">Nombre <span className="text-red-500">*</span></span><Input autoFocus value={name} onChange={(event) => setName(event.target.value)} placeholder={type === "categories" ? "Ej. Bebidas" : "Ej. Unidad"} disabled={save.isPending} /></label>
-          {type === "measurement-units" && <label className="block space-y-2"><span className="text-sm font-semibold text-slate-700">Abreviatura <span className="text-red-500">*</span></span><Input value={abbreviation} onChange={(event) => setAbbreviation(event.target.value.toUpperCase())} placeholder="Ej. UND, KG, CAJ" maxLength={12} disabled={save.isPending} /></label>}
-          <div className="flex justify-end gap-3 border-t border-slate-100 pt-5"><Button type="button" variant="ghost" onClick={closeForm} disabled={save.isPending}>Cancelar</Button><Button type="submit" disabled={save.isPending || !name.trim() || (type === "measurement-units" && !abbreviation.trim())}>{save.isPending ? "Guardando..." : editingItem ? "Guardar cambios" : `Crear ${meta.singular}`}</Button></div>
+          <label className="block space-y-2">
+            <span className="text-sm font-semibold text-slate-700">
+              Nombre <span className="text-red-500">*</span>
+            </span>
+            <Input
+              autoFocus
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder={type === "categories" ? "Ej. Bebidas" : "Ej. Unidad"}
+              disabled={save.isPending}
+            />
+          </label>
+          {type === "measurement-units" && (
+            <label className="block space-y-2">
+              <span className="text-sm font-semibold text-slate-700">
+                Abreviatura <span className="text-red-500">*</span>
+              </span>
+              <Input
+                value={abbreviation}
+                onChange={(event) => setAbbreviation(event.target.value.toUpperCase())}
+                placeholder="Ej. UND, KG, CAJ"
+                maxLength={12}
+                disabled={save.isPending}
+              />
+            </label>
+          )}
+          <div className="flex justify-end gap-3 border-t border-slate-100 pt-5">
+            <Button type="button" variant="ghost" onClick={closeForm} disabled={save.isPending}>
+              Cancelar
+            </Button>
+            <Button
+              type="submit"
+              disabled={
+                save.isPending ||
+                !name.trim() ||
+                (type === "measurement-units" && !abbreviation.trim())
+              }
+            >
+              {save.isPending
+                ? "Guardando..."
+                : editingItem
+                  ? "Guardar cambios"
+                  : `Crear ${meta.singular}`}
+            </Button>
+          </div>
         </form>
       </Dialog>
     </>

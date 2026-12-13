@@ -1,3 +1,5 @@
+import { DateRangeFilter } from "@/components/ui/date-range-filter";
+import { movementLabel } from "@/features/inventory/utils/movement-labels";
 import { useEffect } from "react";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { SearchInput } from "@/components/ui/search-input";
@@ -26,12 +28,19 @@ export const InventoryPage = () => {
   const { user } = useAuth();
   const inventory = useInventory();
   const {
+    movementDates,
+    setMovementDates,
+    movementType,
+    setMovementType,
+    movementTypes,
     activeTab,
     setActiveTab,
     stocks,
     movements,
     warehouses,
-    primaryWarehouse,
+    stockWarehouse,
+    stockWarehouseName,
+    setStockWarehouse,
     isLoading,
     searchQuery,
     setSearchQuery,
@@ -70,6 +79,9 @@ export const InventoryPage = () => {
     setSearchQuery("");
     setWarehouseFilter("ALL");
     setStockLevelFilter("ALL");
+    setStockWarehouse("PRIMARY");
+    setMovementDates({ from: "", to: "" });
+    setMovementType("ALL");
   };
 
   return (
@@ -142,15 +154,56 @@ export const InventoryPage = () => {
                       <option value="OUT_OF_STOCK">Sin stock</option>
                     </Select>
                   )}
-                  {(searchQuery || warehouseFilter !== "ALL" || stockLevelFilter !== "ALL") && (
+                  {currentTab === "stocks" && (
+                    <Select
+                      aria-label="Almacén de existencias"
+                      className="h-9 border-line bg-surface sm:w-52"
+                      value={stockWarehouse}
+                      onChange={(event) => setStockWarehouse(event.target.value)}
+                    >
+                      <option value="PRIMARY">Almacén principal</option>
+                      <option value="ALL">Todos los almacenes</option>
+                      {warehouses
+                        .filter(({ isPrimary }) => !isPrimary)
+                        .map(({ id, name }) => (
+                          <option key={id} value={id}>
+                            {name}
+                          </option>
+                        ))}
+                    </Select>
+                  )}
+                  {currentTab === "movements" && (
+                    <>
+                      <Select
+                        aria-label="Tipo de movimiento"
+                        className="h-9 border-line bg-surface sm:w-52"
+                        value={movementType}
+                        onChange={(event) => setMovementType(event.target.value)}
+                      >
+                        <option value="ALL">Todos los movimientos</option>
+                        {movementTypes.map((type) => (
+                          <option key={type} value={type}>
+                            {movementLabel(type)}
+                          </option>
+                        ))}
+                      </Select>
+                      <DateRangeFilter value={movementDates} onChange={setMovementDates} />
+                    </>
+                  )}
+                  {(movementDates.from ||
+                    movementDates.to ||
+                    movementType !== "ALL" ||
+                    stockWarehouse !== "PRIMARY" ||
+                    searchQuery ||
+                    warehouseFilter !== "ALL" ||
+                    stockLevelFilter !== "ALL") && (
                     <Button variant="ghost" onClick={resetFilters} className="h-9 gap-1 text-muted">
                       <RotateCcw className="size-4" aria-hidden="true" />
                       Limpiar
                     </Button>
                   )}
                   <span role="status" className="text-sm text-muted sm:ml-auto">
-                    {currentTab === "stocks" &&
-                      `${primaryWarehouse?.name ?? "Almacén principal"} · `}
+                    {currentTab === "stocks" && `${stockWarehouseName ?? "Todos los almacenes"} · `}
                     Mostrando {currentTab === "stocks" ? stocks.length : movements.length} de{" "}
                     {pagination.total}
                   </span>
@@ -158,6 +211,7 @@ export const InventoryPage = () => {
                 {currentTab === "stocks" ? (
                   <InventoryStockTable
                     stocks={stocks}
+                    showWarehouse={!stockWarehouseName}
                     onAdjust={handleOpenAdjustment}
                     canAdjust={canManageInventory}
                   />
@@ -171,6 +225,7 @@ export const InventoryPage = () => {
         )
       )}
       <StockAdjustmentModal
+        key={isAdjustmentOpen ? selectedStockItem?.productId : "closed"}
         isOpen={isAdjustmentOpen}
         onClose={() => setIsAdjustmentOpen(false)}
         stockItem={selectedStockItem}
