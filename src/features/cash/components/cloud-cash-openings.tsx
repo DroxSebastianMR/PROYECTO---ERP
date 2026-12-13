@@ -1,3 +1,5 @@
+import { RecordCode } from "@/components/ui/record-code";
+import { RowActionButton } from "@/components/ui/row-actions";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -8,7 +10,7 @@ import {
   ChevronRight,
   Clock3,
   Copy,
-  Ellipsis,
+  Eye,
   History,
   ReceiptText,
 } from "lucide-react";
@@ -224,23 +226,16 @@ export const CloudCashOpenings = () => {
             },
             { label: "Estado", render: (row) => <CashStatus closed={Boolean(row.closedAt)} /> },
             {
-              label: "Acción",
+              label: "Acciones",
               align: "right",
               className: "py-2",
               render: (row) => (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => setSelectedId(row.cashSessionId)}
-                  aria-label={[
-                    "Ver detalle de",
-                    row.cashRegisterName,
-                    dateTime.format(new Date(row.openedAt)),
-                  ].join(" ")}
-                  className="size-9 p-0"
-                >
-                  <Ellipsis className="size-4" />
-                </Button>
+                <RowActionButton
+                  primary
+                  icon={Eye}
+                  label={"Ver detalle de " + row.cashRegisterName}
+                  onSelect={() => setSelectedId(row.cashSessionId)}
+                />
               ),
             },
           ]}
@@ -300,16 +295,7 @@ const CashOpeningDetail = ({
       open
       onClose={onClose}
       title={showHistory ? "Historial de aperturas" : "Detalle de apertura"}
-      titleAside={
-        !showHistory && (
-          <span
-            className="rounded-lg border border-line bg-surface-muted px-2 py-1 font-numeric text-xs text-muted"
-            title={opening.cashSessionId}
-          >
-            {reference}
-          </span>
-        )
-      }
+      titleAside={!showHistory && <RecordCode>{reference}</RecordCode>}
     >
       {showHistory ? (
         <div className="space-y-3">

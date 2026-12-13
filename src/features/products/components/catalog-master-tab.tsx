@@ -185,7 +185,12 @@ export const CatalogMasterTab = ({ type }: { type: MasterType }) => {
                   <RowActions
                     label={`Acciones de ${item.name}`}
                     actions={[
-                      { label: "Editar", icon: Edit3, onSelect: () => openEdit(item) },
+                      {
+                        label: "Editar",
+                        inline: true,
+                        icon: Edit3,
+                        onSelect: () => openEdit(item),
+                      },
                       {
                         label: item.isActive ? "Desactivar" : "Activar",
                         icon: Power,

@@ -3,21 +3,10 @@ import type { NextFunction, Response } from "express";
 import { z } from "zod";
 import type { AuthenticatedRequest } from "../auth/auth.middleware.js";
 import { cashService, CashError } from "./cash.service.js";
-import { canUseCashPermission, type CashPermission } from "./cash.permissions.js";
 import { prisma } from "../../lib/prisma.js";
 
 const uuid = z.string().uuid();
 const companyId = (request: AuthenticatedRequest) => request.auth!.companyId;
-const userId = (request: AuthenticatedRequest) => request.auth!.sub;
-const ensurePermission = (
-  request: AuthenticatedRequest,
-  response: Response,
-  permission: CashPermission,
-) => {
-  if (canUseCashPermission(request.auth!.permissions, permission)) return true;
-  response.status(403).json({ message: `No cuenta con el permiso ${permission}.` });
-  return false;
-};
 const fail = (error: unknown, response: Response, next: NextFunction) => {
   if (error instanceof z.ZodError)
     return response
@@ -65,7 +54,15 @@ cashRouter.get("/history/:id", async (req, res, next) => {
 });
 cashRouter.get("/movements", async (req, res, next) => {
   try {
-    res.json(await cashService.listMovements(companyId(req as AuthenticatedRequest)));
+    const company = companyId(req as AuthenticatedRequest);
+    const rows = await prisma.$queryRaw<{ snapshot: { movementId: string; amount: string } }[]>`
+      SELECT "snapshot" FROM "CloudCashMovement" WHERE "companyId" = ${company}::uuid
+      ORDER BY "createdAt" DESC, "id" DESC LIMIT 200
+    `;
+    const movements = rows.map(({ snapshot: { movementId, amount, ...movement } }) => ({
+      ...movement, id: movementId, amount: Number(amount), source: "MANUAL",
+    }));
+    res.json({ session: null, movements });
   } catch (e) {
     fail(e, res, next);
   }
@@ -94,42 +91,7 @@ cashRouter.get("/openings", async (req, res, next) => {
     fail(error, res, next);
   }
 });
-cashRouter.post("/open", (_req, res) => {
-  res.status(405).json({ message: "La apertura de caja se registra desde Ventas Locales." });
-});
-cashRouter.post("/movements", async (req, res, next) => {
-  const request = req as AuthenticatedRequest;
-  try {
-    if (!ensurePermission(request, res, "CAJA_MOVIMIENTO")) return;
-    const body = z
-      .object({
-        type: z.enum(["INCOME", "EXPENSE"]),
-        description: z.string().trim().min(3).max(250),
-        amount: z.coerce.number().positive(),
-        paymentMethod: z.enum(["CASH", "BANK_TRANSFER", "CARD", "YAPE_PLIN"]).default("CASH"),
-      })
-      .parse(req.body);
-    res
-      .status(201)
-      .json(await cashService.createMovement(companyId(request), userId(request), body));
-  } catch (e) {
-    fail(e, res, next);
-  }
-});
-cashRouter.post("/close", async (req, res, next) => {
-  const request = req as AuthenticatedRequest;
-  try {
-    if (!ensurePermission(request, res, "CAJA_CIERRE")) return;
-    const body = z
-      .object({
-        countedAmount: z.coerce.number().nonnegative(),
-        notes: z.string().trim().max(500).optional(),
-      })
-      .parse(req.body);
-    res.json(
-      await cashService.close(companyId(request), userId(request), { ...body, ip: request.ip }),
-    );
-  } catch (e) {
-    fail(e, res, next);
-  }
+cashRouter.use((req, res, next) => {
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
+  res.status(405).json({ message: "Las operaciones de caja se registran desde Ventas Locales." });
 });

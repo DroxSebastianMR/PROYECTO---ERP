@@ -1,10 +1,13 @@
+import { TablePagination } from "@/components/ui/table-pagination";
+import { TABLE_PAGE_SIZE } from "@/lib/table-pagination";
+import { useUrlSection } from "@/app/router/hooks/use-url-section";
 import {
   exportSalesWorkbook,
   reportDateMatches,
 } from "@/features/reports/services/sales-excel-export.service";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { DateRangeFilter } from "@/components/ui/date-range-filter";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Download, Boxes, ArrowDownUp, ShoppingCart, ReceiptText } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -17,12 +20,33 @@ import { Select } from "@/components/ui/select";
 import { inventoryService } from "@/features/inventory/services/inventory.service";
 import { purchaseService } from "@/features/purchases/services/purchase.service";
 import { saleService } from "@/features/sales/services/sale.service";
-import { salePaymentMethodLabel, saleStatusLabel } from "@/features/sales/utils/sale-labels";
+import {
+  salePaymentMethodLabel,
+  salePaymentMethodLabels,
+  saleStatusLabel,
+  saleStatusLabels,
+} from "@/features/sales/utils/sale-labels";
 import { calculateSaleItemProfit } from "@/features/sales/utils/sale-profit";
 import { movementLabel } from "@/features/inventory/utils/movement-labels";
 import { excelExportService } from "@/lib/excel-export.service";
 import { inventoryReportExportService } from "@/features/reports/services/inventory-report-export.service";
 import { useToast } from "@/components/ui/toast";
+
+type FilterKey =
+  | "warehouse"
+  | "unit"
+  | "movement"
+  | "responsible"
+  | "supplier"
+  | "payment"
+  | "customer"
+  | "seller";
+type FilterSelections = Partial<Record<FilterKey, string[]>>;
+const choices = (values: (string | null | undefined)[]) =>
+  [...new Set(values.filter((value): value is string => Boolean(value)))].sort((a, b) =>
+    a.localeCompare(b, "es"),
+  );
+const emptySelections: FilterSelections = {};
 
 type ReportType = "stock" | "movements" | "purchases" | "sales";
 
@@ -39,12 +63,21 @@ const money = (amount: number) =>
 export const ReportsPage = () => {
   const toast = useToast();
   const { user } = useAuth();
-  const [type, setType] = useState<ReportType>("stock");
+  const [type, setType] = useUrlSection<ReportType>("stock", [
+    "stock",
+    "movements",
+    "purchases",
+    "sales",
+  ]);
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [status, setStatus] = useState("ALL");
-  const [selectedSellers, setSelectedSellers] = useState<string[]>([]);
+  const [allSelections, setAllSelections] = useState<Partial<Record<ReportType, FilterSelections>>>(
+    {},
+  );
+  const selections = allSelections[type] ?? emptySelections;
   const stocksQuery = useQuery({
     queryKey: ["reports", "stocks"],
     queryFn: inventoryService.getStocks,
@@ -66,54 +99,158 @@ export const ReportsPage = () => {
     queryFn: saleService.getSales,
     staleTime: 30_000,
   });
-  const term = search.toLowerCase();
-  const sellers = useMemo(
-    () =>
-      [...new Set((salesQuery.data ?? []).map((sale) => sale.createdBy).filter(Boolean))].sort(),
-    [salesQuery.data],
+  const term = search.trim().toLowerCase();
+  const stockRows = stocksQuery.data ?? [];
+  const movementRows = movementsQuery.data ?? [];
+  const purchaseRows = purchasesQuery.data ?? [];
+  const saleRows = salesQuery.data ?? [];
+  const warehouseNames = new Map(
+    stockRows.map(({ warehouseId, warehouseName }) => [warehouseId, warehouseName]),
   );
-  const stocks = useMemo(
-    () =>
-      (stocksQuery.data ?? []).filter(
-        (row) =>
-          `${row.sku} ${row.productName} ${row.warehouseName}`.toLowerCase().includes(term) &&
-          (status === "ALL" ||
-            (status === "LOW" && row.quantity <= row.minimum) ||
-            (status === "AVAILABLE" && row.quantity > row.minimum)),
-      ),
-    [stocksQuery.data, term, status],
+  const paymentLabel = (value: string) =>
+    salePaymentMethodLabels[value as keyof typeof salePaymentMethodLabels] ?? value;
+  const has = (key: FilterKey, ...values: (string | null | undefined)[]) =>
+    !selections[key]?.length || values.some((value) => value && selections[key]?.includes(value));
+  const stocks = stockRows.filter(
+    (row) =>
+      `${row.sku} ${row.productName} ${row.warehouseName}`.toLowerCase().includes(term) &&
+      has("warehouse", row.warehouseName) &&
+      has("unit", row.unit) &&
+      (status === "ALL" ||
+        (status === "LOW" && row.quantity > 0 && row.quantity <= row.minimum) ||
+        (status === "AVAILABLE" && row.quantity > row.minimum) ||
+        (status === "OUT" && row.quantity <= 0)),
   );
-  const movements = useMemo(
-    () =>
-      (movementsQuery.data ?? []).filter(
-        (row) =>
-          `${row.sku} ${row.productName} ${row.warehouseName} ${row.type}`
-            .toLowerCase()
-            .includes(term) && reportDateMatches(row.createdAt, from, to),
-      ),
-    [movementsQuery.data, term, from, to],
+  const movements = movementRows.filter(
+    (row) =>
+      `${row.sku} ${row.productName} ${row.warehouseName} ${row.reference} ${movementLabel(row.type)}`
+        .toLowerCase()
+        .includes(term) &&
+      has("warehouse", row.warehouseName) &&
+      has("movement", row.type) &&
+      has("responsible", row.responsible || "Sistema Superior") &&
+      reportDateMatches(row.createdAt, from, to),
   );
-  const purchases = useMemo(
-    () =>
-      (purchasesQuery.data ?? []).filter(
-        (row) =>
-          `${row.number} ${row.supplierName}`.toLowerCase().includes(term) &&
-          (status === "ALL" || row.status === status) &&
-          reportDateMatches(row.purchasedAt ?? row.createdAt, from, to),
-      ),
-    [purchasesQuery.data, term, status, from, to],
+  const purchases = purchaseRows.filter(
+    (row) =>
+      `${row.number} ${row.supplierName} ${row.supplierDocumentNumber ?? ""} ${row.items.map(({ sku, productName }) => sku + " " + productName).join(" ")}`
+        .toLowerCase()
+        .includes(term) &&
+      (status === "ALL" || row.status === status) &&
+      has("supplier", row.supplierName) &&
+      has("warehouse", row.warehouseId) &&
+      has("payment", row.paymentMethod) &&
+      reportDateMatches(row.purchasedAt ?? row.createdAt, from, to),
   );
-  const sales = useMemo(
-    () =>
-      (salesQuery.data ?? []).filter(
-        (row) =>
-          `${row.number} ${row.customerName} ${row.createdBy}`.toLowerCase().includes(term) &&
-          (status === "ALL" || row.status === status) &&
-          (!selectedSellers.length || selectedSellers.includes(row.createdBy)) &&
-          reportDateMatches(row.createdAt, from, to),
-      ),
-    [salesQuery.data, term, status, selectedSellers, from, to],
+  const sales = saleRows.filter(
+    (row) =>
+      `${row.number} ${row.customerName} ${row.createdBy} ${row.items.map(({ sku, productName }) => sku + " " + productName).join(" ")}`
+        .toLowerCase()
+        .includes(term) &&
+      (status === "ALL" || row.status === status) &&
+      has("customer", row.customerName) &&
+      has("seller", row.createdById ?? row.createdBy) &&
+      has("warehouse", row.warehouseId) &&
+      has(
+        "payment",
+        ...(row.payments.length ? row.payments.map(({ method }) => method) : [row.paymentMethod]),
+      ) &&
+      reportDateMatches(row.createdAt, from, to),
   );
+  const sellers = new Map(saleRows.map((row) => [row.createdById ?? row.createdBy, row.createdBy]));
+  const salesWarehouses = new Map(saleRows.map((row) => [row.warehouseId, row.warehouseName]));
+  const filterOptions: Record<
+    ReportType,
+    { key: FilterKey; label: string; items: string[]; getLabel?: (value: string) => string }[]
+  > = {
+    stock: [
+      {
+        key: "warehouse",
+        label: "Almacenes",
+        items: choices(stockRows.map(({ warehouseName }) => warehouseName)),
+      },
+      { key: "unit", label: "Unidades", items: choices(stockRows.map(({ unit }) => unit)) },
+    ],
+    movements: [
+      {
+        key: "warehouse",
+        label: "Almacenes",
+        items: choices(movementRows.map(({ warehouseName }) => warehouseName)),
+      },
+      {
+        key: "movement",
+        label: "Tipos de movimiento",
+        items: choices(movementRows.map(({ type }) => type)),
+        getLabel: (value) => movementLabel(value as (typeof movementRows)[number]["type"]),
+      },
+      {
+        key: "responsible",
+        label: "Responsables",
+        items: choices(movementRows.map(({ responsible }) => responsible || "Sistema Superior")),
+      },
+    ],
+    purchases: [
+      {
+        key: "supplier",
+        label: "Proveedores",
+        items: choices(purchaseRows.map(({ supplierName }) => supplierName)),
+      },
+      {
+        key: "warehouse",
+        label: "Almacenes",
+        items: choices(
+          purchaseRows
+            .map(({ warehouseId }) => warehouseId)
+            .filter((id) => id && warehouseNames.has(id)),
+        ),
+        getLabel: (id) => warehouseNames.get(id) ?? id,
+      },
+      {
+        key: "payment",
+        label: "Métodos de pago",
+        items: choices(purchaseRows.map(({ paymentMethod }) => paymentMethod)),
+        getLabel: paymentLabel,
+      },
+    ],
+    sales: [
+      {
+        key: "seller",
+        label: "Vendedores",
+        items: choices([...sellers.keys()]),
+        getLabel: (id) => sellers.get(id) ?? id,
+      },
+      {
+        key: "customer",
+        label: "Clientes",
+        items: choices(saleRows.map(({ customerName }) => customerName)),
+      },
+      {
+        key: "warehouse",
+        label: "Tiendas / almacenes",
+        items: choices(saleRows.map(({ warehouseId }) => warehouseId)),
+        getLabel: (id) => salesWarehouses.get(id) ?? warehouseNames.get(id) ?? id,
+      },
+      {
+        key: "payment",
+        label: "Métodos de pago",
+        items: choices(
+          saleRows.flatMap((row) =>
+            row.payments.length ? row.payments.map(({ method }) => method) : [row.paymentMethod],
+          ),
+        ),
+        getLabel: paymentLabel,
+      },
+    ],
+  };
+  const total = {
+    stock: stocks.length,
+    movements: movements.length,
+    purchases: purchases.length,
+    sales: sales.reduce((count, sale) => count + sale.items.length, 0),
+  }[type];
+  const pageCount = Math.max(1, Math.ceil(total / TABLE_PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const offset = (currentPage - 1) * TABLE_PAGE_SIZE;
   const card = cards.find((item) => item.id === type)!;
   const currentQuery = {
     stock: stocksQuery,
@@ -124,7 +261,13 @@ export const ReportsPage = () => {
 
   const exportCurrent = async () => {
     try {
-      if (type === "stock") return await inventoryReportExportService.downloadWorkbook();
+      if (type === "stock")
+        return await inventoryReportExportService.downloadWorkbook({
+          search: term,
+          level: status,
+          warehouses: selections.warehouse ?? [],
+          units: selections.unit ?? [],
+        });
       if (type === "movements")
         return excelExportService.exportCsv(
           "reporte-movimientos",
@@ -171,8 +314,11 @@ export const ReportsPage = () => {
         active={type}
         onChange={(report) => {
           setType(report);
+          setPage(1);
           setStatus("ALL");
-          setSelectedSellers([]);
+          setSearch("");
+          setFrom("");
+          setTo("");
         }}
       />
       <Panel className="overflow-visible">
@@ -200,7 +346,10 @@ export const ReportsPage = () => {
             <SearchInput
               aria-label="Buscar en el reporte"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
               placeholder={
                 type === "sales"
                   ? "Buscar venta, cliente o vendedor…"
@@ -214,22 +363,64 @@ export const ReportsPage = () => {
             <DateRangeFilter
               value={{ from, to }}
               onChange={(range) => {
+                setPage(1);
                 setFrom(range.from);
                 setTo(range.to);
               }}
             />
           )}
-          {type !== "movements" && <ReportStatus type={type} value={status} onChange={setStatus} />}
-          {type === "sales" && (
-            <MultiSelectFilter
-              items={sellers}
-              selectedItems={selectedSellers}
-              onChange={setSelectedSellers}
-              label="Filtrar vendedores"
-              emptyLabel="Todos los vendedores"
-              searchPlaceholder="Buscar vendedor…"
-              selectedLabel={(count) => `${count} vendedor${count === 1 ? "" : "es"}`}
+          {type !== "movements" && (
+            <ReportStatus
+              type={type}
+              value={status}
+              onChange={(value) => {
+                setStatus(value);
+                setPage(1);
+              }}
             />
+          )}
+          {filterOptions[type]
+            .filter(({ items }) => items.length > 0)
+            .map(({ key, label, items, getLabel }) => (
+              <MultiSelectFilter
+                key={key}
+                compact
+                items={items}
+                getItemLabel={getLabel}
+                selectedItems={selections[key] ?? []}
+                onChange={(next) => {
+                  setPage(1);
+                  setAllSelections((previous) => ({
+                    ...previous,
+                    [type]: { ...(previous[type] ?? {}), [key]: next },
+                  }));
+                }}
+                label={label}
+                emptyLabel={label}
+                searchPlaceholder="Buscar opción…"
+                selectedLabel={(count) => `${label} (${count})`}
+              />
+            ))}
+          {(search ||
+            from ||
+            to ||
+            status !== "ALL" ||
+            Object.values(selections).some((values) => values?.length)) && (
+            <Button
+              variant="ghost"
+              type="button"
+              className="h-9 text-muted"
+              onClick={() => {
+                setPage(1);
+                setSearch("");
+                setFrom("");
+                setTo("");
+                setStatus("ALL");
+                setAllSelections((previous) => ({ ...previous, [type]: {} }));
+              }}
+            >
+              Limpiar filtros
+            </Button>
           )}
         </PanelHeader>
         {currentQuery.isError ? (
@@ -244,7 +435,11 @@ export const ReportsPage = () => {
             purchases={purchases}
             sales={sales}
             loading={currentQuery.isPending}
+            offset={offset}
           />
+        )}
+        {!currentQuery.isError && (
+          <TablePagination page={currentPage} pageCount={pageCount} setPage={setPage} />
         )}
       </Panel>
     </div>
@@ -255,16 +450,18 @@ const statusOptions = {
   stock: [
     ["AVAILABLE", "Stock disponible"],
     ["LOW", "Stock bajo"],
+    ["OUT", "Sin stock"],
   ],
   purchases: [
+    ["DRAFT", "Borrador"],
+    ["ORDERED", "Comprada"],
     ["RECEIVED", "Recibida"],
-    ["PAID", "Pagada"],
-  ],
-  sales: [
-    ["PAID", "Pagada"],
+    ["PARTIALLY_RECEIVED", "Recepción parcial"],
     ["PENDING_PAYMENT", "Pendiente de pago"],
+    ["PAID", "Pagada"],
     ["CANCELLED", "Anulada"],
   ],
+  sales: Object.entries(saleStatusLabels),
 } as const;
 
 const ReportStatus = ({
@@ -298,6 +495,7 @@ const ReportTable = ({
   purchases,
   sales,
   loading,
+  offset,
 }: {
   type: ReportType;
   stocks: Awaited<ReturnType<typeof inventoryService.getStocks>>;
@@ -305,6 +503,7 @@ const ReportTable = ({
   purchases: Awaited<ReturnType<typeof purchaseService.getPurchases>>;
   sales: Awaited<ReturnType<typeof saleService.getSales>>;
   loading: boolean;
+  offset: number;
 }) => {
   const emptyMessage = loading
     ? "Cargando reporte…"
@@ -313,7 +512,7 @@ const ReportTable = ({
     return (
       <DataTable
         label="Stock actual"
-        rows={stocks}
+        rows={stocks.slice(offset, offset + TABLE_PAGE_SIZE)}
         rowKey={(row) => row.id}
         emptyMessage={emptyMessage}
         className="min-w-[650px]"
@@ -354,7 +553,7 @@ const ReportTable = ({
     return (
       <DataTable
         label="Movimientos de inventario"
-        rows={movements}
+        rows={movements.slice(offset, offset + TABLE_PAGE_SIZE)}
         rowKey={(row) => row.id}
         emptyMessage={emptyMessage}
         className="min-w-[650px]"
@@ -378,7 +577,7 @@ const ReportTable = ({
     return (
       <DataTable
         label="Compras"
-        rows={purchases}
+        rows={purchases.slice(offset, offset + TABLE_PAGE_SIZE)}
         rowKey={(row) => row.id}
         emptyMessage={emptyMessage}
         className="min-w-[650px]"
@@ -408,7 +607,9 @@ const ReportTable = ({
   return (
     <DataTable
       label="Ventas"
-      rows={sales.flatMap((sale) => sale.items.map((item) => ({ sale, item })))}
+      rows={sales
+        .flatMap((sale) => sale.items.map((item) => ({ sale, item })))
+        .slice(offset, offset + TABLE_PAGE_SIZE)}
       rowKey={(row) => `${row.sale.id}-${row.item.id}`}
       emptyMessage={emptyMessage}
       className="min-w-[850px]"

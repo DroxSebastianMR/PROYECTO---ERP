@@ -1,5 +1,5 @@
+import { useUrlSection } from "@/app/router/hooks/use-url-section";
 import { SectionNav } from "@/components/ui/section-nav";
-import { useState } from "react";
 import { ArrowLeftRight, ReceiptText } from "lucide-react";
 import { CashMovementsTab } from "@/features/cash/components/cash-movements-tab";
 import { CloudCashOpenings } from "@/features/cash/components/cloud-cash-openings";
@@ -13,7 +13,10 @@ const tabs: Array<{ id: CashTab; label: string; icon: typeof ReceiptText }> = [
 ];
 
 export const CashPage = () => {
-  const [activeTab, setActiveTab] = useState<CashTab>("openings");
+  const [activeTab, setActiveTab] = useUrlSection<CashTab>(
+    tabs[0].id,
+    tabs.map(({ id }) => id),
+  );
   const cash = useCash();
 
   if (cash.isLoading && activeTab !== "openings") return <CashLoadingState />;
@@ -33,10 +36,7 @@ export const CashPage = () => {
       {activeTab === "openings" && <CloudCashOpenings />}
       {activeTab === "movements" && (
         <CashMovementsTab
-          current={cash.current ?? null}
           movements={cash.movements}
-          isSaving={cash.isSaving}
-          onCreate={cash.createMovement}
         />
       )}
     </div>

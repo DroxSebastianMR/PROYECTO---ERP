@@ -12,9 +12,22 @@ const download = (fileName: string, data: Blob) => {
 };
 
 class InventoryReportExportService {
-  async downloadWorkbook() {
+  async downloadWorkbook(filters?: {
+    search: string;
+    level: string;
+    warehouses: string[];
+    units: string[];
+  }) {
+    const params = new URLSearchParams();
+    if (filters) {
+      params.set("search", filters.search);
+      params.set("level", filters.level);
+      for (const warehouse of filters.warehouses) params.append("warehouses", warehouse);
+      for (const unit of filters.units) params.append("units", unit);
+    }
     const { data } = await axiosInstance.get<Blob>("/reports/inventory.xlsx", {
       responseType: "blob",
+      params,
     });
     download("reporte-inventario.xlsx", data);
   }

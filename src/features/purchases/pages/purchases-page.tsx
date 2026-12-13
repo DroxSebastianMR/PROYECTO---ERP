@@ -1,10 +1,10 @@
+import { useUrlSection } from "@/app/router/hooks/use-url-section";
 import { ModuleHeader } from "@/components/ui/module-header";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { SearchInput } from "@/components/ui/search-input";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { SectionNav } from "@/components/ui/section-nav";
 import { Building2, Plus, RefreshCw, RotateCcw, ShoppingCart } from "lucide-react";
-import { useState } from "react";
 import { usePurchases } from "@/features/purchases/hooks/use-purchases";
 import { PurchaseMetrics } from "@/features/purchases/components/purchase-metrics";
 import { PurchaseTable } from "@/features/purchases/components/purchase-table";
@@ -30,7 +30,7 @@ const purchaseTabs = [
 
 export const PurchasesPage = () => {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<"purchases" | "suppliers">("purchases");
+  const [activeTab, setActiveTab] = useUrlSection("purchases", ["purchases", "suppliers"]);
   const {
     purchases,
     products,

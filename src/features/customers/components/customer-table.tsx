@@ -1,3 +1,4 @@
+import { RecordCode } from "@/components/ui/record-code";
 import { DataTable } from "@/components/ui/data-table";
 import { RowActions } from "@/components/ui/row-actions";
 import {
@@ -68,19 +69,17 @@ export const CustomerTable = ({
             const subName = isEmpresa ? customer.tradeName : customer.email;
             return (
               <div className="flex items-center gap-3">
-                <span className="rounded border border-blue-100 bg-blue-50 px-2 py-1 font-mono text-xs font-bold text-blue-700">
-                  {customer.code}
-                </span>
+                <RecordCode>{customer.code}</RecordCode>
                 <div>
                   <button
                     type="button"
                     onClick={() => onView(customer)}
-                    className="text-left font-semibold text-slate-900 transition hover:text-blue-600"
+                    className="text-left font-semibold text-ink transition hover:text-primary"
                   >
                     {displayName}
                   </button>
                   {subName && (
-                    <p className="max-w-[200px] truncate text-xs text-slate-500">{subName}</p>
+                    <p className="max-w-[200px] truncate text-xs text-muted">{subName}</p>
                   )}
                 </div>
               </div>
@@ -91,7 +90,7 @@ export const CustomerTable = ({
           label: "Documento",
           className: "whitespace-nowrap",
           render: (customer) => (
-            <span className="font-medium text-slate-800">
+            <span className="font-medium text-ink">
               {customer.documentType}: {customer.documentNumber}
             </span>
           ),
@@ -101,12 +100,12 @@ export const CustomerTable = ({
           className: "whitespace-nowrap",
           render: (customer) =>
             customer.customerType === "EMPRESA" ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-                <Building2 className="h-3 w-3 text-slate-500" /> Empresa
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-ink">
+                <Building2 className="h-3 w-3 text-muted" /> Empresa
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700">
-                <User className="h-3 w-3 text-blue-500" /> Pers. Natural
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary">
+                <User className="h-3 w-3 text-primary" /> Pers. Natural
               </span>
             ),
         },
@@ -121,9 +120,7 @@ export const CustomerTable = ({
             return (
               <>
                 <div>{phone || "Sin teléfono"}</div>
-                <div className="text-slate-400">
-                  {customer.email || customer.companyEmail || "-"}
-                </div>
+                <div className="text-muted">{customer.email || customer.companyEmail || "-"}</div>
               </>
             );
           },
@@ -132,7 +129,16 @@ export const CustomerTable = ({
           label: "Categoría",
           className: "whitespace-nowrap text-center",
           render: (customer) => (
-            <Badge variant={getCategoryBadgeVariant(customer.category)}>{customer.category}</Badge>
+            <Badge
+              variant={getCategoryBadgeVariant(customer.category)}
+              className={
+                customer.category === "MAYORISTA"
+                  ? "bg-primary-soft text-primary hover:bg-primary-soft"
+                  : undefined
+              }
+            >
+              {customer.category}
+            </Badge>
           ),
         },
         {
@@ -158,7 +164,7 @@ export const CustomerTable = ({
                 {customer.summary.totalSalesCount} ops ({formatPrice(customer.summary.totalSpent)})
               </span>
             ) : (
-              <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-500">
+              <span className="inline-flex items-center rounded-md bg-surface-muted px-2 py-1 text-xs text-muted">
                 Sin operaciones
               </span>
             ),
@@ -171,8 +177,19 @@ export const CustomerTable = ({
             <RowActions
               label={`Acciones de ${customer.code}`}
               actions={[
-                { label: "Ver ficha e historial", icon: Eye, onSelect: () => onView(customer) },
-                { label: "Editar cliente", icon: Edit3, onSelect: () => onEdit(customer) },
+                {
+                  label: "Ver ficha e historial",
+                  inline: true,
+                  primary: true,
+                  icon: Eye,
+                  onSelect: () => onView(customer),
+                },
+                {
+                  label: "Editar cliente",
+                  inline: true,
+                  icon: Edit3,
+                  onSelect: () => onEdit(customer),
+                },
                 ...(customer.status !== "ACTIVO"
                   ? [
                       {

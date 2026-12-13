@@ -1,10 +1,12 @@
+import { readAssignedRole } from "../auth/user-access-role.js";
+import { permissionService } from "../auth/permission.service.js";
 import { prisma } from "../../lib/prisma.js";
 import { authRepository } from "../auth/auth.repository.js";
 import { passwordService } from "../auth/password.service.js";
 import { distributedRoles, type deviceLogin } from "./user-directory.schema.js";
 import type { z } from "zod";
 
-export async function listDeviceUsers(companyId: string) {
+export async function listDeviceUsers(companyId: string, includePolicies: boolean) {
   const users = await prisma.user.findMany({
     where: { companyId, role: { in: [...distributedRoles] } },
     select: {
@@ -14,10 +16,25 @@ export async function listDeviceUsers(companyId: string) {
       role: true,
       isActive: true,
       passwordChangedAt: true,
+      permissions: true,
     },
     orderBy: { id: "asc" },
   });
-  return { companyId, users };
+  const profiles = await Promise.all(
+    users.map(async ({ permissions, ...user }) => {
+      if (includePolicies)
+        return {
+          ...user,
+          permissionCodes: await permissionService.resolveEffectivePermissions({
+            ...user,
+            permissions,
+          }),
+        };
+      const assigned = await readAssignedRole(user.id);
+      return assigned ? { ...user, isActive: false } : user;
+    }),
+  );
+  return { companyId, users: profiles };
 }
 
 export async function verifyDeviceUser(companyId: string, input: z.infer<typeof deviceLogin>) {

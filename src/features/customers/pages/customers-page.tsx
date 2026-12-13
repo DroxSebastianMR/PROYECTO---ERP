@@ -13,13 +13,29 @@ import { CustomerMetricsView } from "@/features/customers/components/customer-me
 import { CustomerTable } from "@/features/customers/components/customer-table";
 import { useCustomers } from "@/features/customers/hooks/use-customers";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
+import { MultiSelectFilter } from "@/components/ui/multi-select-filter";
 import type {
   CommercialCategory,
   CustomerStatus,
   CustomerType,
 } from "@/features/customers/types/customer.types";
 
+const statusFilterLabels: Record<CustomerStatus, string> = {
+  ACTIVO: "Activo",
+  INACTIVO: "Inactivo",
+  BLOQUEADO: "Bloqueado",
+};
+const typeFilterLabels: Record<CustomerType, string> = {
+  PERSONA_NATURAL: "Persona natural",
+  EMPRESA: "Empresa",
+};
+const categoryFilterLabels: Record<CommercialCategory, string> = {
+  REGULAR: "Regular",
+  VIP: "VIP",
+  MAYORISTA: "Mayorista",
+  MINORISTA: "Minorista",
+  CORPORATIVO: "Corporativo",
+};
 export const CustomersPage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -133,7 +149,7 @@ export const CustomersPage = () => {
       </section>
 
       {/* Filters and Actions Bar */}
-      <Panel>
+      <Panel className="overflow-visible">
         <PanelHeader className="block border-b-0">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {/* Búsqueda rápida */}
@@ -146,51 +162,52 @@ export const CustomersPage = () => {
               />
             </div>
 
-            {/* Filtro por Estado */}
-            <div>
-              <Select
-                className="h-9 border-line bg-surface"
-                aria-label="Estado"
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as "ALL" | CustomerStatus)}
-              >
-                <option value="ALL">Todos los Estados</option>
-                <option value="ACTIVO">Activo</option>
-                <option value="INACTIVO">Inactivo</option>
-                <option value="BLOQUEADO">Bloqueado</option>
-              </Select>
-            </div>
-
-            {/* Filtro por Tipo de Cliente */}
-            <div>
-              <Select
-                className="h-9 border-line bg-surface"
-                aria-label="Tipo de cliente"
-                value={typeFilter}
-                onChange={(e) => setTypeFilter(e.target.value as "ALL" | CustomerType)}
-              >
-                <option value="ALL">Todos los Tipos</option>
-                <option value="PERSONA_NATURAL">Persona Natural</option>
-                <option value="EMPRESA">Empresa</option>
-              </Select>
-            </div>
-
-            {/* Filtro por Categoría Comercial */}
-            <div>
-              <Select
-                className="h-9 border-line bg-surface"
-                aria-label="Categoría comercial"
-                value={categoryFilter}
-                onChange={(e) => setCategoryFilter(e.target.value as "ALL" | CommercialCategory)}
-              >
-                <option value="ALL">Todas las Categorías</option>
-                <option value="REGULAR">Regular</option>
-                <option value="VIP">VIP</option>
-                <option value="MAYORISTA">Mayorista</option>
-                <option value="MINORISTA">Minorista</option>
-                <option value="CORPORATIVO">Corporativo</option>
-              </Select>
-            </div>
+            <MultiSelectFilter
+              compact
+              single
+              label="Estado del cliente"
+              emptyLabel="Todos los estados"
+              items={Object.keys(statusFilterLabels)}
+              getItemLabel={(item) => statusFilterLabels[item as CustomerStatus]}
+              selectedItems={statusFilter === "ALL" ? [] : [statusFilter]}
+              onChange={([item]) => setStatusFilter((item as CustomerStatus | undefined) ?? "ALL")}
+              selectedLabel={() =>
+                statusFilter === "ALL" ? "Todos los estados" : statusFilterLabels[statusFilter]
+              }
+              searchPlaceholder="Buscar opción…"
+            />
+            <MultiSelectFilter
+              compact
+              single
+              label="Tipo de cliente"
+              emptyLabel="Todos los tipos"
+              items={Object.keys(typeFilterLabels)}
+              getItemLabel={(item) => typeFilterLabels[item as CustomerType]}
+              selectedItems={typeFilter === "ALL" ? [] : [typeFilter]}
+              onChange={([item]) => setTypeFilter((item as CustomerType | undefined) ?? "ALL")}
+              selectedLabel={() =>
+                typeFilter === "ALL" ? "Todos los tipos" : typeFilterLabels[typeFilter]
+              }
+              searchPlaceholder="Buscar opción…"
+            />
+            <MultiSelectFilter
+              compact
+              single
+              label="Categoría comercial"
+              emptyLabel="Todas las categorías"
+              items={Object.keys(categoryFilterLabels)}
+              getItemLabel={(item) => categoryFilterLabels[item as CommercialCategory]}
+              selectedItems={categoryFilter === "ALL" ? [] : [categoryFilter]}
+              onChange={([item]) =>
+                setCategoryFilter((item as CommercialCategory | undefined) ?? "ALL")
+              }
+              selectedLabel={() =>
+                categoryFilter === "ALL"
+                  ? "Todas las categorías"
+                  : categoryFilterLabels[categoryFilter]
+              }
+              searchPlaceholder="Buscar opción…"
+            />
           </div>
 
           {hasActiveFilters && (

@@ -1,3 +1,4 @@
+import { RecordCode } from "@/components/ui/record-code";
 import { Edit3, Eye, Power, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { DataTable } from "@/components/ui/data-table";
@@ -8,9 +9,9 @@ import type { Product } from "@/features/products/types/product.types";
 interface ProductTableProps {
   products: Product[];
   onView: (product: Product) => void;
-  onEdit: (product: Product) => void;
-  onToggleStatus: (product: Product) => void;
-  onDelete: (product: Product) => void;
+  onEdit?: (product: Product) => void;
+  onToggleStatus?: (product: Product) => void;
+  onDelete?: (product: Product) => void;
 }
 
 const price = new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN" });
@@ -32,11 +33,7 @@ export const ProductTable = ({
       {
         label: "SKU",
         className: "whitespace-nowrap",
-        render: (product) => (
-          <span className="rounded-md border border-line bg-surface-muted px-2 py-1 font-numeric text-xs">
-            {product.sku}
-          </span>
-        ),
+        render: (product) => <RecordCode>{product.sku}</RecordCode>,
       },
       {
         label: "Producto",
@@ -73,21 +70,37 @@ export const ProductTable = ({
         className: "py-2",
         render: (product) => (
           <RowActions
-            label={`Acciones de ${product.name}`}
+            label={"Acciones de " + product.name}
             actions={[
-              { label: "Ver detalle", icon: Eye, onSelect: () => onView(product) },
-              { label: "Editar", icon: Edit3, onSelect: () => onEdit(product) },
               {
-                label: product.isActive ? "Desactivar" : "Activar",
-                icon: Power,
-                onSelect: () => onToggleStatus(product),
+                label: "Ver detalle",
+                icon: Eye,
+                primary: true,
+                inline: true,
+                onSelect: () => onView(product),
               },
-              {
-                label: "Eliminar",
-                icon: Trash2,
-                onSelect: () => onDelete(product),
-                destructive: true,
-              },
+              ...(onEdit
+                ? [{ label: "Editar", icon: Edit3, inline: true, onSelect: () => onEdit(product) }]
+                : []),
+              ...(onToggleStatus
+                ? [
+                    {
+                      label: product.isActive ? "Desactivar" : "Activar",
+                      icon: Power,
+                      onSelect: () => onToggleStatus(product),
+                    },
+                  ]
+                : []),
+              ...(onDelete
+                ? [
+                    {
+                      label: "Eliminar",
+                      icon: Trash2,
+                      onSelect: () => onDelete(product),
+                      destructive: true,
+                    },
+                  ]
+                : []),
             ]}
           />
         ),

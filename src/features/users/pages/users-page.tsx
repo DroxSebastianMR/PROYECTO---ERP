@@ -1,3 +1,6 @@
+import { useAuth } from "@/features/auth/hooks/use-auth";
+import { RowActionButton } from "@/components/ui/row-actions";
+import { useUrlSection } from "@/app/router/hooks/use-url-section";
 import { ModuleHeader } from "@/components/ui/module-header";
 import { useMemo, useState } from "react";
 import {
@@ -12,7 +15,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { DetailSheet } from "@/components/ui/detail-sheet";
 import { Badge } from "@/components/ui/badge";
 import { DataTable } from "@/components/ui/data-table";
 import { InitialsAvatar } from "@/components/ui/initials-avatar";
@@ -32,18 +35,14 @@ const moduleSections = [
   { id: "roles", label: "Roles y permisos", icon: ShieldCheck },
 ] as const;
 
-const roleTone: Record<ManagedUserRole, string> = {
-  ADMIN: "bg-blue-100 text-blue-700",
-  MANAGER: "bg-cyan-100 text-cyan-700",
-  SALES_PURCHASING: "bg-emerald-100 text-emerald-700",
-  ACCOUNTANT: "bg-violet-100 text-violet-700",
-  WAREHOUSE: "bg-amber-100 text-amber-700",
-};
 const dateFormat = new Intl.DateTimeFormat("es-PE", { dateStyle: "medium", timeStyle: "short" });
 
 export const UsersPage = () => {
   const state = useUsers();
-  const [moduleTab, setModuleTab] = useState<"users" | "roles">("users");
+  const { user: actor } = useAuth();
+  const canManage = actor?.role === "ADMIN";
+  const [assignmentError, setAssignmentError] = useState("");
+  const [moduleTab, setModuleTab] = useUrlSection("users", ["users", "roles"]);
   const [permissionsTab, setPermissionsTab] = useState<"role" | "additional" | "recovery">("role");
   const [additionalPermissionsDraft, setAdditionalPermissionsDraft] = useState<string[]>([]);
   const [permissionsSaved, setPermissionsSaved] = useState(false);
@@ -51,16 +50,31 @@ export const UsersPage = () => {
   const [recoverySaved, setRecoverySaved] = useState(false);
   const rolePermissions = useMemo(
     () =>
-      state.roles.find((definition) => definition.role === state.permissionsUser?.role)
-        ?.permissions ?? [],
-    [state.permissionsUser?.role, state.roles],
+      state.permissionsUser?.permissions.filter(
+        (permission) => !state.permissionsUser?.additionalPermissions.includes(permission),
+      ) ?? [],
+    [state.permissionsUser],
   );
   const availableAdditionalPermissions = useMemo(
     () => state.permissions.filter((permission) => !rolePermissions.includes(permission)),
     [rolePermissions, state.permissions],
   );
 
+  const changeRole = async (user: NonNullable<typeof state.permissionsUser>, value: string) => {
+    setAssignmentError("");
+    try {
+      await state.updateUser(
+        user.id,
+        value.startsWith("custom:")
+          ? { accessRoleId: value.slice(7) }
+          : { role: value as ManagedUserRole, accessRoleId: null },
+      );
+    } catch (error) {
+      setAssignmentError(error instanceof Error ? error.message : "No se pudo asignar el rol.");
+    }
+  };
   const openPermissions = (user: NonNullable<typeof state.permissionsUser>) => {
+    setDetailError("");
     setPermissionsTab("role");
     setAdditionalPermissionsDraft(user.additionalPermissions);
     setPermissionsSaved(false);
@@ -69,18 +83,38 @@ export const UsersPage = () => {
     state.setPermissionsUser(user);
   };
 
+  const [detailError, setDetailError] = useState("");
   const saveAdditionalPermissions = async () => {
     const user = state.permissionsUser;
     if (!user) return;
 
-    await state.updateUser(user.id, { permissions: additionalPermissionsDraft });
-    setPermissionsSaved(true);
+    setDetailError("");
+    try {
+      state.setPermissionsUser(
+        await state.updateUser(user.id, { permissions: additionalPermissionsDraft }),
+      );
+      setPermissionsSaved(true);
+    } catch (error) {
+      setDetailError(
+        error instanceof Error ? error.message : "No se pudieron guardar los permisos.",
+      );
+    }
   };
   const saveRecoveryDetails = async () => {
     const user = state.permissionsUser;
     if (!user) return;
-    await state.updateUser(user.id, recoveryDraft);
-    setRecoverySaved(true);
+    setDetailError("");
+    try {
+      state.setPermissionsUser(
+        await state.updateUser(user.id, {
+          personalEmail: recoveryDraft.personalEmail.trim() || null,
+          dni: recoveryDraft.dni || null,
+        }),
+      );
+      setRecoverySaved(true);
+    } catch (error) {
+      setDetailError(error instanceof Error ? error.message : "No se pudieron guardar los datos.");
+    }
   };
   const metrics = useMemo(
     () => ({
@@ -108,7 +142,7 @@ export const UsersPage = () => {
         title="Usuarios y permisos"
         description="Administra accesos de vendedores, contadores y administradores."
       >
-        {moduleTab === "users" && (
+        {moduleTab === "users" && canManage && (
           <Button
             onClick={() => state.setIsFormOpen(true)}
             className="h-9 gap-2 bg-primary hover:bg-primary hover:brightness-90"
@@ -202,20 +236,27 @@ export const UsersPage = () => {
                   render: (user) => (
                     <select
                       aria-label={`Rol de ${user.fullName}`}
-                      value={user.role}
-                      disabled={state.isSubmitting}
-                      onChange={(event) =>
-                        void state.updateUser(user.id, {
-                          role: event.target.value as ManagedUserRole,
-                        })
-                      }
-                      className={`rounded-full px-3 py-1.5 text-xs font-semibold focus-visible:outline-primary ${roleTone[user.role]}`}
+                      value={user.accessRole ? "custom:" + user.accessRole.id : user.role}
+                      disabled={state.isSubmitting || !canManage || actor?.id === user.id}
+                      onChange={(event) => void changeRole(user, event.target.value)}
+                      className="h-9 max-w-full rounded-lg border border-line bg-surface px-2 text-sm text-ink focus-visible:outline-primary"
                     >
                       {Object.entries(ROLE_LABELS).map(([role, label]) => (
                         <option key={role} value={role}>
                           {label}
                         </option>
                       ))}
+                      {user.role !== "ADMIN" && (
+                        <optgroup label="Personalizados">
+                          {state.accessRoles
+                            .filter(({ isActive }) => isActive)
+                            .map(({ id, name }) => (
+                              <option key={id} value={"custom:" + id}>
+                                {name}
+                              </option>
+                            ))}
+                        </optgroup>
+                      )}
                     </select>
                   ),
                 },
@@ -226,7 +267,7 @@ export const UsersPage = () => {
                       type="button"
                       aria-label={`${user.isActive ? "Desactivar" : "Activar"} a ${user.fullName}`}
                       onClick={() => void state.updateUser(user.id, { isActive: !user.isActive })}
-                      disabled={state.isSubmitting}
+                      disabled={state.isSubmitting || !canManage}
                       className="rounded-full focus-visible:outline-primary disabled:opacity-50"
                     >
                       <Badge variant={user.isActive ? "success" : "secondary"}>
@@ -247,15 +288,12 @@ export const UsersPage = () => {
                   label: "Acciones",
                   align: "right",
                   render: (user) => (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      onClick={() => openPermissions(user)}
-                      className="h-8 gap-2 text-primary"
-                    >
-                      <Eye className="size-4" aria-hidden="true" />
-                      Permisos
-                    </Button>
+                    <RowActionButton
+                      primary
+                      icon={Eye}
+                      label={"Permisos de " + user.fullName}
+                      onSelect={() => openPermissions(user)}
+                    />
                   ),
                 },
               ]}
@@ -268,25 +306,33 @@ export const UsersPage = () => {
           permissions={state.permissions}
           accessRoles={state.accessRoles}
           isSaving={state.isSubmitting}
-          onUpdateRole={state.updateRolePermissions}
+          canManage={canManage}
           onCreateRole={state.createAccessRole}
         />
+      )}
+      {assignmentError && (
+        <p role="alert" className="text-sm text-danger">
+          {assignmentError}
+        </p>
       )}
       <UserFormModal
         isOpen={state.isFormOpen}
         onClose={() => state.setIsFormOpen(false)}
         onSubmit={state.createUser}
         isSubmitting={state.isSubmitting}
-        roles={state.roles}
+        accessRoles={state.accessRoles}
       />
-      <Dialog
-        isOpen={!!state.permissionsUser}
+      <DetailSheet
+        open={!!state.permissionsUser}
         onClose={() => state.setPermissionsUser(null)}
         title={`Permisos de ${state.permissionsUser?.fullName ?? ""}`}
-        maxWidth="xl"
-        description="Los permisos se asignan de forma segura según el rol."
       >
         <div className="space-y-5">
+          {detailError && (
+            <p role="alert" className="text-sm text-danger">
+              {detailError}
+            </p>
+          )}
           <SectionNav
             label="Detalle de permisos"
             active={permissionsTab}
@@ -342,7 +388,7 @@ export const UsersPage = () => {
                     <input
                       type="checkbox"
                       checked={additionalPermissionsDraft.includes(permission)}
-                      disabled={state.isSubmitting}
+                      disabled={state.isSubmitting || !canManage}
                       onChange={(event) => {
                         setPermissionsSaved(false);
                         setAdditionalPermissionsDraft((permissions) =>
@@ -372,7 +418,7 @@ export const UsersPage = () => {
                   <Button
                     type="button"
                     onClick={() => void saveAdditionalPermissions()}
-                    disabled={state.isSubmitting}
+                    disabled={state.isSubmitting || !canManage}
                   >
                     {state.isSubmitting ? "Guardando..." : "Guardar permisos"}
                   </Button>
@@ -392,6 +438,7 @@ export const UsersPage = () => {
                   Correo personal
                   <Input
                     type="email"
+                    disabled={!canManage}
                     value={recoveryDraft.personalEmail}
                     onChange={(event) => {
                       setRecoverySaved(false);
@@ -408,6 +455,7 @@ export const UsersPage = () => {
                   DNI
                   <Input
                     inputMode="numeric"
+                    disabled={!canManage}
                     maxLength={8}
                     value={recoveryDraft.dni}
                     onChange={(event) => {
@@ -433,8 +481,8 @@ export const UsersPage = () => {
                   onClick={() => void saveRecoveryDetails()}
                   disabled={
                     state.isSubmitting ||
-                    !recoveryDraft.personalEmail ||
-                    recoveryDraft.dni.length !== 8
+                    !canManage ||
+                    (recoveryDraft.dni.length > 0 && recoveryDraft.dni.length !== 8)
                   }
                 >
                   {state.isSubmitting ? "Guardando..." : "Guardar datos"}
@@ -443,7 +491,7 @@ export const UsersPage = () => {
             </div>
           )}
         </div>
-      </Dialog>
+      </DetailSheet>
     </div>
   );
 };

@@ -1,7 +1,7 @@
 import { Eye, Printer } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { DataTable } from "@/components/ui/data-table";
-import { Button } from "@/components/ui/button";
+import { RowActionButton } from "@/components/ui/row-actions";
 import type { SaleReceipt, SaleStatus } from "@/features/sales/types/sale.types";
 import { salePaymentMethodLabel, saleStatusLabel } from "@/features/sales/utils/sale-labels";
 
@@ -95,31 +95,22 @@ export const SaleTable = ({
         render: (sale) => dateTime.format(new Date(sale.createdAt)),
       },
       {
-        label: "Acción",
+        label: "Acciones",
         align: "right",
         className: "py-2",
         render: (sale) => (
           <div className="flex justify-end gap-1">
-            <Button
-              type="button"
-              variant="ghost"
-              className="size-8 p-0 text-muted hover:text-primary"
-              title="Ver detalle"
-              aria-label={`Ver detalle de ${sale.number}`}
-              onClick={() => onView(sale)}
-            >
-              <Eye className="size-4" aria-hidden="true" />
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              className="size-8 p-0 text-muted hover:text-primary"
-              title="Imprimir"
-              aria-label={`Imprimir ${sale.number}`}
-              onClick={() => onPrint(sale)}
-            >
-              <Printer className="size-4" aria-hidden="true" />
-            </Button>
+            <RowActionButton
+              primary
+              icon={Eye}
+              label={`Ver detalle de ${sale.number}`}
+              onSelect={() => onView(sale)}
+            />
+            <RowActionButton
+              icon={Printer}
+              label={`Imprimir ${sale.number}`}
+              onSelect={() => onPrint(sale)}
+            />
           </div>
         ),
       },

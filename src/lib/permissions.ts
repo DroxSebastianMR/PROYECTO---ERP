@@ -31,6 +31,9 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
 const pathPermissions: Partial<Record<(typeof PATHS.APP)[keyof typeof PATHS.APP], readonly Permission[]>> = {
   [PATHS.APP.DASHBOARD]: ["dashboard.access"],
   [PATHS.APP.PRODUCTS]: ["products.access"],
+  [PATHS.APP.LEGACY_PRODUCTS]: ["products.access"],
+  [PATHS.APP.NEW_PRODUCT]: ["products.catalog.manage"],
+  [PATHS.APP.EDIT_PRODUCT]: ["products.catalog.manage"],
   [PATHS.APP.BARCODES]: ["products.access", "products.barcodes.access"],
   [PATHS.APP.INVENTORY]: ["inventory.access"],
   [PATHS.APP.PURCHASES]: ["purchases.access"],
