@@ -80,30 +80,21 @@ const recordSaleDispatches = async (
   for (const item of items)
     quantities.set(item.productId, (quantities.get(item.productId) ?? 0) + item.quantity);
 
-  const productIds = [...quantities.keys()];
-  const stocks = await tx.inventoryStock.findMany({
-    where: { warehouseId, productId: { in: productIds } },
-    select: { id: true, productId: true, quantity: true },
-  });
-  const stockByProduct = new Map(stocks.map((stock) => [stock.productId, stock]));
-  const updates = productIds.map((productId) => {
-    const stock = stockByProduct.get(productId);
-    const quantity = quantities.get(productId)!;
-    const previousStock = Number(stock?.quantity ?? 0);
-    const resultingStock = previousStock - quantity;
-    if (!stock || resultingStock < 0)
-      throw new SaleError("Stock insuficiente para registrar la salida.", 409);
-    return { productId, stockId: stock.id, quantity, previousStock, resultingStock };
-  });
-
-  await Promise.all(
-    updates.map((update) =>
-      tx.inventoryStock.update({
-        where: { id: update.stockId },
-        data: { quantity: update.resultingStock },
-      }),
-    ),
-  );
+  const updates = [];
+  for (const [productId, quantity] of [...quantities].sort(([left], [right]) => left.localeCompare(right))) {
+    const where = { productId, warehouseId };
+    const [stock] = await tx.inventoryStock.updateManyAndReturn({
+      where: { ...where, quantity: { gte: quantity } },
+      data: { quantity: { decrement: quantity } },
+      select: { quantity: true },
+    });
+    if (!stock) throw new SaleError("Stock insuficiente para registrar la salida.", 409);
+    updates.push({
+      productId, quantity,
+      previousStock: stock.quantity.plus(quantity),
+      resultingStock: stock.quantity,
+    });
+  }
   await tx.inventoryMovement.createMany({
     data: updates.map((update) => ({
       productId: update.productId,

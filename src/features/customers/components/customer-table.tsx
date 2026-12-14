@@ -1,18 +1,36 @@
 import { RecordCode } from "@/components/ui/record-code";
 import { DataTable } from "@/components/ui/data-table";
 import { RowActions } from "@/components/ui/row-actions";
-import { Building2, Eye, ShieldAlert, User } from "lucide-react";
+import {
+  Ban,
+  Building2,
+  Edit3,
+  Eye,
+  ShieldAlert,
+  Trash2,
+  User,
+  UserCheck,
+  UserMinus,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import type { Customer } from "@/features/customers/types/customer.types";
+import type { Customer, CustomerStatus } from "@/features/customers/types/customer.types";
 
 interface CustomerTableProps {
+  canManage: boolean;
   customers: Customer[];
   onView: (customer: Customer) => void;
+  onEdit: (customer: Customer) => void;
+  onChangeStatus: (customer: Customer, newStatus: CustomerStatus) => void;
+  onDelete: (customer: Customer) => void;
 }
 
 export const CustomerTable = ({
+  canManage,
   customers,
   onView,
+  onEdit,
+  onChangeStatus,
+  onDelete,
 }: CustomerTableProps) => {
   const formatPrice = (val: number) =>
     new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN" }).format(val);
@@ -168,6 +186,49 @@ export const CustomerTable = ({
                   icon: Eye,
                   onSelect: () => onView(customer),
                 },
+                ...(canManage
+                  ? [
+                      {
+                        label: "Editar cliente",
+                        inline: true,
+                        icon: Edit3,
+                        onSelect: () => onEdit(customer),
+                      },
+                      ...(customer.status !== "ACTIVO"
+                        ? [
+                            {
+                              label: "Activar cliente",
+                              icon: UserCheck,
+                              onSelect: () => onChangeStatus(customer, "ACTIVO"),
+                            },
+                          ]
+                        : []),
+                      ...(customer.status !== "INACTIVO"
+                        ? [
+                            {
+                              label: "Inactivar cliente",
+                              icon: UserMinus,
+                              onSelect: () => onChangeStatus(customer, "INACTIVO"),
+                            },
+                          ]
+                        : []),
+                      ...(customer.status !== "BLOQUEADO"
+                        ? [
+                            {
+                              label: "Bloquear cliente",
+                              icon: Ban,
+                              onSelect: () => onChangeStatus(customer, "BLOQUEADO"),
+                            },
+                          ]
+                        : []),
+                      {
+                        label: "Eliminar cliente",
+                        icon: Trash2,
+                        onSelect: () => onDelete(customer),
+                        destructive: true,
+                      },
+                    ]
+                  : []),
               ]}
             />
           ),

@@ -15,7 +15,7 @@ export const NewSalePage = () => {
     handleCreateSale,
     handleCreateCustomer,
     handleLookupCustomerDocument,
-  } = useSales();
+  } = useSales({ pos: true });
   // The seller always sells from the principal warehouse; there is no warehouse choice in POS.
   const primaryWarehouse = warehouses.find((warehouse) => warehouse.isPrimary) ?? warehouses[0];
   const saleWarehouses = primaryWarehouse ? [primaryWarehouse] : warehouses;

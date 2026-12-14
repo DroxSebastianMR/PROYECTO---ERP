@@ -29,7 +29,7 @@ const limaDate = new Intl.DateTimeFormat("en-CA", {
 });
 const sellerKey = (sale: SaleReceipt) => sale.createdById ?? sale.createdBy;
 const warehouseKey = (sale: SaleReceipt) => sale.warehouseId ?? "unassigned";
-export const useSales = () => {
+export const useSales = ({ pos = false } = {}) => {
   const { user } = useAuth();
   const client = useQueryClient();
   // Never restore another user's sales from the persisted React Query cache.
@@ -48,25 +48,22 @@ export const useSales = () => {
   const salesQuery = useQuery({
     queryKey: salesKey,
     queryFn: saleService.getSales,
-    refetchInterval: 30_000,
-    refetchIntervalInBackground: false,
+    enabled: !pos,
   });
   const productsQuery = useQuery({
     queryKey: ["products", "sales", user?.companyId, user?.id],
     queryFn: productService.getSaleProducts,
-    enabled: can(user ?? undefined, "sales.new_sale.create"),
-    refetchOnMount: "always",
-    refetchOnWindowFocus: true,
-    refetchInterval: 30_000,
+    enabled: pos && can(user ?? undefined, "sales.new_sale.create"),
   });
   const customersQuery = useQuery({
     queryKey: ["customers"],
     queryFn: customerService.getCustomers,
-    refetchInterval: 60_000,
+    enabled: pos && can(user ?? undefined, "customers.access"),
   });
   const warehousesQuery = useQuery({
-    queryKey: ["inventory", "warehouses"],
+    queryKey: ["sales", "warehouse", user?.companyId, user?.id],
     queryFn: saleService.getWarehouses,
+    enabled: pos && can(user ?? undefined, "sales.new_sale.create"),
   });
   const invalidate = async () => {
     await Promise.all([
@@ -98,7 +95,7 @@ export const useSales = () => {
   const optionsQuery = useQuery({
     queryKey: ["sales-filter-options", user?.companyId, user?.id, showAdminFilters],
     queryFn: saleService.getFilterOptions,
-    enabled: showAdminFilters,
+    enabled: !pos && showAdminFilters,
   });
   const sales = salesQuery.data ?? EMPTY_SALES;
   const { sellers, warehouses } = useMemo(() => {

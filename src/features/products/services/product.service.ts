@@ -27,7 +27,7 @@ type ProductApi = Omit<
     id: string;
     quantity: string | number;
     minimum: string | number;
-    warehouse: { name: string };
+    warehouse: { id: string; name: string };
   }[];
 };
 
@@ -45,6 +45,7 @@ const mapProduct = (product: ProductApi): Product => ({
   minStock: product.stocks?.reduce((total, stock) => total + number(stock.minimum), 0) ?? 0,
   stocks: product.stocks?.map((stock) => ({
     id: stock.id,
+    warehouseId: stock.warehouse.id,
     warehouseName: stock.warehouse.name,
     quantity: number(stock.quantity),
     minimum: number(stock.minimum),

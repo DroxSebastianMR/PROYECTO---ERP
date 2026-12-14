@@ -11,8 +11,6 @@ export const useProducts = () => {
   const productsQuery = useQuery({
     queryKey: PRODUCTS_QUERY_KEY,
     queryFn: productService.getProducts,
-    refetchInterval: 30_000,
-    refetchIntervalInBackground: false,
   });
   const [filters, setFilters] = useState<ProductFilterState>({
     search: "",

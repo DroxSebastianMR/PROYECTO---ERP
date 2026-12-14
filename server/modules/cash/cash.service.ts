@@ -298,6 +298,7 @@ export const cashService = {
               companyId: session.companyId,
               cashRegisterId: session.cashRegisterId,
               openedById: session.openedById,
+              openedByName: session.openedBy.fullName,
               openedAt: session.openedAt.toISOString(),
               openingAmount: session.openingAmount.toFixed(2),
               openingNotes: session.openingNotes,

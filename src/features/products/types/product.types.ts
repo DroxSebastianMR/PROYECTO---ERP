@@ -4,6 +4,7 @@ export type ProductStatusFilter = "ALL" | "ACTIVE" | "INACTIVE";
 
 export interface StockByWarehouse {
   id: string;
+  warehouseId?: string;
   warehouseName: string;
   quantity: number;
   minimum: number;

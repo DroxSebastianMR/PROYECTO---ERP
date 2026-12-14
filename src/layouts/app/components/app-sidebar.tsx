@@ -45,7 +45,7 @@ export const AppSidebar = ({ isOpen, isCollapsed, onClose, onToggleCollapse }: A
         <div className={cn("flex min-w-0 flex-1 items-center gap-2", isCollapsed && "lg:hidden")}>
           <ClientyMark className="size-6 shrink-0 text-sidebar-icon" />
           <span className="erp-shell-title truncate text-[15px] font-bold">
-            Clienty <span className="text-xs text-sidebar-muted">S.A.C.</span>
+            Clienty <span className="ml-1 text-xs font-semibold text-sidebar-ink">Nortiva</span>
           </span>
         </div>
         <Button

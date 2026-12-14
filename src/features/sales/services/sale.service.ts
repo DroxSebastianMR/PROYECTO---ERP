@@ -88,7 +88,8 @@ export const saleService = {
     return data.map((customer) => ({ ...customer, creditLimit: number(customer.creditLimit) }));
   },
   async getWarehouses(): Promise<WarehouseOption[]> {
-    return httpClient<WarehouseOption[]>("/inventory/warehouses");
+    const warehouse = await httpClient<WarehouseOption | null>("/sales/warehouse");
+    return warehouse ? [warehouse] : [];
   },
   async createCustomer(input: { name: string; document?: string; phone?: string; email?: string }) {
     return httpClient<CustomerOption>("/sales/customers", {

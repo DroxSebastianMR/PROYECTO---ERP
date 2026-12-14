@@ -1,5 +1,5 @@
 import type { UserRole } from "@prisma/client";
-import type { Permission } from "./permissions.js";
+import { PERMISSIONS, type Permission } from "./permissions.js";
 
 const cashierPermissions = new Set<Permission>([
   "sales.access",
@@ -17,10 +17,11 @@ const cashierPermissions = new Set<Permission>([
 const centralWrites = /^(products|inventory|purchases|users)\..*manage$/;
 
 export function localPermissions(role: UserRole, permissions: readonly Permission[]) {
+  if (role === "ADMIN") return [...PERMISSIONS];
+
   return permissions.filter((permission) =>
     role === "SALES_PURCHASING"
       ? cashierPermissions.has(permission)
-      : permission !== "settings.access" &&
-        !centralWrites.test(permission),
+      : permission !== "settings.access" && !centralWrites.test(permission),
   );
 }

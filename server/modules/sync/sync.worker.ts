@@ -1,3 +1,4 @@
+import { applyInventoryChanges } from "./pos-inventory.js";
 import { applyCatalogChanges } from "./pos-catalog.js";
 import { applyUserDirectory } from "./user-directory.js";
 import { z } from "zod";
@@ -73,18 +74,48 @@ async function syncPendingEvents(target: Target) {
     take: MAX_EVENTS,
   });
 
+  const legacyOpeningIds = candidates
+    .filter(
+      ({ type, payload }) =>
+        type === "local_open_cash" &&
+        payload &&
+        typeof payload === "object" &&
+        !Array.isArray(payload) &&
+        !payload.openedByName,
+    )
+    .map(({ aggregateId }) => aggregateId);
+  const sessions = legacyOpeningIds.length
+    ? await prisma.cashSession.findMany({
+        where: { id: { in: legacyOpeningIds } },
+        select: { id: true, openedBy: { select: { fullName: true } } },
+      })
+    : [];
+  const openingNames = new Map(sessions.map(({ id, openedBy }) => [id, openedBy.fullName]));
+
   const source = target.url.toString();
   const cursor = (await prisma.customerSyncCursor.findUnique({ where: { source } }))?.cursor ?? 0n;
   const catalogSource = source + "#pos-catalog";
-  const catalogCursor = (await prisma.customerSyncCursor.findUnique({ where: { source: catalogSource } }))?.cursor ?? 0n;
+  const catalogCursor =
+    (await prisma.customerSyncCursor.findUnique({ where: { source: catalogSource } }))?.cursor ??
+    0n;
+  const inventorySource = source + "#pos-inventory";
+  const inventoryCursor =
+    (await prisma.customerSyncCursor.findUnique({ where: { source: inventorySource } }))?.cursor ??
+    0n;
   const events = [];
   let bytes = Buffer.byteLength('{"version":1,"events":[],"customerCursor":"0000000000000000000"}');
   for (const candidate of candidates) {
+    const openedByName =
+      candidate.type === "local_open_cash" && openingNames.get(candidate.aggregateId);
+    const payload = candidate.payload;
     const event = {
       id: candidate.id,
       type: candidate.type,
       version: 1,
-      payload: candidate.payload,
+      payload:
+        openedByName && payload && typeof payload === "object" && !Array.isArray(payload)
+          ? { ...payload, openedByName }
+          : payload,
     };
     const eventBytes = Buffer.byteLength(JSON.stringify(event)) + 1;
     if (eventBytes >= MAX_PACKET_BYTES - 64) {
@@ -115,6 +146,7 @@ async function syncPendingEvents(target: Target) {
   let customerChanges: unknown;
   let userDirectory: unknown;
   let catalog: unknown;
+  let inventory: unknown;
 
   const results = new Map<string, { status: number; code?: unknown }>();
   let packetError: SyncErrorCode = Code.SYNC_INVALID_ACKNOWLEDGEMENT;
@@ -122,8 +154,19 @@ async function syncPendingEvents(target: Target) {
   try {
     const response = await fetch(target.url, {
       method: "POST",
-      headers: { Authorization: `Bearer ${target.key}`, "X-Clienty-User-Directory": "2", "Content-Type": "application/json" },
-      body: JSON.stringify({ version: 1, events: packet, customerCursor: cursor.toString(), catalogCursor: catalogCursor.toString(), includeUserDirectory: true }),
+      headers: {
+        Authorization: `Bearer ${target.key}`,
+        "X-Clienty-User-Directory": "2",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        version: 1,
+        events: packet,
+        customerCursor: cursor.toString(),
+        catalogCursor: catalogCursor.toString(),
+        inventoryCursor: inventoryCursor.toString(),
+        includeUserDirectory: true,
+      }),
       signal,
       redirect: "error",
     });
@@ -139,6 +182,7 @@ async function syncPendingEvents(target: Target) {
       customerChanges = "customerChanges" in body ? body.customerChanges : undefined;
       userDirectory = "userDirectory" in body ? body.userDirectory : undefined;
       catalog = "catalog" in body ? body.catalog : undefined;
+      inventory = "inventory" in body ? body.inventory : undefined;
       for (const result of body.results) {
         if (result && claimedAttempts.has(result.id) && Number.isInteger(result.status)) {
           results.set(result.id, results.has(result.id) ? { status: 0 } : result);
@@ -177,10 +221,39 @@ async function syncPendingEvents(target: Target) {
         });
       }),
     );
-  if (customerChanges !== undefined) await applyCustomerChanges(source, cursor, customerChanges);
-  else if (!packet.length) throw new SyncError(packetError);
-  if (userDirectory !== undefined) await applyUserDirectory(userDirectory);
-  if (catalog !== undefined) await applyCatalogChanges(catalogSource, catalogCursor, catalog);
+  const downloads = [
+    {
+      feed: "customers",
+      run: async () => {
+        if (customerChanges !== undefined)
+          await applyCustomerChanges(source, cursor, customerChanges);
+        else if (!packet.length) throw new SyncError(packetError);
+      },
+    },
+    {
+      feed: "users",
+      run: async () => {
+        if (userDirectory !== undefined) await applyUserDirectory(userDirectory);
+      },
+    },
+    {
+      feed: "catalog-inventory",
+      run: async () => {
+        if (catalog !== undefined) await applyCatalogChanges(catalogSource, catalogCursor, catalog);
+        if (inventory !== undefined)
+          await applyInventoryChanges(inventorySource, inventoryCursor, inventory);
+      },
+    },
+  ];
+  const applied = await Promise.allSettled(downloads.map(({ run }) => run()));
+  applied.forEach((result, index) => {
+    if (result.status === "fulfilled") return;
+    const error =
+      result.reason instanceof SyncError
+        ? result.reason
+        : new SyncError(Code.SYNC_PROCESSING_FAILED);
+    console.error({ feed: downloads[index].feed, code: error.code, message: error.message });
+  });
 }
 
 const customerFeed = z

@@ -52,6 +52,18 @@ const saleSchema = z.object({
 });
 
 export const salesRouter = Router();
+salesRouter.get("/warehouse", requirePermission("sales.new_sale.create"), async (req, res, next) => {
+  try {
+    const warehouse = await prisma.warehouse.findFirst({
+      where: { companyId: companyId(req as AuthenticatedRequest), isActive: true },
+      orderBy: [{ isPrimary: "desc" }, { name: "asc" }, { id: "asc" }],
+      select: { id: true, name: true, isPrimary: true },
+    });
+    res.json(warehouse);
+  } catch (error) {
+    fail(error, res, next);
+  }
+});
 salesRouter.get("/products", requirePermission("sales.new_sale.create"), async (req, res, next) => {
   try {
     res.json(await salesService.listProducts(companyId(req as AuthenticatedRequest)));

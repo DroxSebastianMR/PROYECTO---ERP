@@ -28,7 +28,7 @@ import { useUsers } from "@/features/users/hooks/use-users";
 import { UserFormModal } from "@/features/users/components/user-form-modal";
 import { RoleManagementTab } from "@/features/users/components/role-management-tab";
 import { ROLE_LABELS, type ManagedUserRole } from "@/features/users/types/user.types";
-import { hasPermission, PERMISSION_LABELS, type Permission } from "@/lib/permissions";
+import { PERMISSION_LABELS, type Permission } from "@/lib/permissions";
 
 const moduleSections = [
   { id: "users", label: "Usuarios", icon: UsersRound },
@@ -40,7 +40,7 @@ const dateFormat = new Intl.DateTimeFormat("es-PE", { dateStyle: "medium", timeS
 export const UsersPage = () => {
   const state = useUsers();
   const { user: actor } = useAuth();
-  const canManage = actor?.role === "ADMIN" && hasPermission(actor.permissions, "users.manage");
+  const canManage = actor?.role === "ADMIN";
   const [assignmentError, setAssignmentError] = useState("");
   const [moduleTab, setModuleTab] = useUrlSection("users", ["users", "roles"]);
   const [permissionsTab, setPermissionsTab] = useState<"role" | "additional" | "recovery">("role");

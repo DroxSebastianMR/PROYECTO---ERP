@@ -284,7 +284,10 @@ export const NewSaleForm = ({
   const warehouseName = warehouses.find((warehouse) => warehouse.id === activeWarehouseId)?.name;
   const available = useCallback(
     (product: Product) => {
-      const warehouseStock = product.stocks?.find((stock) => stock.warehouseName === warehouseName);
+      if (!activeWarehouseId) return 0;
+      const warehouseStock = product.stocks?.find((stock) =>
+        stock.warehouseId ? stock.warehouseId === activeWarehouseId : stock.warehouseName === warehouseName,
+      );
       // Nunca usar el stock total como sustituto cuando el producto sí tiene existencias
       // registradas, pero no en el almacén activo.
       return warehouseStock
@@ -293,7 +296,7 @@ export const NewSaleForm = ({
           ? 0
           : product.totalStock;
     },
-    [warehouseName],
+    [activeWarehouseId, warehouseName],
   );
   const visibleProducts = useMemo(() => {
     const term = query.trim().toLowerCase();

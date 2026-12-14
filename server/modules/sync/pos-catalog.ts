@@ -40,7 +40,7 @@ export async function applyCatalogChanges(source: string, cursor: bigint, raw: u
         throw new SyncError(Code.SYNC_COMPANY_NOT_ALLOWED);
       if (existing) {
         await tx.product.update({ where: { id, companyId }, data: product });
-      } else if (product.isActive) {
+      } else {
         await tx.product.create({ data: { id, companyId, ...product } });
       }
     }

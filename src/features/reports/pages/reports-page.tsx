@@ -80,22 +80,25 @@ export const ReportsPage = () => {
   const selections = allSelections[type] ?? emptySelections;
   const stocksQuery = useQuery({
     queryKey: ["reports", "stocks"],
+    enabled: type === "stock" || type === "purchases" || type === "sales",
     queryFn: inventoryService.getStocks,
     staleTime: 60_000,
   });
   const movementsQuery = useQuery({
     queryKey: ["reports", "movements"],
+    enabled: type === "movements",
     queryFn: inventoryService.getMovements,
     staleTime: 60_000,
   });
   const purchasesQuery = useQuery({
     queryKey: ["reports", "purchases"],
+    enabled: type === "purchases",
     queryFn: purchaseService.getPurchases,
     staleTime: 60_000,
   });
   const salesQuery = useQuery({
     queryKey: ["reports", "sales", user?.companyId, user?.id],
-    enabled: Boolean(user),
+    enabled: Boolean(user) && type === "sales",
     queryFn: saleService.getSales,
     staleTime: 30_000,
   });
@@ -335,7 +338,7 @@ export const ReportsPage = () => {
             variant="outline"
             onClick={() => void exportCurrent()}
             className="h-9 gap-2 border-line text-primary"
-            disabled={currentQuery.isPending || currentQuery.isError}
+            disabled={currentQuery.isPending || currentQuery.isLoadingError}
           >
             <Download className="size-4" aria-hidden="true" />
             {type === "stock" || type === "sales" ? "Exportar Excel" : "Exportar CSV"}
@@ -423,7 +426,7 @@ export const ReportsPage = () => {
             </Button>
           )}
         </PanelHeader>
-        {currentQuery.isError ? (
+        {currentQuery.isLoadingError ? (
           <p role="alert" className="border-t border-line p-5 text-sm text-danger">
             No se pudo cargar el reporte.
           </p>
@@ -438,7 +441,7 @@ export const ReportsPage = () => {
             offset={offset}
           />
         )}
-        {!currentQuery.isError && (
+        {!currentQuery.isLoadingError && (
           <TablePagination page={currentPage} pageCount={pageCount} setPage={setPage} />
         )}
       </Panel>

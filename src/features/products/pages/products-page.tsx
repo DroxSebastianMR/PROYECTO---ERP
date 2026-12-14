@@ -175,7 +175,7 @@ export const ProductsPage = () => {
         isOpen={isDetailOpen}
         onClose={() => setIsDetailOpen(false)}
         product={selectedProduct}
-        onEdit={openEditor}
+        onEdit={canManage ? openEditor : undefined}
       />
 
       {/* Modal 3: Delete Confirmation Modal */}

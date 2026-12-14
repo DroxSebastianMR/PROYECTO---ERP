@@ -39,6 +39,7 @@ const categoryFilterLabels: Record<CommercialCategory, string> = {
 export const CustomersPage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const canManage = user?.role === "ADMIN";
   const {
     customers,
     pagination,
@@ -69,7 +70,9 @@ export const CustomersPage = () => {
     isSubmitting,
 
     // Handlers
+    handleOpenEditModal,
     handleOpenDetailModal,
+    handleOpenDeleteModal,
     handleCloseModals,
     handleSaveCustomer,
     handleChangeStatus,
@@ -230,8 +233,12 @@ export const CustomersPage = () => {
           Mostrando {customers.length} de {pagination.total} clientes
         </p>
         <CustomerTable
+          canManage={canManage}
           customers={customers}
           onView={handleOpenDetailModal}
+          onEdit={handleOpenEditModal}
+          onChangeStatus={handleChangeStatus}
+          onDelete={handleOpenDeleteModal}
         />
 
         <TablePagination {...pagination} />
@@ -250,9 +257,15 @@ export const CustomersPage = () => {
 
       {/* Ficha del Cliente Modal (Detalle & Historial) */}
       <CustomerDetailModal
+        canManage={canManage}
         isOpen={isDetailOpen}
         customer={selectedCustomer}
         onClose={handleCloseModals}
+        onChangeStatus={handleChangeStatus}
+        onEdit={(cust) => {
+          handleCloseModals();
+          handleOpenEditModal(cust);
+        }}
       />
 
       {/* Confirmación / Bloqueo de Eliminación Modal */}
