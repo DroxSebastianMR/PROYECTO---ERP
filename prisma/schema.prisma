@@ -144,6 +144,7 @@ model Company {
   cashMovements CashMovement[]
   accessRoles AccessRole[]
   posCatalogChanges PosCatalogChange[]
+  posInventoryChanges PosInventoryChange[]
   cloudCashMovements CloudCashMovement[]
 }
 
@@ -1000,4 +1001,13 @@ model CloudCashMovement {
   opening CloudCashOpening @relation(fields: [cashSessionId], references: [cashSessionId], onDelete: Cascade)
 
   @@index([companyId, createdAt])
+}
+
+model PosInventoryChange {
+  sequence BigInt @id @default(autoincrement())
+  companyId String @db.Uuid
+  payload Json
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId, sequence])
 }

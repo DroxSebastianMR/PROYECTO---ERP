@@ -28,8 +28,6 @@ export const usePurchases = () => {
   const purchasesQuery = useQuery({
     queryKey: PURCHASES_QUERY_KEY,
     queryFn: purchaseService.getPurchases,
-    refetchInterval: 30_000,
-    refetchIntervalInBackground: false,
   });
   const suppliersQuery = useQuery({
     queryKey: SUPPLIERS_QUERY_KEY,
@@ -44,8 +42,8 @@ export const usePurchases = () => {
     queryFn: productService.getProducts,
   });
 
-  const invalidatePurchaseData = async () => {
-    await Promise.all([
+  const invalidatePurchaseData = () => {
+    void Promise.all([
       queryClient.invalidateQueries({ queryKey: PURCHASES_QUERY_KEY }),
       queryClient.invalidateQueries({ queryKey: ["inventory", "stocks"] }),
       queryClient.invalidateQueries({ queryKey: ["inventory", "movements"] }),
@@ -55,8 +53,8 @@ export const usePurchases = () => {
 
   const createMutation = useMutation({
     mutationFn: purchaseService.createPurchase,
-    onSuccess: async () => {
-      await invalidatePurchaseData();
+    onSuccess: () => {
+      invalidatePurchaseData();
       setIsFormOpen(false);
     },
   });
@@ -66,16 +64,16 @@ export const usePurchases = () => {
   });
   const receiptMutation = useMutation({
     mutationFn: purchaseService.receivePurchase,
-    onSuccess: async () => {
-      await invalidatePurchaseData();
+    onSuccess: () => {
+      invalidatePurchaseData();
       setIsDetailOpen(false);
       setSelectedPurchase(null);
     },
   });
   const updateMutation = useMutation({
     mutationFn: ({ id, input }: { id: string; input: UpdatePurchaseInput }) => purchaseService.updatePurchase(id, input),
-    onSuccess: async () => {
-      await invalidatePurchaseData();
+    onSuccess: () => {
+      invalidatePurchaseData();
       setIsEditOpen(false);
       setIsDetailOpen(false);
       setSelectedPurchase(null);

@@ -38,8 +38,6 @@ export const useSales = () => {
   const salesQuery = useQuery({
     queryKey: salesKey,
     queryFn: saleService.getSales,
-    refetchInterval: 60_000,
-    refetchIntervalInBackground: false,
   });
   const optionsQuery = useQuery({
     queryKey: ["sales-filter-options", user?.companyId, user?.id, showAdminFilters],

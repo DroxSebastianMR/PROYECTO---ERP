@@ -109,17 +109,19 @@ export const inventoryService = {
     userId: string,
     input: MovementInput,
     tx?: Prisma.TransactionClient,
-  ) {
-    const client = tx ?? prisma;
+  ): Promise<{
+    movement: Prisma.InventoryMovementGetPayload<object>;
+    stock: Prisma.InventoryStockGetPayload<object>;
+  }> {
+    if (!tx)
+      return prisma.$transaction((transaction) =>
+        this.recordMovement(companyId, userId, input, transaction),
+      );
     const [product, warehouse] = await Promise.all([
-      client.product.findFirst({ where: { id: input.productId, companyId } }),
-      client.warehouse.findFirst({ where: { id: input.warehouseId, companyId } }),
+      tx.product.findFirst({ where: { id: input.productId, companyId } }),
+      tx.warehouse.findFirst({ where: { id: input.warehouseId, companyId } }),
     ]);
     if (!product || !warehouse) throw new InventoryError("Producto o almacén no válido.", 404);
-    const current = await client.inventoryStock.findUnique({
-      where: stockKey(input.productId, input.warehouseId),
-    });
-    const previous = Number(current?.quantity ?? 0);
     const delta = incoming.has(input.type)
       ? input.quantity
       : outgoing.has(input.type)
@@ -127,24 +129,25 @@ export const inventoryService = {
         : 0;
     if (input.quantity <= 0 || !Number.isFinite(input.quantity))
       throw new InventoryError("La cantidad debe ser mayor a cero.");
-    const resulting = previous + delta;
-    if (resulting < 0)
-      throw new InventoryError("Stock insuficiente para registrar la salida.", 409);
-    const stock = current
-      ? await client.inventoryStock.update({
-          where: { id: current.id },
-          data: { quantity: resulting },
-        })
-      : await client.inventoryStock.create({
-          data: {
-            productId: input.productId,
-            warehouseId: input.warehouseId,
-            quantity: resulting,
-            minimum: 0,
-            reserved: 0,
-          },
-        });
-    const movement = await client.inventoryMovement.create({
+
+    const where = { productId: input.productId, warehouseId: input.warehouseId };
+    const [stock] =
+      delta < 0
+        ? await tx.inventoryStock.updateManyAndReturn({
+            where: { ...where, quantity: { gte: -delta } },
+            data: { quantity: { increment: delta } },
+          })
+        : [
+            await tx.inventoryStock.upsert({
+              where: stockKey(input.productId, input.warehouseId),
+              create: { ...where, quantity: delta },
+              update: { quantity: { increment: delta } },
+            }),
+          ];
+    if (!stock) throw new InventoryError("Stock insuficiente para registrar la salida.", 409);
+    const resulting = stock.quantity;
+    const previous = resulting.minus(delta);
+    const movement = await tx.inventoryMovement.create({
       data: {
         productId: input.productId,
         warehouseId: input.warehouseId,
@@ -162,7 +165,7 @@ export const inventoryService = {
       },
     });
     if (input.batchId)
-      await client.inventoryBatch.update({
+      await tx.inventoryBatch.update({
         where: { id: input.batchId },
         data: { quantity: { increment: delta } },
       });

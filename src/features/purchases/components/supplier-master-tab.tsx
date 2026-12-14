@@ -1,7 +1,6 @@
 import { Select } from "@/components/ui/select";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { TABLE_PAGE_SIZE } from "@/lib/table-pagination";
-import { ModuleHeader } from "@/components/ui/module-header";
 import { DataTable } from "@/components/ui/data-table";
 import { RowActions } from "@/components/ui/row-actions";
 import { Panel, PanelHeader } from "@/components/ui/panel";
@@ -131,14 +130,6 @@ export const SupplierMasterTab = () => {
 
   return (
     <>
-      <ModuleHeader
-        title="Proveedores"
-        description="Administra los proveedores disponibles para registrar compras."
-      >
-        <Button onClick={openCreate} className="h-9 gap-2 bg-primary hover:bg-primary-deep">
-          <Plus className="size-4" aria-hidden="true" /> Nuevo proveedor
-        </Button>
-      </ModuleHeader>
       <Panel>
         <PanelHeader className="justify-between border-b-0">
           <div className="w-full sm:w-80">
@@ -168,6 +159,9 @@ export const SupplierMasterTab = () => {
           <p className="text-sm text-muted sm:ml-auto">
             {activeCount} activos de {query.data?.length ?? 0}
           </p>
+          <Button onClick={openCreate} className="h-9 gap-2 bg-primary hover:bg-primary-deep">
+            <Plus className="size-4" aria-hidden="true" /> Nuevo proveedor
+          </Button>
         </PanelHeader>
         <DataTable
           label="Proveedores"

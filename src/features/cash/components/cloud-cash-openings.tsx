@@ -60,7 +60,6 @@ export const CloudCashOpenings = () => {
   const openings = useQuery({
     queryKey: ["cash", "cloud-openings"],
     queryFn: () => httpClient<CloudCashOpening[]>("/cash/openings"),
-    refetchInterval: 60_000,
   });
 
   const rows = openings.data ?? [];

@@ -26,14 +26,10 @@ export const useInventory = () => {
   const stocksQuery = useQuery({
     queryKey: STOCKS_QUERY_KEY,
     queryFn: inventoryService.getStocks,
-    refetchInterval: 30_000,
-    refetchIntervalInBackground: false,
   });
   const movementsQuery = useQuery({
     queryKey: MOVEMENTS_QUERY_KEY,
     queryFn: inventoryService.getMovements,
-    refetchInterval: 30_000,
-    refetchIntervalInBackground: false,
   });
   const warehousesQuery = useQuery({
     queryKey: WAREHOUSES_QUERY_KEY,

@@ -38,6 +38,7 @@ const openingEvent = z.strictObject({
     companyId: uuid,
     cashRegisterId: uuid,
     openedById: uuid,
+    openedByName: z.string().trim().min(1).max(120).optional(),
     openedAt: z.iso.datetime(),
     openingAmount: z
       .string()
@@ -73,7 +74,10 @@ const cashMovementEvent = z.strictObject({
     movementId: uuid,
     type: z.enum(["INCOME", "EXPENSE"]),
     description: z.string().min(3).max(250),
-    amount: z.string().regex(/^\d{1,10}\.\d{2}$/).refine((amount) => Number(amount) > 0),
+    amount: z
+      .string()
+      .regex(/^\d{1,10}\.\d{2}$/)
+      .refine((amount) => Number(amount) > 0),
     paymentMethod: z.enum(["CASH", "BANK_TRANSFER", "CARD", "YAPE_PLIN"]),
     createdAt: z.iso.datetime(),
     user: z.string().min(1).max(120),
@@ -93,6 +97,7 @@ const syncBatch = z
     events: z.array(z.unknown()).max(100),
     customerCursor: customerCursor.optional(),
     catalogCursor: customerCursor.optional(),
+    inventoryCursor: customerCursor.optional(),
     includeUserDirectory: z.boolean().optional(),
   })
   .refine(({ events, customerCursor }) => events.length > 0 || customerCursor !== undefined);
@@ -200,7 +205,8 @@ async function processEvent(
     }),
     prisma.user.findFirst({ where: { id: openedById, companyId }, select: { fullName: true } }),
   ]);
-  if (!register || !operator) {
+  const openedByName = operator?.fullName ?? openingPayload.openedByName;
+  if (!register || !openedByName) {
     throw new SyncError(Code.SYNC_REFERENCE_NOT_FOUND);
   }
 
@@ -215,7 +221,7 @@ async function processEvent(
       openingAmount,
       openingNotes,
       cashRegisterName: register.name,
-      openedByName: operator.fullName,
+      openedByName,
     },
     skipDuplicates: true,
   });
@@ -259,7 +265,9 @@ syncEventRouter.post(
     const login = deviceLogin.safeParse(request.body);
     if (login.success) {
       const proof = await verifyDeviceUser(config.companyId, login.data);
-      return proof ? response.json(proof) : response.status(401).json({ message: "Acceso inválido." });
+      return proof
+        ? response.json(proof)
+        : response.status(401).json({ message: "Acceso inválido." });
     }
     const batch = syncBatch.safeParse(request.body);
     if (batch.success) {
@@ -286,24 +294,58 @@ syncEventRouter.post(
           results.push({ id, ...eventFailure(error) });
         }
       }
-      if (batch.data.customerCursor === undefined) return response.json({ results });
-      const changes = await prisma.customerSyncChange.findMany({
-        where: { companyId: config.companyId, sequence: { gt: BigInt(batch.data.customerCursor) } },
-        orderBy: { sequence: "asc" },
-        take: 100,
-      });
-      const directory = batch.data.includeUserDirectory ? await listDeviceUsers(config.companyId, request.get("X-Clienty-User-Directory") === "2") : undefined;
-      const catalogChanges = batch.data.catalogCursor === undefined ? undefined :
-        await prisma.$queryRaw<{ sequence: string; payload: unknown }[]>`SELECT "sequence"::text, "payload" FROM "PosCatalogChange" WHERE "companyId" = ${config.companyId}::uuid AND "sequence" > ${BigInt(batch.data.catalogCursor)} ORDER BY "sequence" LIMIT 100`;
+      const { customerCursor, catalogCursor: catalogCursorValue, inventoryCursor } = batch.data;
+      if (customerCursor === undefined) return response.json({ results });
+      const [changes, directory, catalogChanges, inventoryChanges] = await Promise.all([
+        readSyncFeed("customers", () =>
+          prisma.customerSyncChange.findMany({
+            where: { companyId: config.companyId, sequence: { gt: BigInt(customerCursor) } },
+            orderBy: { sequence: "asc" },
+            take: 100,
+          }),
+        ),
+        batch.data.includeUserDirectory
+          ? readSyncFeed("users", () =>
+              listDeviceUsers(config.companyId, request.get("X-Clienty-User-Directory") === "2"),
+            )
+          : undefined,
+        catalogCursorValue === undefined
+          ? undefined
+          : readSyncFeed(
+              "catalog",
+              () => prisma.$queryRaw<{ sequence: string; payload: unknown }[]>`
+              SELECT "sequence"::text, "payload" FROM "PosCatalogChange"
+              WHERE "companyId" = ${config.companyId}::uuid AND "sequence" > ${BigInt(catalogCursorValue)}
+              ORDER BY "sequence" LIMIT 100`,
+            ),
+        inventoryCursor === undefined
+          ? undefined
+          : readSyncFeed(
+              "inventory",
+              () => prisma.$queryRaw<{ sequence: string; payload: unknown }[]>`
+              SELECT "sequence"::text, "payload" FROM "PosInventoryChange"
+              WHERE "companyId" = ${config.companyId}::uuid AND "sequence" > ${BigInt(inventoryCursor)}
+              ORDER BY "sequence" LIMIT 100`,
+            ),
+      ]);
       if (directory) response.set("Cache-Control", "no-store");
       return response.json({
         results,
         ...(directory ? { userDirectory: directory } : {}),
-        ...(catalogChanges ? { catalog: { companyId: config.companyId, changes: catalogChanges } } : {}),
-        customerChanges: changes.map(({ sequence, payload }) => ({
-          sequence: sequence.toString(),
-          payload,
-        })),
+        ...(catalogChanges
+          ? { catalog: { companyId: config.companyId, changes: catalogChanges } }
+          : {}),
+        ...(inventoryChanges
+          ? { inventory: { companyId: config.companyId, changes: inventoryChanges } }
+          : {}),
+        ...(changes
+          ? {
+              customerChanges: changes.map(({ sequence, payload }) => ({
+                sequence: sequence.toString(),
+                payload,
+              })),
+            }
+          : {}),
       });
     }
 
@@ -314,6 +356,15 @@ syncEventRouter.post(
     return response.status(result.status).json({ id: event.data.id });
   },
 );
+
+async function readSyncFeed<T>(feed: string, read: () => PromiseLike<T>) {
+  try {
+    return await read();
+  } catch (error) {
+    console.error({ feed, code: normalizeSyncError(error).code });
+    return undefined;
+  }
+}
 
 const eventFailure = (error: unknown) => {
   const failure = normalizeSyncError(error);
